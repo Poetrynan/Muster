@@ -646,7 +646,7 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
               announcements: courseAnnouncements.length,
             })}
           </p>
-          {!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses)) && <Button variant="outline" className="mt-4 w-full gap-2 sm:hidden" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}
+          {!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses, academicCalendar)) && <Button variant="outline" className="mt-4 w-full gap-2 sm:hidden" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}
         </div>
 
       </motion.aside>
@@ -662,7 +662,7 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
           </div>
           {/* Same download manager as the Dashboard — users don't have to go back
               to the home page to check download progress. */}
-          <div className="flex items-center gap-2">{!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses)) && <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="mr-2 h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}<DownloadCenter autoCloseKey={courseId} /></div>
+          <div className="flex items-center gap-2">{!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses, academicCalendar)) && <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="mr-2 h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}<DownloadCenter autoCloseKey={courseId} /></div>
         </header>
 
         <div ref={scrollRef} className="flex-1 overflow-auto p-6 relative">

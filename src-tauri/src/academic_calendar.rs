@@ -13,6 +13,9 @@ pub struct AcademicTerm {
     teaching_end: String,
     break_start: String,
     break_end: String,
+    term_end: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    results_published: Option<String>,
 }
 
 #[tauri::command]
@@ -92,6 +95,7 @@ fn parse_calendar(html: &str) -> Option<Vec<AcademicTerm>> {
             "semester one teaching period" | "semester two teaching period" => "period",
             "mid-semester break" => "break",
             "teaching weeks finish" => "end",
+            "results published" | "results release" | "release of results" => "results",
             _ => continue,
         };
         let dates = cells.map(normalized_text).collect::<Vec<_>>();
@@ -115,12 +119,20 @@ fn parse_calendar(html: &str) -> Option<Vec<AcademicTerm>> {
             {
                 return None;
             }
+            let results_published = rows
+                .get(&(semester, "results"))
+                .and_then(|dates| dates.get(index))
+                .and_then(|raw| calendar_day(raw, year))
+                .filter(|&date| date >= term_end)
+                .map(|date| date.to_string());
             terms.push(AcademicTerm {
                 key: format!("{year}-S{semester}"),
                 teaching_start: teaching_start.to_string(),
                 teaching_end: teaching_end.to_string(),
                 break_start: break_start.to_string(),
                 break_end: break_end.to_string(),
+                term_end: term_end.to_string(),
+                results_published,
             });
         }
     }
@@ -136,19 +148,38 @@ mod tests {
       <tr><th id="semester-one">Semester one<br />teaching period</th><td>2 Mar &ndash; 26 Jun</td><td>1 Mar – 25 Jun</td><td headers="2025 semester-one">28 Feb – 23 Jun</td></tr>
       <tr><th>Mid-semester break</th><td>6&ndash;10 Apr</td><td>29 Mar – 2 Apr</td><td>17–21&nbsp; Apr</td></tr>
       <tr><th>Teaching weeks finish</th><td>29 May</td><td>28 May</td><td>26 May</td></tr>
+      <tr><th>Results published</th><td>13 Jul</td><td>12 Jul</td><td>10 Jul</td></tr>
       <tr><th id="semester-two">Semester two<br />teaching period</th><td>27 Jul – 18 Nov</td><td>26 Jul – 19 Nov</td><td>24 Jul – 17 Nov</td></tr>
       <tr><th>Mid-semester break</th><td>21–25 Sep</td><td>20–24 Sep</td><td>18–22 Sep</td></tr>
       <tr><th>Teaching weeks finish</th><td>23 Oct</td><td>22 Oct</td><td>20 Oct</td></tr>
+      <tr><th>Results published</th><td>3 Dec</td><td>6 Dec</td><td>4 Dec</td></tr>
       </tbody></table>"#;
 
     #[test]
     fn calendar_reads_year_headings_break_spans_and_teaching_end() {
         let terms = parse_calendar(SUMMARY).unwrap();
         assert_eq!(terms.len(), 6);
+        assert_eq!(terms[0].term_end, "2026-06-26");
+        assert_eq!(terms[0].results_published.as_deref(), Some("2026-07-13"));
         assert_eq!(terms[1].break_start, "2027-03-29");
         assert_eq!(terms[1].break_end, "2027-04-02");
         assert_eq!(terms[2].teaching_start, "2028-02-28");
         assert_eq!(terms[3].teaching_end, "2026-10-23");
+        assert_eq!(terms[3].term_end, "2026-11-18");
+        assert_eq!(terms[3].results_published.as_deref(), Some("2026-12-03"));
+        assert_eq!(terms[4].results_published.as_deref(), Some("2027-12-06"));
+        assert_eq!(terms[5].results_published.as_deref(), Some("2028-12-04"));
+    }
+
+    #[test]
+    fn calendar_without_results_row_still_parses_with_term_end() {
+        let without_results = SUMMARY
+            .replace("<tr><th>Results published</th><td>13 Jul</td><td>12 Jul</td><td>10 Jul</td></tr>", "")
+            .replace("<tr><th>Results published</th><td>3 Dec</td><td>6 Dec</td><td>4 Dec</td></tr>", "");
+        let terms = parse_calendar(&without_results).unwrap();
+        assert_eq!(terms.len(), 6);
+        assert_eq!(terms[3].term_end, "2026-11-18");
+        assert_eq!(terms[3].results_published, None);
     }
 
     #[test]

@@ -465,6 +465,8 @@ export interface AcademicTerm {
   teachingEnd: string;
   breakStart: string;
   breakEnd: string;
+  termEnd?: string;
+  resultsPublished?: string;
 }
 
 export interface LearningObjective {

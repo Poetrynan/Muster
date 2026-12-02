@@ -1,4 +1,5 @@
-import type { Course } from "../services/api";
+import type { AcademicTerm, Course } from "../services/api";
+import { getAcademicTerms, inferCalendarTermKey } from "./academicCalendarData";
 
 export interface SemesterInfo {
   key: string;              // e.g. "2026-S1", "2025-S2", "other"
@@ -116,29 +117,17 @@ export function isCourseInSemester(sem: SemesterInfo, targetSemesterKey: string)
 
 /**
  * Automatically infer the current active semester key based on:
- * 1. Monash University calendar timing (Feb-June: S1, July-Nov: S2, Dec-Jan: Summer).
+ * 1. Monash University academic calendar (a term stays active through its official results release date).
  * 2. Exact match against standard semesters the student is enrolled in (e.g. 2026-S2).
- * 3. Fallback to cross-semester units or the newest semester present in the student's courses.
+ * 3. Cross-semester units spanning the calendar term.
+ * 4. Fallback to the newest semester present in the student's courses (e.g. before next term opens).
  */
-export function inferActiveSemesterKey(courses: Course[]): string {
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth(); // 0-indexed: 0 = Jan, 1 = Feb ... 11 = Dec
-
-  // Monash standard academic calendar
-  let naturalTerm = "S1";
-  if (currentMonth >= 6 && currentMonth <= 10) {
-    // July - November -> S2
-    naturalTerm = "S2";
-  } else if (currentMonth === 11 || currentMonth === 0) {
-    // Dec - Jan -> Summer (or upcoming S1)
-    naturalTerm = "S1";
-  } else {
-    // Feb - June -> S1
-    naturalTerm = "S1";
-  }
-
-  const naturalKey = `${currentYear}-${naturalTerm}`;
+export function inferActiveSemesterKey(
+  courses: Course[],
+  calendar: readonly AcademicTerm[] = getAcademicTerms(),
+  now: Date = new Date()
+): string {
+  const naturalKey = inferCalendarTermKey(calendar, now);
 
   const availableSemesters = courses.map((c) => parseSemester(c.fullName || c.shortName || ""));
 
@@ -154,18 +143,15 @@ export function inferActiveSemesterKey(courses: Course[]): string {
     return naturalKey;
   }
 
-  // 3. Fallback: newest standard semester
-  const validStandard = availableSemesters.filter((s) => s.sortWeight > 0 && !s.isCrossSemester);
-  if (validStandard.length > 0) {
-    validStandard.sort((a, b) => b.sortWeight - a.sortWeight);
-    return validStandard[0].key;
-  }
-
-  // 4. Fallback: newest overall semester
+  // 3. Fallback: newest semester present in the student's courses
   const validSemesters = availableSemesters.filter((s) => s.sortWeight > 0);
   if (validSemesters.length > 0) {
     validSemesters.sort((a, b) => b.sortWeight - a.sortWeight);
-    return validSemesters[0].key;
+    const top = validSemesters[0];
+    if (!top.isCrossSemester) {
+      return top.key;
+    }
+    return top.spannedSemesters?.[top.spannedSemesters.length - 1] ?? top.key;
   }
 
   return "all";
@@ -181,9 +167,14 @@ export interface SemesterTabOption {
 /**
  * Extract all unique semester tabs for filtering, sorted from newest to oldest.
  */
-export function getSemesterTabs(courses: Course[], hiddenCourseIds: number[] = []): SemesterTabOption[] {
+export function getSemesterTabs(
+  courses: Course[],
+  hiddenCourseIds: number[] = [],
+  calendar: readonly AcademicTerm[] = getAcademicTerms(),
+  now: Date = new Date()
+): SemesterTabOption[] {
   const activeCourses = courses.filter((c) => !hiddenCourseIds.includes(c.id));
-  const currentKey = inferActiveSemesterKey(activeCourses);
+  const currentKey = inferActiveSemesterKey(activeCourses, calendar, now);
 
   const termMap = new Map<string, { label: string; count: number; sortWeight: number }>();
 

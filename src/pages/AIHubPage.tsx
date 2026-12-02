@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, Settings, Sparkles } from 'lucide-react';
 import { useAppStore } from '../stores/useAppStore';
 import { inferActiveSemesterKey, isCourseInSemester, parseSemester } from '../lib/courseHelpers';
+import { useAcademicCalendar } from '../lib/academicCalendar';
 import { guideCopy } from '../lib/studyGuide/copy';
 import { quickCopy } from '../lib/studyGuide/quickCopy';
 import { StudyGuidePanel } from '../components/StudyGuidePanel';
@@ -25,7 +26,8 @@ export function AIHubPage({ initialCourseId, onBack }: {
 }) {
     const courses = useAppStore(s => s.courses), settings = useAppStore(s => s.settings), owner = useAppStore(s => s.cacheOwnerEmail || s.user?.email || ''), lastSync = useAppStore(s => s.syncStatus.lastSync);
     const c = guideCopy(settings.language), q = quickCopy(settings.language);
-    const eligible = useMemo(() => { const visible = courses.filter(s => !s.isPortal && !settings.hiddenCourseIds?.includes(s.id)); const semester = inferActiveSemesterKey(visible); return visible.filter(s => { const parsed = parseSemester(s.fullName || s.shortName); return parsed.key !== 'other' && isCourseInSemester(parsed, semester); }); }, [courses, settings.hiddenCourseIds]);
+    const academicCalendar = useAcademicCalendar();
+    const eligible = useMemo(() => { const visible = courses.filter(s => !s.isPortal && !settings.hiddenCourseIds?.includes(s.id)); const semester = inferActiveSemesterKey(visible, academicCalendar); return visible.filter(s => { const parsed = parseSemester(s.fullName || s.shortName); return parsed.key !== 'other' && isCourseInSemester(parsed, semester); }); }, [courses, settings.hiddenCourseIds, academicCalendar]);
     // 'all' shows every unit's week on one timeline; a number is one unit.
     const [selected, setSelected] = useState<number | 'all'>(() => { if (initialCourseId) return initialCourseId; try { const v = localStorage.getItem('muster.guideCourse'); return v === 'all' ? 'all' : Number(v || 0); } catch { return 0; } });
     const course = selected === 'all' ? undefined : eligible.find(s => s.id === selected) ?? eligible[0];

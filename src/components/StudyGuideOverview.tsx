@@ -25,7 +25,7 @@ export function StudyGuideOverview() {
     const state = useAppStore(), c = guideCopy(state.settings.language), now = new Date(), timezone = Intl.DateTimeFormat().resolvedOptions().timeZone, day = localDay(now, timezone);
     const academicCalendar = useAcademicCalendar();
     const done = doneActionIds(state.guideProgress);
-    const courses = state.courses.filter(c => !c.isPortal && !state.settings.hiddenCourseIds?.includes(c.id)), semester = inferActiveSemesterKey(courses);
+    const courses = state.courses.filter(c => !c.isPortal && !state.settings.hiddenCourseIds?.includes(c.id)), semester = inferActiveSemesterKey(courses, academicCalendar, now);
     const actions = courses.filter(c => { const s = parseSemester(c.fullName || c.shortName); return s.key !== 'other' && isCourseInSemester(s, semester); }).flatMap(course => {
         const teaching = resolveTeachingWeek(course, state.unitDashboards[course.id]?.currentWeek, academicCalendar, now);
         const scope = { accountScope: accountScope(state.cacheOwnerEmail || ''), courseId: course.id, weekId: weekStart(day), selectedWeek: teaching.status === 'teaching' ? teaching.number : null, timezone, now: now.toISOString(), localDate: day, language: state.settings.language, model: state.settings.aiModel, availableMinutes: 120 };

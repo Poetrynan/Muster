@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, lazy, Suspense, useCallback, useMemo, useRef } from "react";
 import { parseSemester, inferActiveSemesterKey, getSemesterTabs, isCourseInSemester } from "../lib/courseHelpers";
+import { useAcademicCalendar } from "../lib/academicCalendar";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
@@ -287,7 +288,8 @@ export function Dashboard() {
   } = useAppStore();
 
   const { t, lang } = useTranslation();
-  const examSemesterKey = Array.isArray(rawCourses) && rawCourses.length ? inferActiveSemesterKey(rawCourses) : undefined;
+  const academicCalendar = useAcademicCalendar();
+  const examSemesterKey = Array.isArray(rawCourses) && rawCourses.length ? inferActiveSemesterKey(rawCourses, academicCalendar) : undefined;
   const examRetryAttempt = useRef(0);
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -418,8 +420,8 @@ export function Dashboard() {
     () => realCourses.filter((c: any) => !hiddenCourseIds.includes(c.id)),
     [realCourses, hiddenCourseIds]
   );
-  const semesterTabs = useMemo(() => getSemesterTabs(realCourses, hiddenCourseIds), [realCourses, hiddenCourseIds]);
-  const currentSemesterKey = useMemo(() => inferActiveSemesterKey(activeRealCourses), [activeRealCourses]);
+  const semesterTabs = useMemo(() => getSemesterTabs(realCourses, hiddenCourseIds, academicCalendar), [realCourses, hiddenCourseIds, academicCalendar]);
+  const currentSemesterKey = useMemo(() => inferActiveSemesterKey(activeRealCourses, academicCalendar), [activeRealCourses, academicCalendar]);
 
   // Assignment stat counts — aligned with the AssignmentsPage left sidebar so
   // the dashboard numbers never disagree with the assignments list:
@@ -433,7 +435,7 @@ export function Dashboard() {
     if (a.hasSubmissionStatus === false) return false;
     if (hiddenCourseIds.includes(a.courseId)) return false;
     const course = courses.find((c: any) => c?.id === a.courseId);
-    if (isTermEnded(course?.fullName || course?.shortName)) return false;
+    if (isTermEnded(course?.fullName || course?.shortName, academicCalendar)) return false;
     return true;
   }).length;
   const completedAssignmentsCount = assignments.filter((a: any) =>
@@ -2781,7 +2783,7 @@ export function Dashboard() {
                       (() => {
                         const termEndedOf = (cid: number) => {
                           const course = (courses || []).find((cc) => cc.id === cid);
-                          return isTermEnded(course?.fullName);
+                          return isTermEnded(course?.fullName, academicCalendar);
                         };
                         const activeGroups = ordered.filter(([cid]) => !termEndedOf(cid));
                         const historyGroups = ordered.filter(([cid]) => termEndedOf(cid));

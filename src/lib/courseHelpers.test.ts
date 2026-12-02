@@ -2,7 +2,9 @@
 // Regression for: assignments from past semesters landing in "overdue" because the
 // persisted course name is the truncated Moodle dropdown text (no semester token).
 import { describe, it, expect } from "vitest";
-import { isCourseActiveForSemester } from "./courseHelpers";
+import type { Course } from "../services/api";
+import { bundledAcademicTerms, inferCalendarTermKey, mergeTerms } from "./academicCalendarData";
+import { inferActiveSemesterKey, isCourseActiveForSemester } from "./courseHelpers";
 
 const NOW = Date.now();
 const daysAgo = (n: number) => NOW - n * 86_400_000;
@@ -36,5 +38,71 @@ describe("isCourseActiveForSemester", () => {
     expect(
       isCourseActiveForSemester("FIT4005-FIT5125 IT research and innovation meth...", "2026-S2", daysAgo(3))
     ).toBe(true);
+  });
+});
+
+function makeCourse(id: number, fullName: string): Course {
+  return { id, shortName: fullName, fullName, category: "", visible: true };
+}
+
+describe("inferActiveSemesterKey (academic calendar aware)", () => {
+  const s1AndS2Courses = [
+    makeCourse(1, "FIT9132 Introduction to databases - S1 2026"),
+    makeCourse(2, "FIT5201 Machine learning - S2 2026"),
+    makeCourse(3, "Master and Honours Thesis - S1 2026 - S2 2026"),
+  ];
+  const withNextYearS1 = [
+    ...s1AndS2Courses,
+    makeCourse(4, "FIT5225 Cloud computing - S1 2027"),
+  ];
+
+  it("keeps 2026-S2 active on 2026-12-02 before results release even if S1 2026 and S1 2027 exist", () => {
+    expect(inferActiveSemesterKey(withNextYearS1, bundledAcademicTerms, new Date(2026, 11, 2))).toBe("2026-S2");
+  });
+
+  it("keeps 2026-S2 active on the official results release day (2026-12-03)", () => {
+    expect(inferActiveSemesterKey(withNextYearS1, bundledAcademicTerms, new Date(2026, 11, 3))).toBe("2026-S2");
+  });
+
+  it("keeps the newest enrolled term (2026-S2) after results release if 2027-S1 has not opened yet", () => {
+    expect(inferActiveSemesterKey(s1AndS2Courses, bundledAcademicTerms, new Date(2026, 11, 4))).toBe("2026-S2");
+  });
+
+  it("switches to 2027-S1 after 2026-S2 results release once 2027-S1 courses exist", () => {
+    expect(inferActiveSemesterKey(withNextYearS1, bundledAcademicTerms, new Date(2026, 11, 4))).toBe("2027-S1");
+  });
+
+  it("switches from 2026-S1 to 2026-S2 only the day after S1 results release (2026-07-13 vs 2026-07-14)", () => {
+    expect(inferActiveSemesterKey(s1AndS2Courses, bundledAcademicTerms, new Date(2026, 6, 13))).toBe("2026-S1");
+    expect(inferActiveSemesterKey(s1AndS2Courses, bundledAcademicTerms, new Date(2026, 6, 14))).toBe("2026-S2");
+
+    const s1Only = [makeCourse(1, "FIT9132 Introduction to databases - S1 2026")];
+    expect(inferActiveSemesterKey(s1Only, bundledAcademicTerms, new Date(2026, 6, 14))).toBe("2026-S1");
+  });
+
+  it("targets next year's S1 in December outside bundled calendar coverage and falls back to 2029-S2", () => {
+    const outOfRangeNow = new Date(2029, 11, 15);
+    expect(inferCalendarTermKey(bundledAcademicTerms, outOfRangeNow)).toBe("2030-S1");
+    const courses2029 = [
+      makeCourse(1, "FIT9132 Introduction to databases - S1 2029"),
+      makeCourse(2, "FIT5201 Machine learning - S2 2029"),
+    ];
+    expect(inferActiveSemesterKey(courses2029, bundledAcademicTerms, outOfRangeNow)).toBe("2029-S2");
+  });
+
+  it("preserves bundled termEnd and resultsPublished when merging legacy cached terms", () => {
+    const legacyCached = [
+      {
+        key: "2026-S2",
+        teachingStart: "2026-07-27",
+        teachingEnd: "2026-10-23",
+        breakStart: "2026-09-21",
+        breakEnd: "2026-09-25",
+      },
+    ];
+    const merged = mergeTerms(bundledAcademicTerms, legacyCached);
+    const s2 = merged.find((t) => t.key === "2026-S2");
+    expect(s2?.termEnd).toBe("2026-11-18");
+    expect(s2?.resultsPublished).toBe("2026-12-03");
   });
 });

@@ -25,6 +25,7 @@ import { Progress } from "../components/ui/progress";
 import { Tabs } from "../components/ui/tabs";
 import { useAppStore } from "../stores/useAppStore";
 import { inferActiveSemesterKey, isCourseActiveForSemester } from "../lib/courseHelpers";
+import { useAcademicCalendar } from "../lib/academicCalendar";
 import { isNonCountingAssessment } from "../lib/gradeBreakdown";
 import { getEffectiveAssignmentStatus, parseDueTimestamp, getCalendarDayDiff, getDaysUntilDue } from "../lib/utils";
 
@@ -114,7 +115,8 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
   // Semester-aware activity: assignments from past semesters must never land in
   // "overdue" — their courses are finished even when the persisted name is the
   // truncated Moodle dropdown text (no semester token left to parse).
-  const currentSemesterKey = useMemo(() => inferActiveSemesterKey(courses), [courses]);
+  const academicCalendar = useAcademicCalendar();
+  const currentSemesterKey = useMemo(() => inferActiveSemesterKey(courses, academicCalendar), [courses, academicCalendar]);
   const latestDueByCourse = useMemo(() => {
     const m = new Map<number, number>();
     for (const a of assignments) {
