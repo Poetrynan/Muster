@@ -1,3 +1,27 @@
+# Muster v0.5.10
+
+## Download
+
+| Platform | File |
+|---|---|
+| 🪟 Windows (recommended) | [Muster_0.5.10_x64-setup.exe](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_x64-setup.exe) |
+| 🪟 Windows (MSI) | [Muster_0.5.10_x64_en-US.msi](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_x64_en-US.msi) |
+| 🍏 macOS Apple Silicon | [Muster_0.5.10_aarch64.dmg](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_aarch64.dmg) |
+| 🍏 macOS Intel | [Muster_0.5.10_x64.dmg](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_x64.dmg) |
+| 🐧 Linux (AppImage) | [Muster_0.5.10_amd64.AppImage](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_amd64.AppImage) |
+| 🐧 Linux (Debian/Ubuntu) | [Muster_0.5.10_amd64.deb](https://github.com/Poetrynan/Muster/releases/download/v0.5.10/Muster_0.5.10_amd64.deb) |
+| 🏹 Arch Linux (AUR) | [dist-aur/PKGBUILD](https://github.com/Poetrynan/Muster/tree/v0.5.10/dist-aur) |
+
+On Windows prefer the `-setup.exe`. On macOS you will need to allow the app on first launch (it is not notarised). On Linux, download the `.AppImage` (make executable and run) or install the `.deb` package.
+
+## Changes
+
+- **Active semester inference now follows Monash's official academic calendar.** A semester stays active through its official results release date (`resultsPublished`), instead of switching by hardcoded month boundaries.
+- **No regression to earlier semesters in December.** When the next semester's units have not opened yet after results release, Muster keeps showing the current/latest enrolled semester instead of falling back to an earlier semester from the same year.
+- Updated `isTermEnded` and unit/home/assignment/AI views to use the shared Monash academic calendar dates.
+
+---
+
 # Muster v0.5.9
 
 ## Download
