@@ -107,7 +107,7 @@ section{padding:120px 0}
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:64px}
 .tile{background:var(--bg-alt);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-height:420px}
 .alt .tile{background:#fff}
-.tile.s2{grid-column:span 2}.tile.s3{grid-column:span 3}.tile.s4{grid-column:span 4}
+.tile.s2{grid-column:span 2}.tile.s3{grid-column:span 3}.tile.s4{grid-column:span 4}.tile.s6{grid-column:span 6}
 .tile-copy{padding:34px 34px 0}
 .tile h3{font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
 .tile p{color:var(--ink-2);font-size:16px;margin-top:10px;line-height:1.45}
@@ -116,6 +116,8 @@ section{padding:120px 0}
                 box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 50px rgba(0,0,0,.10)}
 .tile-media.tile-wide img{width:118%}
 .tile-media.tile-top img{left:22px;width:calc(100% - 44px);border-radius:14px 14px 0 0}
+.tile-media.tile-full{min-height:360px}
+.tile-media.tile-full img{position:relative;left:auto;top:auto;width:calc(100% - 68px);margin:0 auto;border-radius:16px 16px 0 0}
 .tile-media.tile-content img{left:0;width:190%;transform:translateX(-21%);border-radius:0}
 .tile-text{justify-content:flex-end}
 .tile-text .tile-copy{padding:34px}
@@ -202,7 +204,7 @@ footer strong{color:var(--ink)}
 @media (max-width:980px){
   .nav-links{display:none}
   .bento{grid-template-columns:1fr}
-  .tile.s2,.tile.s3,.tile.s4{grid-column:auto}
+  .tile.s2,.tile.s3,.tile.s4,.tile.s6{grid-column:auto}
   .priv,.steps{grid-template-columns:1fr}
   .facts{grid-template-columns:repeat(2,1fr)}
   .fact{padding-bottom:20px}
@@ -257,7 +259,7 @@ footer strong{color:var(--ink)}
       <p class="note" data-i18n="hero.plat">Windows 10 / 11 · macOS 12+ · Linux (AppImage, .deb, AUR) · No sign-up required</p>
     </div>
     <div class="hero-shot" data-scroll="0.9">
-      <div class="frame"><img src="preview/dashboard.svg" width="1200" height="1000" alt="Muster Liquid Glass dashboard with grouped sidebar, Ctrl K search, deadlines, exam timetable, WAM calculator and grade progress" /></div>
+      <div class="frame"><img src="preview/dashboard.svg?v=0.6.1" width="1200" height="1000" alt="Muster Liquid Glass dashboard with grouped sidebar, Ctrl K search, deadlines, exam timetable, P/C/D/HD targets and WAM calculator" /></div>
     </div>
     <div class="wrap">
       <div class="facts">
@@ -274,7 +276,7 @@ footer strong{color:var(--ink)}
       <span class="eyebrow reveal" data-i18n="grade.k">Grades, What-If &amp; WAM</span>
       <h2 class="h2 reveal" data-i18n="grade.h" style="--d:1">Aim for P, C, D or HD — know the exact score you need.</h2>
       <p class="lede reveal" data-i18n="grade.p" style="--d:2">Switch target bands between P (50%), C (60%), D (70%) and HD (80%), drag interactive What-If sliders on upcoming exams, estimate your Monash WAM &amp; 4.0 GPA, and jump straight to the unit Handbook.</p>
-      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/grade-breakdown.svg" width="1200" height="856" loading="lazy" alt="Muster grade breakdown with P/C/D/HD target switcher, interactive What-If exam slider, projected band badge and Handbook link" /></div></div>
+      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/grade-breakdown.svg?v=0.6.1" width="1200" height="856" loading="lazy" alt="Muster course detail grade breakdown with unit sidebar, P/C/D/HD target switcher, interactive What-If exam slider and Handbook link" /></div></div>
       <p class="fine" data-i18n="grade.n">Illustrative data. What-If simulations stay local — official final grades and WAM are published on WES.</p>
     </div>
   </section>
@@ -284,7 +286,7 @@ footer strong{color:var(--ink)}
       <span class="eyebrow reveal" data-i18n="tt.k">Weekly timetable</span>
       <h2 class="h2 reveal" data-i18n="tt.h" style="--d:1">Your Allocate+ classes, in one clear week.</h2>
       <p class="lede reveal" data-i18n="tt.p" style="--d:2">Auto-synced from the Monash Student Portal or any Allocate+ .ics link — with a live next-class countdown, room locations, clash alerts, and one-click .ics export to Apple or Google Calendar.</p>
-      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/timetable.svg" width="1200" height="820" loading="lazy" alt="Muster Allocate+ weekly timetable grid with colour-coded classes, live next-class countdown card, room locations and .ics controls" /></div></div>
+      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/timetable.svg?v=0.6.1" width="1200" height="820" loading="lazy" alt="Muster Allocate+ weekly timetable grid with colour-coded classes, live next-class countdown card, room locations and .ics controls" /></div></div>
       <p class="fine" data-i18n="tt.n">Illustrative schedule. Supports both automatic Student Portal sync and Allocate+ .ics import.</p>
     </div>
   </section>
@@ -294,7 +296,7 @@ footer strong{color:var(--ink)}
       <span class="eyebrow reveal" data-i18n="exam.k">Exam timetable</span>
       <h2 class="h2 reveal" data-i18n="exam.h" style="--d:1">Your exams. Already on the calendar.</h2>
       <p class="lede reveal" data-i18n="exam.p" style="--d:2">Muster reads your official exam schedule from the Monash student portal — date, time, room and seat — and checks for changes automatically.</p>
-      <div class="screen grow" data-scroll="0.7"><div class="crop"><img src="preview/dashboard.svg" width="1200" height="1000" loading="lazy" alt="Exam timetable ceramic cards with date, time, room, seat and a countdown" /></div></div>
+      <div class="screen grow" data-scroll="0.7"><div class="crop"><img src="preview/dashboard.svg?v=0.6.1" width="1200" height="1000" loading="lazy" alt="Exam timetable ceramic cards with date, time, room, seat and a countdown" /></div></div>
     </div>
   </section>
 
@@ -305,12 +307,13 @@ footer strong{color:var(--ink)}
         <h2 class="h2 reveal" data-i18n="bento.h" style="--d:1">Everything else, handled.</h2>
       </div>
       <div class="bento">
-        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b1.h">Real submission status &amp; .ics export.</h3><p data-i18n="b1.p">Submitted, graded or still due — straight from Moodle, sorted by date, and exportable to Apple or Google Calendar.</p></div><div class="tile-media tile-wide"><img src="preview/assignments.svg" width="1200" height="752" loading="lazy" alt="Muster assignment list with real Moodle submission status and one-click .ics export" /></div></article>
+        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b1.h">Real submission status.</h3><p data-i18n="b1.p">Submitted, graded or still due — straight from Moodle, sorted by date, with past semesters archived quietly.</p></div><div class="tile-media tile-wide"><img src="preview/assignments.svg?v=0.6.1" width="1200" height="752" loading="lazy" alt="Muster assignment list with real Moodle submission status, completion tracker and due-soon card" /></div></article>
         <article class="tile s2 tile-text reveal"><svg class="tile-icon" style="margin-bottom:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><div class="tile-copy"><h3 data-i18n="b5.h">19 campus sites + Handbook links.</h3><p data-i18n="b5.p">Student Portal, WES, Allocate+, Special Consideration and unit Handbook pages — each with a plain-language explainer.</p></div></article>
         <article class="tile s2 tile-text reveal"><svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg><div class="tile-copy" style="margin-top:auto"><h3 data-i18n="b6.h">Ctrl+K offline slide search.</h3><p data-i18n="b6.p">Full-text search downloaded PDF, PPTX and DOCX slides locally — native, fast and works without Wi-Fi.</p></div></article>
-        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b2.h">Announcements, sorted.</h3><p data-i18n="b2.p">Grouped by unit, unread first, tagged as exam, assignment, material or grade.</p></div><div class="tile-media tile-wide"><img src="preview/announcements.svg" width="1200" height="752" loading="lazy" alt="Muster announcement centre with auto-classified notices grouped by unit" /></div></article>
-        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b3.h">Week N slides, ready offline.</h3><p data-i18n="b3.p">Saved into Unit / Week folders with live progress, smart deduplication and local full-text search.</p></div><div class="tile-media tile-top"><img src="preview/downloads.svg" width="860" height="470" loading="lazy" alt="Muster download manager and Ctrl K local slide search showing Week N folders and live progress" /></div></article>
-        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b4.h">AI cockpit &amp; 5-min Panopto catch-up.</h3><p data-i18n="b4.p">Distil Panopto lectures into 5-minute briefs with clickable [MM:SS] jumps, Rubric Pre-Check, Exam Cram and cited Q&amp;A. BYOK or local Ollama.</p></div><div class="tile-media tile-content"><img src="preview/ai-summary.svg" width="1200" height="752" loading="lazy" alt="Muster AI cockpit with weekly action cards, Panopto 5-minute lecture catch-up timestamps, Rubric Pre-Check and Exam Cram" /></div></article>
+        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b2.h">Announcements, sorted.</h3><p data-i18n="b2.p">Grouped by unit, unread first, tagged as exam, assignment, material or grade.</p></div><div class="tile-media tile-wide"><img src="preview/announcements.svg?v=0.6.1" width="1200" height="752" loading="lazy" alt="Muster announcement centre with auto-classified notices grouped by unit" /></div></article>
+        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b3.h">Week N slides, ready offline.</h3><p data-i18n="b3.p">Saved into Unit / Week folders with live progress, smart deduplication and local full-text search.</p></div><div class="tile-media tile-top"><img src="preview/downloads.svg?v=0.6.1" width="860" height="470" loading="lazy" alt="Muster download manager and Ctrl K local slide search showing Week N folders and live progress" /></div></article>
+        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b4.h">AI study guide, Rubric Pre-Check &amp; Cram.</h3><p data-i18n="b4.p">Weekly to-dos with built-in rubric self-checks, plus 6 quick actions including Rubric Pre-Check and Exam Cram. BYOK or local Ollama.</p></div><div class="tile-media tile-content"><img src="preview/ai-summary.svg?v=0.6.1" width="1200" height="752" loading="lazy" alt="Muster AI Assistant with weekly to-dos, rubric self-check and 6 quick study actions" /></div></article>
+        <article class="tile s6 reveal"><div class="tile-copy"><h3 data-i18n="b7.h">5-minute Panopto lecture catch-up.</h3><p data-i18n="b7.p">Fetches Panopto captions silently in the background, matches your local slides for that week, and links every highlight with a clickable [MM:SS] jump back to the exact second in the recording.</p></div><div class="tile-media tile-full"><img src="preview/panopto-catchup.svg?v=0.6.1" width="1200" height="752" loading="lazy" alt="Muster Panopto 5-Minute Lecture Catch-Up dialog with clickable timestamp jumps and linked local slides" /></div></article>
       </div>
     </div>
   </section>
@@ -441,18 +444,20 @@ footer strong{color:var(--ink)}
   "exam.p": "Muster reads your official exam schedule from the Monash student portal — date, time, room and seat — and checks for changes automatically.",
   "bento.k": "And the rest",
   "bento.h": "Everything else, handled.",
-  "b1.h": "Real submission status & .ics export.",
-  "b1.p": "Submitted, graded or still due — straight from Moodle, sorted by date, and exportable to Apple or Google Calendar.",
+  "b1.h": "Real submission status.",
+  "b1.p": "Submitted, graded or still due — straight from Moodle, sorted by date, with past semesters archived quietly.",
   "b2.h": "Announcements, sorted.",
   "b2.p": "Grouped by unit, unread first, tagged as exam, assignment, material or grade.",
   "b3.h": "Week N slides, ready offline.",
   "b3.p": "Saved into Unit / Week folders with live progress, smart deduplication and local full-text search.",
-  "b4.h": "AI cockpit & 5-min Panopto catch-up.",
-  "b4.p": "Distil Panopto lectures into 5-minute briefs with clickable [MM:SS] jumps, Rubric Pre-Check, Exam Cram and cited Q&A. BYOK or local Ollama.",
+  "b4.h": "AI study guide, Rubric Pre-Check & Cram.",
+  "b4.p": "Weekly to-dos with built-in rubric self-checks, plus 6 quick actions including Rubric Pre-Check and Exam Cram. BYOK or local Ollama.",
   "b5.h": "19 campus sites + Handbook links.",
   "b5.p": "Student Portal, WES, Allocate+, Special Consideration and unit Handbook pages — each with a plain-language explainer.",
   "b6.h": "Ctrl+K offline slide search.",
   "b6.p": "Full-text search downloaded PDF, PPTX and DOCX slides locally — native, fast and works without Wi-Fi.",
+  "b7.h": "5-minute Panopto lecture catch-up.",
+  "b7.p": "Fetches Panopto captions silently in the background, matches your local slides for that week, and links every highlight with a clickable [MM:SS] jump back to the exact second in the recording.",
   "priv.k": "Privacy",
   "priv.h": "Your data stays on your computer.",
   "priv.p": "Muster has no servers. You sign in on Monash's own page, and everything it collects is stored only on your device.",
@@ -530,18 +535,20 @@ footer strong{color:var(--ink)}
   "exam.p": "考试时间直接从 Monash 学生门户读取：日期、时间、考场、座位号都在首页，还有倒计时，有变化会自动更新。",
   "bento.k": "还有这些",
   "bento.h": "其它琐事，也替你办好。",
-  "b1.h": "真实提交状态与 .ics 导出。",
-  "b1.p": "已提交、已评分还是没交，直接来自 Moodle，按截止日期排好，并可一键导出到系统或 Google 日历。",
+  "b1.h": "真实的提交状态。",
+  "b1.p": "已提交、已评分还是没交，直接来自 Moodle，按截止日期排好，上学期旧课自动归档。",
   "b2.h": "公告，已经分好类。",
   "b2.p": "按课程归组、未读优先，自动标出考试、作业、课件还是成绩。",
   "b3.h": "按周分好课件，离线随时看。",
   "b3.p": "自动按「课程 / Week N」分好文件夹，实时显示进度并自动去重，下载后即可本地全文检索。",
-  "b4.h": "AI 驾驶舱与 5 分钟补课。",
-  "b4.p": "把长录播提炼成带 [MM:SS] 可点击跳转的 5 分钟补课摘要，支持 Rubric 预审、考前速成与带出处问答，支持自带 API Key 或本地 Ollama。",
+  "b4.h": "AI 学习助手与 Rubric 预审。",
+  "b4.p": "本周待办自带 Rubric 自查，右侧 6 项快捷工具覆盖作业预审与考前速成，自带 API Key 或本地 Ollama。",
   "b5.h": "19 个校园网站 + Handbook 直达。",
   "b5.p": "学生门户、WES、Allocate+、特殊考虑申请与各门课官方 Handbook，每个都附有一句话说明。",
   "b6.h": "Ctrl+K 离线搜课件。",
   "b6.p": "直接在顶部搜索框检索已下载的 PDF、PPTX 与 DOCX 课件正文，原生流畅，断网也能秒搜。",
+  "b7.h": "Panopto 5 分钟录播补课。",
+  "b7.p": "后台自动抓取 Panopto 字幕并匹配同周本地 PPT，生成带 [MM:SS] 可点击跳转的 5 分钟重点摘要，支持 .srt / .vtt 手动导入兜底。",
   "priv.k": "隐私",
   "priv.h": "你的数据，只在你的电脑上。",
   "priv.p": "Muster 没有服务器。你在 Monash 官方页面登录，它整理的所有内容都只保存在你的设备上。",
@@ -619,18 +626,20 @@ footer strong{color:var(--ink)}
   "exam.p": "Monash の学生ポータルから公式の試験日程を読み込み、日付・時間・会場・座席を表示。変更も自動でチェックします。",
   "bento.k": "そのほか",
   "bento.h": "ほかの面倒も、まとめて。",
-  "b1.h": "本当の提出状況と .ics 書き出し。",
-  "b1.p": "提出済み・採点済み・未提出を Moodle から取得し締切順に整理。Apple / Google カレンダーへもワンクリック書き出し。",
+  "b1.h": "本当の提出状況。",
+  "b1.p": "提出済み・採点済み・未提出を Moodle から取得して締切順に整理。過去学期の課題は静かにアーカイブ。",
   "b2.h": "お知らせは整理済み。",
   "b2.p": "ユニット別・未読優先で、試験・課題・資料・成績に自動分類。",
   "b3.h": "週別スライドを、オフラインでも。",
   "b3.p": "「ユニット / Week N」フォルダに自動整理して保存。重複スキップとローカル全文検索に対応。",
-  "b4.h": "AI コックピット＆Panopto 5 分キャッチアップ。",
-  "b4.p": "長い Panopto 録画を [MM:SS] ジャンプ付き 5 分要約に凝縮。ルーブリック事前チェック・試験対策・出典付き Q&A を自分の API キーまたはローカル Ollama で。",
+  "b4.h": "AI 学習ガイド・ルーブリックチェック。",
+  "b4.p": "今週の To-Do とルーブリック自己チェックに加え、事前点検や試験直前まとめなど 6 つのアクションを搭載。BYOK またはローカル Ollama 対応。",
   "b5.h": "19 のキャンパスサイト＋Handbook。",
   "b5.p": "学生ポータル、WES、Allocate+、Special Consideration、各ユニットの Handbook までわかりやすい説明付きで一覧化。",
   "b6.h": "Ctrl+K ローカルスライド全文検索。",
   "b6.p": "保存した PDF・PPTX・DOCX スライドの中身をツールバーから高速検索。Wi-Fi がなくても快適に使えます。",
+  "b7.h": "Panopto 録画 5 分キャッチアップ。",
+  "b7.p": "バックグラウンドで Panopto 字幕を取得して同週のローカルスライドと突合。[MM:SS] クリックジャンプ付きの 5 分要約を生成します。",
   "priv.k": "プライバシー",
   "priv.h": "データは、あなたのパソコンだけに。",
   "priv.p": "Muster にはサーバーがありません。Monash の公式ページでサインインし、集めた内容はすべてお使いのデバイスにだけ保存されます。",
@@ -708,18 +717,20 @@ footer strong{color:var(--ink)}
   "exam.p": "Monash 학생 포털에서 공식 시험 일정을 읽어 날짜·시간·시험장·좌석을 보여 주고, 변경 사항도 자동으로 확인합니다.",
   "bento.k": "그 밖에",
   "bento.h": "나머지 일도, 알아서.",
-  "b1.h": "실제 제출 상태와 .ics 내보내기.",
-  "b1.p": "제출·채점·미제출 여부를 Moodle에서 그대로 가져와 마감순으로 정리하고 Apple·Google 캘린더로 바로 내보냅니다.",
+  "b1.h": "실제 제출 상태.",
+  "b1.p": "제출·채점·미제출 여부를 Moodle에서 그대로 가져와 마감순으로 정리하고 지난 학기 과제는 조용히 보관합니다.",
   "b2.h": "공지, 이미 정리됨.",
   "b2.p": "과목별·안 읽은 순으로, 시험·과제·자료·성적으로 자동 분류.",
   "b3.h": "주차별 강의 자료, 오프라인 준비 끝.",
   "b3.p": "「과목 / Week N」 폴더로 자동 정리하고 중복 건너뛰기와 로컬 전문 검색을 지원합니다.",
-  "b4.h": "AI 콕핏 & Panopto 5분 녹화 요약.",
-  "b4.p": "긴 Panopto 강의 녹화를 [MM:SS] 바로가기 칩이 달린 5분 요약으로 정리. 루브릭 사전 점검, 시험 벼락치기, 출처 표시 Q&A까지 내 API 키나 로컬 Ollama로.",
+  "b4.h": "AI 학습 가이드 · 루브릭 사전 점검.",
+  "b4.p": "주간 할 일과 루브릭 자가 점검, 그리고 루브릭 사전 점검·시험 벼락치기 등 6가지 빠른 작업을 내 API 키나 로컬 Ollama로 실행.",
   "b5.h": "캠퍼스 사이트 19개 + Handbook.",
   "b5.p": "학생 포털, WES, Allocate+, Special Consideration과 과목 Handbook 페이지까지 쉬운 설명과 함께 한 목록에.",
   "b6.h": "Ctrl+K 오프라인 슬라이드 검색.",
   "b6.p": "다운로드한 PDF·PPTX·DOCX 강의 자료 본문을 툴바에서 바로 로컬 검색 — 빠르고 와이파이 없이도 동작합니다.",
+  "b7.h": "Panopto 5분 강의 녹화 요약.",
+  "b7.p": "백그라운드에서 Panopto 자막을 불러와 해당 주차 로컬 슬라이드와 결합하고, 클릭 한 번으로 해당 초로 이동하는 [MM:SS] 타임스탬프 요약을 생성합니다.",
   "priv.k": "개인정보",
   "priv.h": "데이터는 내 컴퓨터에만.",
   "priv.p": "Muster에는 서버가 없습니다. Monash 공식 페이지에서 로그인하고, 수집한 모든 내용은 내 기기에만 저장됩니다.",

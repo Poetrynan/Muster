@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="752" viewBox="0 0 1200 752" role="img" aria-label="Muster Panopto 5-Minute Lecture Catch-Up dialog inside Course Detail Recordings tab with clickable timestamp jumps and linked local slides">
+  <defs>
+    <linearGradient id="pan_logo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00539B"/>
+      <stop offset="55%" stop-color="#2575C8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="pan_unitBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="pan_ava" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="pan_glowA" cx="8%" cy="4%" r="115%">
+      <stop offset="0%" stop-color="#F9C7E3" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#EBD4F7" stop-opacity="0.86"/>
+      <stop offset="72%" stop-color="#E1E7FC" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#EDF4FE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pan_glowB" cx="92%" cy="54%" r="98%">
+      <stop offset="0%" stop-color="#C0DFFA" stop-opacity="0.92"/>
+      <stop offset="46%" stop-color="#D7E7FC" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pan_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.46"/>
+    </linearGradient>
+    <linearGradient id="pan_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.50"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="pan_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.50"/>
+    </linearGradient>
+    <linearGradient id="pan_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F1B0D4" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="pan_btnPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <filter id="pan_shadow" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="pan_modalShadow" x="-10%" y="-10%" width="120%" height="126%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <filter id="pan_softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="752" rx="14" fill="#FBF4FA"/>
+  <rect x="0" y="0" width="1200" height="752" rx="14" fill="url(#pan_glowA)"/>
+  <rect x="0" y="0" width="1200" height="752" rx="14" fill="url(#pan_glowB)"/>
+  <path d="M14 0h1172a14 14 0 0 1 14 14v22H0V14A14 14 0 0 1 14 0z" fill="url(#pan_topGlass)"/>
+  <line x1="0" y1="36" x2="1200" y2="36" stroke="#E6E1EC"/>
+  <g stroke="#5A5F66" stroke-width="1.15" fill="none" stroke-linecap="square">
+    <path d="M1080 18h10"/>
+    <rect x="1126" y="13" width="10" height="10" rx="1"/>
+    <path d="M1172 13l10 10M1182 13l-10 10"/>
+  </g>
+  <text x="16" y="22" font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#7C8390">Muster</text>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="0" y="36" width="260" height="716" fill="url(#pan_sideGlass)"/>
+    <rect x="0" y="36" width="260" height="716" fill="url(#pan_sideWash)"/>
+    <line x1="260" y1="36" x2="260" y2="752" stroke="#E5DCEB"/>
+
+    <!-- Back Glisse glass pill -->
+    <rect x="16" y="50" width="90" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.80" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(28,59.5) scale(0.65)" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></g>
+    <text x="50" y="71.5" font-size="12.5" font-weight="600" fill="#334155">Back</text>
+
+    <!-- Gradient Unit Cover Banner (h-24 rounded-2xl) -->
+    <rect x="18" y="102" width="224" height="96" rx="18" fill="url(#pan_unitBlue)" filter="url(#pan_shadow)"/>
+    <text x="130" y="158" text-anchor="middle" font-size="22" font-weight="800" fill="#FFFFFF" letter-spacing="0.4">FIT5225</text>
+
+    <!-- Course Full Title & Stats -->
+    <text x="22" y="226" font-size="14.5" font-weight="700" fill="#0F172A">FIT5225 &#183; S2 2026</text>
+    <text x="22" y="246" font-size="13" font-weight="600" fill="#1E293B">Cloud computing and security</text>
+    <text x="22" y="270" font-size="11.5" fill="#64748B">24 materials &#183; 7 assignments &#183; 14 notices</text>
+
+    <!-- Full-width Glisse Action Buttons (Study Guide + Handbook 2026) -->
+    <rect x="18" y="294" width="224" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.84" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(68,305) scale(0.66)" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
+    <text x="91" y="317.5" font-size="12.5" font-weight="600" fill="#1E293B">Study Guide</text>
+
+    <rect x="18" y="344" width="224" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.84" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(58,355) scale(0.66)" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
+    <text x="81" y="367.5" font-size="12.5" font-weight="600" fill="#1E293B">Handbook 2026</text>
+  </g>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <text x="284" y="72" font-size="17" font-weight="700" fill="#0F172A">FIT5225</text>
+
+    <rect x="844" y="50" width="144" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.80" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(859,59.5) scale(0.62)" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
+    <text x="880" y="71.5" font-size="12" font-weight="600" fill="#1E293B">Handbook 2026</text>
+
+    <rect x="998" y="50" width="122" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.80" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(1013,59.5) scale(0.62)" fill="none" stroke="#334155" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
+    <text x="1034" y="71.5" font-size="12" font-weight="600" fill="#1E293B">Study Guide</text>
+
+    <rect x="1130" y="50" width="36" height="34" rx="12" fill="#FFFFFF" fill-opacity="0.80" stroke="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <g transform="translate(1140.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
+  </g>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="284" y="102" width="882" height="38" rx="14" fill="#FFFFFF" fill-opacity="0.58" stroke="#E2E8F0"/>
+    <text x="359" y="125.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Materials</text>
+    <text x="505" y="125.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Assignments</text>
+    <text x="651" y="125.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Unit info</text>
+    <text x="797" y="125.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Schedule</text>
+    <rect x="872" y="106" width="142" height="30" rx="11" fill="#FFFFFF" filter="url(#pan_softShadow)"/>
+    <text x="943" y="125.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F172A">Recordings</text>
+    <text x="1089" y="125.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Contacts</text>
+
+    <!-- Background Recordings list cards (visible behind dimmed overlay) -->
+    <g opacity="0.48">
+      <rect x="284" y="158" width="882" height="76" rx="18" fill="#FAFBFD" stroke="#FFFFFF"/>
+      <text x="312" y="190" font-size="14" font-weight="700" fill="#0F172A">Week 6 Lecture &#8212; Container Security &amp; IAM (Panopto)</text>
+      <text x="312" y="212" font-size="11.5" fill="#64748B">1h 48m &#183; Recorded 5 Mar 2026</text>
+      <rect x="284" y="246" width="882" height="76" rx="18" fill="#FAFBFD" stroke="#FFFFFF"/>
+      <text x="312" y="278" font-size="14" font-weight="700" fill="#0F172A">Week 5 Lecture &#8212; Microservices &amp; Load Balancing (Panopto)</text>
+      <text x="312" y="300" font-size="11.5" fill="#64748B">1h 52m &#183; Recorded 26 Feb 2026</text>
+    </g>
+
+    <!-- Soft Backdrop Veil (bg-black/35) -->
+    <rect x="0" y="36" width="1200" height="716" fill="#0F172A" fill-opacity="0.28"/>
+
+    <!-- Centered Glass Dialog (RecordingCatchUpDialog.tsx:332-480) -->
+    <rect x="210" y="74" width="780" height="624" rx="26" fill="#FAFBFD" stroke="#FFFFFF" stroke-width="1.5" filter="url(#pan_modalShadow)"/>
+
+    <!-- Dialog Header -->
+    <rect x="238" y="98" width="32" height="32" rx="10" fill="#F3E8FF"/>
+    <g transform="translate(245,105) scale(0.75)" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></g>
+    <text x="282" y="119" font-size="16" font-weight="700" fill="#0F172A">5-Minute Lecture Catch-Up</text>
+    <text x="238" y="148" font-size="13" font-weight="600" fill="#1E293B">FIT5225 &#183; Week 6 Lecture &#8212; Container Security &amp; IAM</text>
+    <text x="238" y="166" font-size="11" fill="#64748B">Combines Panopto captions &amp; your local Week 6 slides with clickable timestamp jumps</text>
+    <circle cx="954" cy="114" r="15" fill="#F1F5F9"/>
+    <path d="M949 109l10 10M959 109l-10 10" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="238" y1="184" x2="962" y2="184" stroke="#E2E8F0"/>
+
+    <!-- Metadata Pills Row (RecordingCatchUpDialog.tsx:379-395) -->
+    <rect x="238" y="200" width="276" height="28" rx="14" fill="#F1F5F9"/>
+    <text x="376" y="218" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Panopto captions &#183; 412 cues &#183; 108 min</text>
+
+    <rect x="524" y="200" width="276" height="28" rx="14" fill="#FCE7F3"/>
+    <text x="662" y="218" text-anchor="middle" font-size="11" font-weight="600" fill="#9D174D">Matched slide: Week06_Containerisation.pdf</text>
+
+    <!-- Clickable Timestamp Jump Chips -->
+    <text x="238" y="252" font-size="10.5" font-weight="700" fill="#BE185D" letter-spacing="0.4">JUMP DIRECTLY IN PANOPTO</text>
+    <rect x="238" y="262" width="154" height="28" rx="14" fill="#FCE7F3" stroke="#F9A8D4"/>
+    <text x="315" y="280" text-anchor="middle" font-size="11" font-weight="700" fill="#BE185D">&#9654; [14:20] IAM Roles</text>
+
+    <rect x="402" y="262" width="174" height="28" rx="14" fill="#FCE7F3" stroke="#F9A8D4"/>
+    <text x="489" y="280" text-anchor="middle" font-size="11" font-weight="700" fill="#BE185D">&#9654; [38:05] Secrets Trap</text>
+
+    <rect x="586" y="262" width="174" height="28" rx="14" fill="#FCE7F3" stroke="#F9A8D4"/>
+    <text x="673" y="280" text-anchor="middle" font-size="11" font-weight="700" fill="#BE185D">&#9654; [1:12:40] Exam Hint</text>
+
+    <!-- Structured Brief Container -->
+    <rect x="238" y="306" width="724" height="314" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+
+    <circle cx="260" cy="336" r="4" fill="#EC4899"/>
+    <text x="274" y="340" font-size="13.5" font-weight="700" fill="#0F172A">1. Least-Privilege ECS Execution &amp; Task Roles [14:20]</text>
+    <text x="274" y="360" font-size="12" fill="#334155">Scope execution roles strictly to S3 read and ECR pull permissions; aligns with</text>
+    <text x="274" y="378" font-size="12" fill="#334155">Lecture 6 Slide 14 architecture diagram and avoids wildcard * policies.</text>
+
+    <circle cx="260" cy="414" r="4" fill="#EC4899"/>
+    <text x="274" y="418" font-size="13.5" font-weight="700" fill="#0F172A">2. Assignment 2 Deduction Warning &#8212; Secrets Manager [38:05]</text>
+    <text x="274" y="438" font-size="12" fill="#334155">Lecturer flagged that hardcoded DB passwords in task env vars incur a -5% penalty.</text>
+    <text x="274" y="456" font-size="12" fill="#334155">Use AWS Secrets Manager with automatic credential rotation instead.</text>
+
+    <circle cx="260" cy="492" r="4" fill="#EC4899"/>
+    <text x="274" y="496" font-size="13.5" font-weight="700" fill="#0F172A">3. High-Probability Exam Question [1:12:40]</text>
+    <text x="274" y="516" font-size="12" fill="#334155">Compare stateful Security Groups vs stateless Network ACLs for multi-tier VPC</text>
+    <text x="274" y="534" font-size="12" fill="#334155">isolation; know why port 5432 must only allow the ALB security group.</text>
+
+    <line x1="256" y1="560" x2="944" y2="560" stroke="#F1F5F9"/>
+    <text x="256" y="584" font-size="11" font-weight="600" fill="#059669">&#10003; Saved to local cache &#183; click any [MM:SS] chip above to jump straight to that second in Panopto</text>
+    <text x="256" y="604" font-size="10.5" fill="#64748B">No auto-captions on a unit? Upload or paste .srt / .vtt transcripts directly inside this dialog.</text>
+
+    <!-- Dialog Footer Actions -->
+    <rect x="238" y="638" width="144" height="36" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="310" y="660" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Import .srt / .vtt</text>
+
+    <rect x="680" y="638" width="114" height="36" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="737" y="660" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Copy notes</text>
+
+    <rect x="804" y="638" width="158" height="36" rx="18" fill="url(#pan_btnPink)" filter="url(#pan_softShadow)"/>
+    <text x="883" y="660" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">Open in Panopto &#8599;</text>
+  </g>
+</svg>

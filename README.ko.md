@@ -57,7 +57,9 @@ Monash 학생 포털과 자동 동기화되는 전용 **시간표** 뷰(주간 �
 2시간짜리 녹화 강의를 다 볼 시간이 없다면, Muster가 백그라운드에서 Panopto 자막을 조용히 가져오고(`.srt` / `.vtt` 수동 업로드 폴백 지원) 해당 주차의 로컬 슬라이드와 결합해 클릭 가능한 **`[MM:SS]` Panopto 타임스탬프 점프 칩**이 달린 **5분 요약**을 스트리밍으로 생성합니다. AI 콕핏에는 **주간 행동 카드**, **루브릭 사전 점검(Rubric Pre-Check)**, **시험 벼락치기(Exam Cram)**, 출처 표시 Q&A, 원클릭 AI 프리셋 + **로컬 Ollama 자동 감지**, 로컬 사용량/비용 추적도 포함됩니다.
 > 예: 요약의 `[38:05] Secrets Trap` 칩을 누르면 Panopto의 정확히 38분 05초 지점으로 바로 이동합니다.
 
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 학습 콕핏: 주간 행동 카드, Panopto 5분 요약 타임스탬프, 루브릭 사전 점검 및 시험 벼락치기" width="840"></p>
+<p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5분 녹화 요약 다이얼로그: 타임스탬프 점프 및 로컬 슬라이드 연동" width="840"></p>
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 어시스턴트: 주간 할 일, 루브릭 자가 점검 및 6가지 빠른 학습 도구" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K 로컬 슬라이드 전문 검색 & 다운로드 매니저
 강의 자료(PDF/슬라이드/폴더)를 `<과목코드>/Week N/<파일명>` 구조로 자동 분류해 다운로드합니다(실시간 진행률 링, 속도 표시, 중복 건너뛰기 `skipExisting`, 폴더 바로 열기). 다운로드한 뒤에는 어디서든 **`Cmd/Ctrl+K`**를 눌러 로컬 **PDF·PPTX·DOCX·TXT** 슬라이드 본문을 오프라인에서 즉시 전문 검색할 수 있습니다.

@@ -57,7 +57,9 @@ Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monas
 没时间看 2 小时录播？Muster 可在后台静默拉取 Panopto 字幕（同时支持手动上传/粘贴 `.srt` / `.vtt` 兜底），自动关联同周已下载的本地课件，流式生成结构化 **5 分钟补课摘要**，并提供可点击直跳 Panopto 对应时间点的 **`[MM:SS]` 跳转标签**。AI 学习驾驶舱还内置 **每周行动卡片**、**Rubric 作业预审**、**考前速成（Exam Cram）**、精确到页码的课件问答、主流 AI 服务商一键预设 + **本地 Ollama 自动检测**，以及本地 Token/费用统计。
 > 举个例子：点击摘要中的 `[38:05] Secrets Trap` 标签，浏览器直接跳转到 Panopto 录播第 38 分 05 秒开始播放。
 
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 学习驾驶舱：每周行动卡片、Panopto 5 分钟录播补课跳转、Rubric 预审与考前速成" width="840"></p>
+<p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5 分钟录播补课弹窗：自动字幕、本地课件关联与可点击时间戳跳转" width="840"></p>
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 助手：本周待办、Rubric 自查与 6 项快捷学习工具" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K 本地课件全文检索与下载管理器
 课件（PDF / PPTX / 文件夹）单文件或批量下载均自动按 `<课程代码>/Week N/<文件>` 精确分目录存放，具备实时进度圆环、速度显示、增量去重跳过（`skipExisting`）与一键打开文件夹。下载完成后，在任意页面按下 **`Cmd/Ctrl+K`** 即可离线对本地 **PDF、PPTX、DOCX、TXT** 课件正文进行毫秒级全文搜索。

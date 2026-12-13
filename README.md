@@ -57,7 +57,9 @@ Your official exam schedule comes straight from the Monash Student Portal — da
 Missed a 2-hour lecture? Muster fetches Panopto captions silently in the background (with manual `.srt` / `.vtt` upload fallback), automatically pairs them with your downloaded slides for that week, and streams a structured **5-minute catch-up brief** complete with clickable **`[MM:SS]` Panopto timestamp jump chips**. The AI Study Cockpit also includes **Weekly Action Cards**, **Rubric Pre-Check**, **Exam Cram** cheat-sheets, cited slide Q&A, one-click provider presets + **local Ollama** auto-detection, and local token/cost tracking.
 > For example: click `[38:05] Secrets Trap` in the catch-up summary to jump straight to that exact moment in Panopto.
 
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI study cockpit with weekly action cards, Panopto 5-minute lecture catch-up timestamps, Rubric Pre-Check and Exam Cram" width="840"></p>
+<p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5-Minute Lecture Catch-Up dialog with clickable timestamp jumps and linked local slides" width="840"></p>
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI Assistant with weekly to-dos, rubric self-check and 6 quick study actions" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K Local Slide Search & Download Manager
 Batch-download or single-download course materials (PDFs, slides, folders) neatly sorted into `<CourseCode>/Week N/<file>` subfolders with live progress rings, speed indicators, deduplicated fast skips (`skipExisting`), and one-click folder reveal. Once saved, press **`Cmd/Ctrl+K`** anywhere to run instant, offline **full-text search across downloaded PDF, PPTX, DOCX and TXT slides**.

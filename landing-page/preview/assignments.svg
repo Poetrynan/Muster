@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="752" viewBox="0 0 1200 752" role="img" aria-label="Muster assignment tracking with real Moodle submission status and .ics export">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="752" viewBox="0 0 1200 752" role="img" aria-label="Muster assignment tracking with real Moodle submission status">
   <defs>
     <linearGradient id="asg_logo" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#00539B"/>
       <stop offset="55%" stop-color="#2575C8"/>
       <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="asg_unitBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
     <linearGradient id="asg_ava" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#F9A8D4"/>
@@ -21,18 +26,18 @@
       <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="asg_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
-      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.44"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.46"/>
     </linearGradient>
     <linearGradient id="asg_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
-      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.52"/>
-      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.26"/>
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.50"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.24"/>
     </linearGradient>
     <linearGradient id="asg_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.66"/>
-      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.48"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.50"/>
     </linearGradient>
     <linearGradient id="asg_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
@@ -42,12 +47,11 @@
       <stop offset="0%" stop-color="#EC4899"/>
       <stop offset="100%" stop-color="#DB2777"/>
     </linearGradient>
-    <linearGradient id="asg_btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="100%" stop-color="#2563EB"/>
-    </linearGradient>
     <filter id="asg_shadow" x="-8%" y="-8%" width="116%" height="126%">
       <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="asg_modalShadow" x="-10%" y="-10%" width="120%" height="126%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
     </filter>
     <filter id="asg_softShadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
@@ -65,121 +69,132 @@
   </g>
   <text x="16" y="22" font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#7C8390">Muster</text>
   <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
-    <rect x="0" y="36" width="250" height="716" fill="url(#asg_sideGlass)"/>
-    <rect x="0" y="36" width="250" height="716" fill="url(#asg_sideWash)"/>
-    <line x1="250" y1="36" x2="250" y2="752" stroke="#E5DCEB"/>
+    <rect x="0" y="36" width="260" height="716" fill="url(#asg_sideGlass)"/>
+    <rect x="0" y="36" width="260" height="716" fill="url(#asg_sideWash)"/>
+    <line x1="260" y1="36" x2="260" y2="752" stroke="#E5DCEB"/>
 
-    <rect x="14" y="48" width="82" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.78" stroke="#FFFFFF" filter="url(#asg_softShadow)"/>
-    <g transform="translate(24,56.5) scale(0.65)" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></g>
-    <text x="46" y="68" font-size="12.5" font-weight="600" fill="#334155">Back</text>
+    <rect x="16" y="50" width="90" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.80" stroke="#FFFFFF" filter="url(#asg_softShadow)"/>
+    <g transform="translate(28,59.5) scale(0.65)" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></g>
+    <text x="50" y="71.5" font-size="12.5" font-weight="600" fill="#334155">Back</text>
 
-    <text x="20" y="114" font-size="18" font-weight="700" fill="#0F172A">Assignments</text>
-    <text x="20" y="134" font-size="11.5" fill="#64748B">Track every due date &amp; status</text>
+    <text x="20" y="118" font-size="18" font-weight="700" fill="#0F172A">Assignments</text>
+    <text x="20" y="138" font-size="11.5" fill="#64748B">Manage and track all assignments</text>
 
-    <rect x="14" y="152" width="222" height="82" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <text x="30" y="178" font-size="12" fill="#64748B">Completion</text>
-    <text x="220" y="178" text-anchor="end" font-size="12" font-weight="700" fill="#0F172A">62%</text>
-    <text x="30" y="196" font-size="9.5" fill="#94A3B8">3 without submission status</text>
-    <rect x="30" y="209" width="190" height="7" rx="3.5" fill="#F1F5F9"/>
-    <rect x="30" y="209" width="118" height="7" rx="3.5" fill="#EC4899"/>
+    <!-- Completion Card (AssignmentsPage.tsx:480-498: 9 / 15 + 60%!) -->
+    <rect x="16" y="156" width="228" height="104" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <text x="32" y="178" font-size="11.5" fill="#64748B">Completion</text>
+    <text x="32" y="204" font-size="22" font-weight="700" fill="#0F172A">9<tspan font-size="13" font-weight="500" fill="#64748B"> / 15</tspan></text>
+    <text x="228" y="204" text-anchor="end" font-size="18" font-weight="700" fill="#EC4899">60%</text>
+    <rect x="32" y="218" width="196" height="7" rx="3.5" fill="#F1F5F9"/>
+    <rect x="32" y="218" width="118" height="7" rx="3.5" fill="#EC4899"/>
+    <text x="32" y="244" font-size="9.5" fill="#94A3B8">3 without submission status (excluded)</text>
 
-    <rect x="14" y="246" width="105" height="74" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <text x="66.5" y="284" text-anchor="middle" font-size="24" font-weight="700" fill="#D97706">6</text>
-    <text x="66.5" y="304" text-anchor="middle" font-size="11" fill="#64748B">Pending</text>
+    <rect x="16" y="272" width="108" height="74" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <text x="70" y="309" text-anchor="middle" font-size="24" font-weight="700" fill="#D97706">6</text>
+    <text x="70" y="329" text-anchor="middle" font-size="11" fill="#64748B">Pending</text>
 
-    <rect x="131" y="246" width="105" height="74" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <text x="183.5" y="284" text-anchor="middle" font-size="24" font-weight="700" fill="#16A34A">9</text>
-    <text x="183.5" y="304" text-anchor="middle" font-size="11" fill="#64748B">Completed</text>
+    <rect x="136" y="272" width="108" height="74" rx="16" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <text x="190" y="309" text-anchor="middle" font-size="24" font-weight="700" fill="#16A34A">9</text>
+    <text x="190" y="329" text-anchor="middle" font-size="11" fill="#64748B">Completed</text>
 
-    <rect x="14" y="616" width="222" height="96" rx="16" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
-    <g transform="translate(28,634) scale(0.68)" fill="none" stroke="#92400E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></g>
-    <text x="50" y="648" font-size="12.5" font-weight="700" fill="#92400E">Due Soon</text>
-    <text x="28" y="674" font-size="12" font-weight="600" fill="#78350F">Assignment 2: Cloud Deploy</text>
-    <text x="28" y="694" font-size="12" font-weight="700" fill="#B45309">4 days left</text>
+    <!-- Footer Due Soon Card (AssignmentsPage.tsx:517-544) -->
+    <rect x="16" y="618" width="228" height="106" rx="18" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.3"/>
+    <g transform="translate(30,635) scale(0.68)" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></g>
+    <text x="52" y="649" font-size="11" font-weight="700" fill="#B45309" letter-spacing="0.5">DUE SOON</text>
+    <text x="30" y="674" font-size="13" font-weight="700" fill="#0F172A">Assignment 2: Cloud Deploy</text>
+    <rect x="30" y="688" width="80" height="22" rx="11" fill="#FEE2E2"/>
+    <text x="70" y="703" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C">in 4 days</text>
   </g>
 
   <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
-    <!-- Right top bar -->
-    <g transform="translate(277,52) scale(0.76)" fill="none" stroke="#EC4899" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></g>
-    <text x="303" y="67" font-size="16" font-weight="700" fill="#0F172A">Assignment List</text>
-    <text x="434" y="67" font-size="12" fill="#64748B">18 total</text>
+    <!-- Floating Toolbar (AssignmentsPage.tsx:561-584: Title + Subtitle left, Help + Earliest first right) -->
+    <text x="284" y="67" font-size="16" font-weight="700" fill="#0F172A">Assignment List</text>
+    <text x="284" y="84" font-size="11.5" fill="#64748B">18 total</text>
 
-    <rect x="928" y="47" width="102" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
-    <text x="979" y="67" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Export .ics</text>
+    <rect x="938" y="50" width="90" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFFFFF" filter="url(#asg_softShadow)"/>
+    <g transform="translate(952,59.5) scale(0.62)" fill="none" stroke="#475569" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></g>
+    <text x="974" y="71.5" font-size="12" font-weight="600" fill="#334155">Guide</text>
 
-    <rect x="1038" y="47" width="113" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
-    <g transform="translate(1051,55.5) scale(0.62)" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 17l3 3 3-3"/><path d="M6 18V4"/></g>
-    <text x="1071" y="67" font-size="11.5" font-weight="600" fill="#334155">Earliest first</text>
+    <rect x="1038" y="50" width="128" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFFFFF" filter="url(#asg_softShadow)"/>
+    <g transform="translate(1053,59.5) scale(0.62)" fill="none" stroke="#475569" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10"/><path d="M11 9h7"/><path d="M11 13h4"/><path d="M3 17l3 3 3-3"/><path d="M6 18V4"/></g>
+    <text x="1075" y="71.5" font-size="12" font-weight="600" fill="#334155">Earliest first</text>
 
-    <!-- Unit Filter Pills -->
+    <!-- Unit Filter Pills (generous horizontal padding!) -->
     <g font-size="11.5" font-weight="600">
-      <rect x="277" y="100" width="88" height="30" rx="15" fill="url(#asg_btnPink)"/>
-      <text x="300" y="119" fill="#FFFFFF">All Units</text><text x="350" y="119" fill="#FFFFFF" opacity="0.85">6</text>
-      <rect x="375" y="100" width="88" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
-      <text x="392" y="119" fill="#334155">FIT5225</text><text x="446" y="119" fill="#94A3B8">3</text>
-      <rect x="473" y="100" width="88" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
-      <text x="490" y="119" fill="#334155">FIT5147</text><text x="544" y="119" fill="#94A3B8">2</text>
-      <rect x="571" y="100" width="88" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
-      <text x="588" y="119" fill="#334155">FIT5216</text><text x="642" y="119" fill="#94A3B8">1</text>
+      <rect x="284" y="104" width="96" height="30" rx="15" fill="url(#asg_btnPink)"/>
+      <text x="322" y="123" text-anchor="middle" fill="#FFFFFF">All Units</text><text x="362" y="123" fill="#FFFFFF" opacity="0.85">6</text>
+      <rect x="390" y="104" width="96" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.84" stroke="#E2E8F0"/>
+      <text x="428" y="123" text-anchor="middle" fill="#334155">FIT5225</text><text x="468" y="123" fill="#94A3B8">3</text>
+      <rect x="496" y="104" width="96" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.84" stroke="#E2E8F0"/>
+      <text x="534" y="123" text-anchor="middle" fill="#334155">FIT5147</text><text x="574" y="123" fill="#94A3B8">2</text>
+      <rect x="602" y="104" width="96" height="30" rx="15" fill="#FFFFFF" fill-opacity="0.84" stroke="#E2E8F0"/>
+      <text x="640" y="123" text-anchor="middle" fill="#334155">FIT5216</text><text x="680" y="123" fill="#94A3B8">1</text>
     </g>
 
-    <!-- Status Segmented Control -->
-    <rect x="277" y="142" width="308" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.62" stroke="#E2E8F0"/>
-    <rect x="280" y="145" width="74" height="30" rx="15" fill="#FFFFFF" filter="url(#asg_softShadow)"/>
-    <text x="317" y="164" text-anchor="middle" font-size="12" font-weight="600" fill="#0F172A">All</text>
-    <text x="393" y="164" text-anchor="middle" font-size="12" font-weight="500" fill="#64748B">Pending</text>
-    <text x="469" y="164" text-anchor="middle" font-size="12" font-weight="500" fill="#64748B">Submitted</text>
-    <text x="545" y="164" text-anchor="middle" font-size="12" font-weight="500" fill="#64748B">Graded</text>
+    <!-- Equal-width 4-Tab Bar (ui/tabs.tsx) -->
+    <rect x="284" y="148" width="882" height="38" rx="14" fill="#FFFFFF" fill-opacity="0.58" stroke="#E2E8F0"/>
+    <rect x="288" y="152" width="218" height="30" rx="11" fill="#FFFFFF" filter="url(#asg_softShadow)"/>
+    <text x="397" y="171.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F172A">All</text>
+    <text x="615" y="171.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Pending</text>
+    <text x="835" y="171.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Submitted</text>
+    <text x="1055" y="171.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Graded</text>
 
-    <g transform="translate(277,198) scale(0.62)" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
-    <text x="299" y="209" font-size="14" font-weight="700" fill="#0F172A">This Week</text>
-    <rect x="386" y="196" width="26" height="19" rx="9.5" fill="#FFFFFF" fill-opacity="0.72"/>
-    <text x="399" y="209.5" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">3</text>
+    <g transform="translate(284,205) scale(0.62)" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></g>
+    <text x="306" y="216" font-size="14" font-weight="700" fill="#0F172A">This Week</text>
+    <rect x="394" y="203" width="28" height="19" rx="9.5" fill="#FFFFFF" fill-opacity="0.72"/>
+    <text x="408" y="216.5" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">3</text>
 
     <!-- Card 1 -->
-    <rect x="277" y="228" width="874" height="92" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <g transform="translate(297,250) scale(0.85)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g>
-    <text x="325" y="258" font-size="14.5" font-weight="600" fill="#0F172A">Assignment 2: Cloud Deployment</text>
-    <rect x="590" y="245" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
-    <text x="633" y="259" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Assignment</text>
-    <text x="325" y="279" font-size="12" fill="#64748B">FIT5225</text>
-    <text x="325" y="301" font-size="12" fill="#64748B">Due: 12 Mar 2026, 16:30</text>
-    <text x="470" y="301" font-size="12" font-weight="600" fill="#DC2626">4 days left</text>
-    <rect x="558" y="290" width="82" height="20" rx="10" fill="#FEF9C3"/>
-    <text x="599" y="304" text-anchor="middle" font-size="10.5" font-weight="700" fill="#854D0E">Weight: 30%</text>
-    <rect x="1035" y="245" width="76" height="22" rx="11" fill="#FEF9C3"/>
-    <text x="1073" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#854D0E">Pending</text>
+    <rect x="284" y="234" width="882" height="94" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <g transform="translate(304,257) scale(0.85)" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></g>
+    <text x="334" y="264" font-size="14.5" font-weight="600" fill="#0F172A">Assignment 2: Cloud Deployment</text>
+    <rect x="602" y="250" width="92" height="21" rx="10.5" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="648" y="264.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Assignment</text>
+    <text x="334" y="285" font-size="12" fill="#64748B">FIT5225</text>
+    <text x="334" y="308" font-size="12" fill="#64748B">Due: 12 Mar 2026, 16:30</text>
+    <rect x="488" y="294" width="76" height="20" rx="10" fill="#FEE2E2"/>
+    <text x="526" y="308" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">in 4 days</text>
+    <rect x="574" y="294" width="90" height="20" rx="10" fill="#FEF9C3"/>
+    <text x="619" y="308" text-anchor="middle" font-size="10.5" font-weight="700" fill="#854D0E">Weight: 30%</text>
+    <rect x="1064" y="250" width="82" height="22" rx="11" fill="#FEF9C3"/>
+    <text x="1105" y="265" text-anchor="middle" font-size="11" font-weight="700" fill="#854D0E">Pending</text>
+    <g transform="translate(1100,290) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></g>
+    <g transform="translate(1128,290) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
 
     <!-- Card 2 -->
-    <rect x="277" y="330" width="874" height="92" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <g transform="translate(297,352) scale(0.85)" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
-    <text x="325" y="360" font-size="14.5" font-weight="600" fill="#0F172A">Quiz 3: Network Security</text>
-    <rect x="560" y="347" width="52" height="20" rx="10" fill="#F1F5F9"/>
-    <text x="586" y="361" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Quiz</text>
-    <text x="325" y="381" font-size="12" fill="#64748B">FIT5147</text>
-    <text x="325" y="403" font-size="12" fill="#64748B">Due: 10 Mar 2026, 23:59</text>
-    <rect x="470" y="392" width="120" height="20" rx="10" fill="#DBEAFE"/>
-    <text x="530" y="406" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E40AF">Category: Quizzes</text>
-    <rect x="1029" y="347" width="82" height="22" rx="11" fill="#DBEAFE"/>
-    <text x="1070" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">Submitted</text>
+    <rect x="284" y="338" width="882" height="94" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <g transform="translate(304,361) scale(0.85)" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
+    <text x="334" y="368" font-size="14.5" font-weight="600" fill="#0F172A">Quiz 3: Network Security</text>
+    <rect x="572" y="354" width="58" height="21" rx="10.5" fill="#F1F5F9"/>
+    <text x="601" y="368.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Quiz</text>
+    <text x="334" y="389" font-size="12" fill="#64748B">FIT5147</text>
+    <text x="334" y="412" font-size="12" fill="#64748B">Due: 10 Mar 2026, 23:59</text>
+    <rect x="488" y="398" width="128" height="20" rx="10" fill="#DBEAFE"/>
+    <text x="552" y="412" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E40AF">Category: Quizzes</text>
+    <rect x="1058" y="354" width="88" height="22" rx="11" fill="#DBEAFE"/>
+    <text x="1102" y="369" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">Submitted</text>
+    <g transform="translate(1100,394) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></g>
+    <g transform="translate(1128,394) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
 
     <!-- Card 3 -->
-    <rect x="277" y="432" width="874" height="92" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
-    <g transform="translate(297,454) scale(0.85)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
-    <text x="325" y="462" font-size="14.5" font-weight="600" fill="#0F172A">Lab Report 4: Data Pipelines</text>
-    <rect x="590" y="449" width="86" height="20" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
-    <text x="633" y="463" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Assignment</text>
-    <text x="325" y="483" font-size="12" fill="#64748B">FIT5216</text>
-    <text x="325" y="505" font-size="12" fill="#64748B">Due: 6 Mar 2026, 16:30</text>
-    <text x="470" y="505" font-size="12" font-weight="600" fill="#16A34A">Grade: 82/100</text>
-    <rect x="1042" y="449" width="69" height="22" rx="11" fill="#DCFCE7"/>
-    <text x="1076.5" y="464" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Graded</text>
+    <rect x="284" y="442" width="882" height="94" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#asg_shadow)"/>
+    <g transform="translate(304,465) scale(0.85)" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
+    <text x="334" y="472" font-size="14.5" font-weight="600" fill="#0F172A">Lab Report 4: Data Pipelines</text>
+    <rect x="602" y="458" width="92" height="21" rx="10.5" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="648" y="472.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">Assignment</text>
+    <text x="334" y="493" font-size="12" fill="#64748B">FIT5216</text>
+    <text x="334" y="516" font-size="12" fill="#64748B">Due: 6 Mar 2026, 16:30</text>
+    <text x="488" y="516" font-size="12" font-weight="600" fill="#16A34A">Grade: 82 / 100</text>
+    <rect x="1068" y="458" width="78" height="22" rx="11" fill="#DCFCE7"/>
+    <text x="1107" y="473" text-anchor="middle" font-size="11" font-weight="700" fill="#166534">Graded</text>
+    <g transform="translate(1100,498) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/></g>
+    <g transform="translate(1128,498) scale(0.65)" fill="none" stroke="#64748B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
 
-    <g transform="translate(277,566) scale(0.62)" fill="none" stroke="#8A9099" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></g>
-    <text x="299" y="577" font-size="14" font-weight="600" fill="#64748B">Past courses (term ended)</text>
-    <rect x="476" y="564" width="26" height="19" rx="9.5" fill="#FFFFFF" fill-opacity="0.72"/>
-    <text x="489" y="577.5" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">6</text>
-    <line x1="277" y1="600" x2="1151" y2="600" stroke="#E2E8F0"/>
-    <text x="277" y="628" font-size="11.5" fill="#64748B">Submission status is read directly from Moodle &#8212; export deadlines to Apple or Google Calendar with one click.</text>
+    <g transform="translate(284,574) scale(0.62)" fill="none" stroke="#8A9099" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></g>
+    <text x="306" y="585" font-size="14" font-weight="600" fill="#64748B">Past courses (term ended)</text>
+    <rect x="488" y="572" width="28" height="19" rx="9.5" fill="#FFFFFF" fill-opacity="0.72"/>
+    <text x="502" y="585.5" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">6</text>
+    <line x1="284" y1="608" x2="1166" y2="608" stroke="#E2E8F0"/>
+    <text x="284" y="636" font-size="11.5" fill="#64748B">Submission status is read directly from Moodle &#8212; the progress bar only counts assignments that actually have one.</text>
   </g>
 </svg>

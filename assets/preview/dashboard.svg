@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="Muster Liquid Glass dashboard: deadlines, exam timetable, WAM calculator and grade progress">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" role="img" aria-label="Muster dashboard: deadlines, exam timetable, P/C/D/HD grade progress and WAM calculator">
   <defs>
     <linearGradient id="d_logo" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#00539B"/>
       <stop offset="55%" stop-color="#2575C8"/>
       <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="d_unitBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
     </linearGradient>
     <linearGradient id="d_ava" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#F9A8D4"/>
@@ -21,18 +26,18 @@
       <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="d_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
-      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.44"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.48"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.46"/>
     </linearGradient>
     <linearGradient id="d_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
-      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.52"/>
-      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.26"/>
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.50"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.24"/>
     </linearGradient>
     <linearGradient id="d_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.66"/>
-      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.48"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.50"/>
     </linearGradient>
     <linearGradient id="d_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
@@ -42,12 +47,11 @@
       <stop offset="0%" stop-color="#EC4899"/>
       <stop offset="100%" stop-color="#DB2777"/>
     </linearGradient>
-    <linearGradient id="d_btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="100%" stop-color="#2563EB"/>
-    </linearGradient>
     <filter id="d_shadow" x="-8%" y="-8%" width="116%" height="126%">
       <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="d_modalShadow" x="-10%" y="-10%" width="120%" height="126%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
     </filter>
     <filter id="d_softShadow" x="-10%" y="-10%" width="120%" height="130%">
       <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
@@ -91,8 +95,8 @@
     <text x="22" y="392" font-size="10.5" font-weight="600" fill="#8E96A4">Workspace</text>
     <g transform="translate(26,409.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
     <text x="53" y="422.5" font-size="13.5" font-weight="500" fill="#334155">Notifications</text>
-    <rect x="204" y="409" width="24" height="18" rx="9" fill="#FCE7F3"/>
-    <text x="216" y="421.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE185D">7</text>
+    <rect x="202" y="409" width="26" height="18" rx="9" fill="#FCE7F3"/>
+    <text x="215" y="421.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE185D">7</text>
     <g transform="translate(26,449.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.7 2.1L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.9z"/></g>
     <text x="53" y="462.5" font-size="13.5" font-weight="500" fill="#334155">AI Assistant</text>
     <g transform="translate(26,489.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
@@ -111,8 +115,8 @@
     <rect x="277" y="49" width="420" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#d_softShadow)"/>
     <g transform="translate(292,59.5) scale(0.62)" stroke="#94A3B8" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
     <text x="315" y="71.5" font-size="12.5" fill="#94A3B8">Search courses, assignments, local slides...</text>
-    <rect x="641" y="57" width="44" height="20" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
-    <text x="663" y="70.5" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10" font-weight="600" fill="#64748B">Ctrl K</text>
+    <rect x="639" y="57" width="46" height="20" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="662" y="70.5" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10" font-weight="600" fill="#64748B">Ctrl K</text>
     <rect x="962" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#d_softShadow)"/>
     <g transform="translate(972.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
     <rect x="1006" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#d_softShadow)"/>
@@ -170,8 +174,8 @@
     <text x="341" y="363" font-size="13.5" font-weight="600" fill="#0F172A">Quiz 3: Container orchestration</text>
     <text x="341" y="382" font-size="11.5" fill="#64748B">FIT5225</text>
     <text x="691" y="360" text-anchor="end" font-size="13" font-weight="600" fill="#0F172A">Nov 8</text>
-    <rect x="623" y="371" width="68" height="20" rx="10" fill="#FEE2E2"/>
-    <text x="657" y="385" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">in 2 days</text>
+    <rect x="615" y="371" width="76" height="20" rx="10" fill="#FEE2E2"/>
+    <text x="653" y="385" text-anchor="middle" font-size="11" font-weight="700" fill="#991B1B">in 2 days</text>
 
     <rect x="721" y="331" width="430" height="72" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#d_shadow)"/>
     <rect x="737" y="349" width="36" height="36" rx="11" fill="#F3E8FF"/>
@@ -179,20 +183,22 @@
     <text x="785" y="363" font-size="13.5" font-weight="600" fill="#0F172A">Data Visualisation Report</text>
     <text x="785" y="382" font-size="11.5" fill="#64748B">FIT5147</text>
     <text x="1135" y="360" text-anchor="end" font-size="13" font-weight="600" fill="#0F172A">Nov 11</text>
-    <rect x="1067" y="371" width="68" height="20" rx="10" fill="#FEF3C7"/>
-    <text x="1101" y="385" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">in 5 days</text>
+    <rect x="1059" y="371" width="76" height="20" rx="10" fill="#FEF3C7"/>
+    <text x="1097" y="385" text-anchor="middle" font-size="11" font-weight="700" fill="#92400E">in 5 days</text>
 
-    <!-- Exam Timetable (EXACT coordinates x=277..1151, y=463..613 for landing-page .crop!) -->
+    <!-- Exam Timetable (EXACT cards at x=277..1151, y=463..613 for landing-page .crop!) -->
     <text x="277" y="445" font-size="16" font-weight="700" fill="#0F172A">Exam Timetable</text>
-    <text x="1151" y="445" text-anchor="end" font-size="11.5" fill="#64748B">From your student portal &#183; Checked automatically</text>
+    <text x="1028" y="445" text-anchor="end" font-size="11.5" fill="#64748B">From your student portal &#183; Checked automatically</text>
+    <rect x="1040" y="427" width="111" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.86" stroke="#E2E8F0"/>
+    <text x="1095.5" y="444" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Export exams</text>
 
     <rect x="277" y="463" width="430" height="150" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#d_shadow)"/>
     <circle cx="311" cy="497" r="18" fill="#FEE2E2"/>
     <g transform="translate(302,488) scale(0.75)" stroke="#DC2626" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></g>
     <text x="339" y="493" font-size="13.5" font-weight="700" fill="#0F172A">FIT5225</text>
     <text x="339" y="510" font-size="11.5" fill="#64748B">Cloud computing and security</text>
-    <rect x="617" y="480" width="74" height="22" rx="11" fill="#FFF1F2" stroke="#FECDD3"/>
-    <text x="654" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#BE123C">in 10 days</text>
+    <rect x="609" y="480" width="82" height="22" rx="11" fill="#FFF1F2" stroke="#FECDD3"/>
+    <text x="650" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#BE123C">in 10 days</text>
     <text x="297" y="540" font-size="12.5" fill="#0F172A"><tspan font-weight="700">Nov 16, 2026</tspan><tspan fill="#475569">   08:00 &#8211; 10:10 (Australia/Melbourne)</tspan></text>
     <g transform="translate(297,552) scale(0.55)" stroke="#64748B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>
     <text x="315" y="563" font-size="12" fill="#475569">Clayton &#183; Exam Hall 2</text>
@@ -203,24 +209,32 @@
     <g transform="translate(746,488) scale(0.75)" stroke="#DC2626" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></g>
     <text x="783" y="493" font-size="13.5" font-weight="700" fill="#0F172A">FIT5147</text>
     <text x="783" y="510" font-size="11.5" fill="#64748B">Data exploration and visualisation</text>
-    <rect x="1061" y="480" width="74" height="22" rx="11" fill="#FFF1F2" stroke="#FECDD3"/>
-    <text x="1098" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#BE123C">in 14 days</text>
+    <rect x="1053" y="480" width="82" height="22" rx="11" fill="#FFF1F2" stroke="#FECDD3"/>
+    <text x="1094" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#BE123C">in 14 days</text>
     <text x="741" y="540" font-size="12.5" fill="#0F172A"><tspan font-weight="700">Nov 20, 2026</tspan><tspan fill="#475569">   13:30 &#8211; 15:40 (Australia/Melbourne)</tspan></text>
     <g transform="translate(741,552) scale(0.55)" stroke="#64748B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></g>
     <text x="759" y="563" font-size="12" fill="#475569">Clayton &#183; Exam Hall 1</text>
     <text x="741" y="586" font-size="12" fill="#475569">Seat 48   &#183;   Duration 130 min</text>
 
-    <!-- Grade progress + WAM / GPA Calculator button -->
+    <!-- Grade progress + P/C/D/HD SegmentedControl + WAM / GPA Calculator (1:1 Dashboard.tsx:2484-2509) -->
     <text x="277" y="655" font-size="16" font-weight="700" fill="#0F172A">Grade progress</text>
-    <rect x="995" y="636" width="156" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.85" stroke="#E2E8F0" filter="url(#d_softShadow)"/>
-    <g transform="translate(1008,643) scale(0.58)" stroke="#334155" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/></g>
-    <text x="1028" y="654" font-size="11.5" font-weight="600" fill="#1E293B">WAM / GPA Calculator</text>
 
-    <rect x="277" y="675" width="16" height="8" rx="4" fill="#EC4899"/><text x="299" y="683" font-size="11.5" fill="#64748B">Earned</text>
-    <rect x="354" y="675" width="16" height="8" rx="4" fill="#CBD5E1"/><text x="376" y="683" font-size="11.5" fill="#64748B">Marks lost</text>
-    <rect x="455" y="675" width="16" height="8" rx="4" fill="#FBD38D"/><text x="477" y="683" font-size="11.5" fill="#64748B">Graded, score hidden</text>
-    <rect x="617" y="675" width="16" height="8" rx="4" fill="#EEF2F6" stroke="#D6DCE4"/><text x="639" y="683" font-size="11.5" fill="#64748B">Still to come</text>
-    <line x1="736" y1="673" x2="736" y2="685" stroke="#475569" stroke-width="1.2"/><text x="743" y="683" font-size="11.5" fill="#64748B">Pass mark 50%</text>
+    <rect x="723" y="635" width="232" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.62" stroke="#E2E8F0"/>
+    <rect x="726" y="637" width="54" height="24" rx="12" fill="#FFFFFF" filter="url(#d_softShadow)"/>
+    <text x="753" y="653" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">P 50</text>
+    <text x="810" y="653" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">C 60</text>
+    <text x="867" y="653" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">D 70</text>
+    <text x="924" y="653" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">HD 80</text>
+
+    <rect x="967" y="635" width="184" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.88" stroke="#E2E8F0" filter="url(#d_softShadow)"/>
+    <g transform="translate(982,642) scale(0.58)" stroke="#334155" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/></g>
+    <text x="1004" y="653" font-size="11.5" font-weight="600" fill="#1E293B">WAM / GPA Calculator</text>
+
+    <rect x="277" y="676" width="16" height="8" rx="4" fill="#EC4899"/><text x="299" y="684" font-size="11.5" fill="#64748B">Earned</text>
+    <rect x="354" y="676" width="16" height="8" rx="4" fill="#CBD5E1"/><text x="376" y="684" font-size="11.5" fill="#64748B">Marks lost</text>
+    <rect x="455" y="676" width="16" height="8" rx="4" fill="#FBD38D"/><text x="477" y="684" font-size="11.5" fill="#64748B">Graded, score hidden</text>
+    <rect x="617" y="676" width="16" height="8" rx="4" fill="#EEF2F6" stroke="#D6DCE4"/><text x="639" y="684" font-size="11.5" fill="#64748B">Still to come</text>
+    <line x1="736" y1="674" x2="736" y2="686" stroke="#475569" stroke-width="1.2"/><text x="743" y="684" font-size="11.5" fill="#64748B">Pass mark 50%</text>
 
     <rect x="277" y="698" width="874" height="270" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#d_shadow)"/>
 

@@ -57,7 +57,9 @@ Monash 学生ポータルから自動同期する専用の **時間割** ビュ�
 2 時間の講義録画をすべて見返す時間がないときも、Muster がバックグラウンドで Panopto 字幕を自動取得（`.srt` / `.vtt` 手動読み込みフォールバック対応）し、該当週のローカルスライドと組み合わせて **`[MM:SS]` クリックジャンプ付き 5 分要約**を生成します。さらに **週間アクションカード**、**ルーブリック事前チェック**、**試験直前まとめ（Exam Cram）**、出典付き Q&A、主要 AI プリセット＋**ローカル Ollama 自動検出**、ローカル使用量トラッカーを備えています。
 > 例：要約内の `[38:05] Secrets Trap` をクリックすると、Panopto の該当箇所から直接再生できます。
 
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI コックピット：週間アクションカード・Panopto 5 分要約ジャンプ・ルーブリックチェック・試験対策" width="840"></p>
+<p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5 分録画キャッチアップ：タイムスタンプジャンプとローカルスライド連携" width="840"></p>
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI アシスタント：今週の To-Do・ルーブリック自己チェック・6 つのクイックアクション" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K ローカルスライド全文検索＆ダウンロードマネージャー
 講義資料（PDF / スライド / フォルダ）を `<コースコード>/Week N/<ファイル>` へ自動整理してダウンロード（進捗リング・速度表示・重複スキップ `skipExisting` 対応）。保存後は **`Cmd/Ctrl+K`** でローカルの **PDF / PPTX / DOCX / TXT** 本文をオフライン高速検索できます。
