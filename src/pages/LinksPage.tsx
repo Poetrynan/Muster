@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import {
   Button as GlisseButton,
-  ScrollArea,
   SearchField,
   Sidebar,
   SidebarContent,
@@ -870,19 +869,18 @@ export function LinksPage({ onBack }: LinksPageProps) {
           }}
         >
           <SidebarHeader>
-            <div className="px-1 py-1 space-y-3">
+            <div className="px-1 pt-1 pb-3 space-y-4">
               <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
                 {t("common.back")}
               </GlisseButton>
               <div className="px-1">
-                <h2 className="font-bold text-lg">{t("nav.links")}</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">{pick(lang, UI.sidebarSubtitle)}</p>
+                <h2 className="font-bold text-lg leading-snug tracking-tight">{t("nav.links")}</h2>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{pick(lang, UI.sidebarSubtitle)}</p>
               </div>
             </div>
           </SidebarHeader>
 
-          <ScrollArea bar={112}>
-            <SidebarContent>
+          <SidebarContent className="pt-2">
               <SidebarGroup>
                 <SidebarGroupContent>
                   <SidebarMenu>
@@ -911,13 +909,17 @@ export function LinksPage({ onBack }: LinksPageProps) {
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
-            </SidebarContent>
-          </ScrollArea>
+          </SidebarContent>
         </Sidebar>
 
         {/* Main content */}
         <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
           <main id="main-content" className="relative flex-1 min-w-0 flex flex-col overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[15] h-[76px]"
+              style={{ background: "linear-gradient(to bottom, color-mix(in srgb, var(--color-background) 92%, transparent) 45%, transparent)" }}
+            />
             <div
               className="pointer-events-none"
               style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
@@ -947,7 +949,7 @@ export function LinksPage({ onBack }: LinksPageProps) {
 
             {/* Card grid — scrollable under floating toolbar */}
             <div className="flex-1 min-h-0 overflow-y-auto">
-              <div className="px-6 pt-20 pb-10 space-y-8 max-w-6xl mx-auto w-full">
+              <div className="px-6 pt-24 pb-10 space-y-8 max-w-6xl mx-auto w-full">
                 {visibleCategories.length === 0 && (
                   <div className="flex flex-col items-center justify-center py-20 text-center">
                     <Search className="w-10 h-10 text-muted-foreground/40 mb-4" />

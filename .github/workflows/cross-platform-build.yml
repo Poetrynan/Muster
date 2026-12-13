@@ -6,7 +6,55 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  test:
+    name: Typecheck & Unit Tests
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Linux system libraries for Tauri tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript check & frontend unit tests
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Release manifest script tests
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py" -v
+
+      - name: Rust unit & integration tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -31,31 +79,57 @@ jobs:
             artifact_path: src-tauri/target/x86_64-pc-windows-msvc/release/bundle
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - name: Install Rust target
-        run: rustup target add ${{ matrix.target }}
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
 
       - name: Install frontend dependencies
         run: npm ci
 
       - name: Build application
-        run: npm run ${{ matrix.build_script }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          # Fork PRs do not have access to repository secrets. Disable updater
+          # signing only when the signing secret is absent so compile-check PRs
+          # still succeed instead of failing on the missing private key.
+          if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            echo "TAURI_SIGNING_PRIVATE_KEY not available; building unsigned bundle."
+            UNSIGNED_CFG="${RUNNER_TEMP}/tauri-unsigned.conf.json"
+            printf '{"bundle":{"createUpdaterArtifacts":false}}\n' > "$UNSIGNED_CFG"
+            EXTRA_ARGS=(-- --config "$UNSIGNED_CFG")
+          fi
+
+          # macOS Intel runners intermittently hit hdiutil "Resource busy" when
+          # bundling the DMG; a single quick retry reuses the compiled binaries.
+          if ! npm run "${{ matrix.build_script }}" "${EXTRA_ARGS[@]}"; then
+            if [ "${RUNNER_OS}" = "macOS" ]; then
+              echo "macOS build/bundle failed; retrying once after 10s..."
+              sleep 10
+              npm run "${{ matrix.build_script }}" "${EXTRA_ARGS[@]}"
+            else
+              exit 1
+            fi
+          fi
         env:
-          # tauri.conf.json sets `createUpdaterArtifacts: true` globally, so every
-          # `tauri build` — including this compile-check workflow — needs the signing
-          # key. Without it the bundler errors with "a public key has been found, but
-          # no private key".
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: muster-${{ matrix.target }}
           path: ${{ matrix.artifact_path }}

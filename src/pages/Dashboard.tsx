@@ -1,4 +1,7 @@
 import { refreshExamSchedule, examErrorKey } from "../services/examSchedule";
+import { findCurrentOrNextClass, mergeTimetableSessions, refreshTimetable } from "../services/timetable";
+import { TimetableView } from "../components/TimetableView";
+import { phase3Copy } from "../lib/phase3Copy";
 import { buildCourseGrade, GRADE_BAND_MARKS, type GradeBand } from "../lib/gradeBreakdown";
 import { CourseGradeRow, GradeLegend } from "../components/GradeBreakdown";
 import { WamCalculatorDialog } from "../components/WamCalculatorDialog";
@@ -40,13 +43,14 @@ import {
   ExternalLink,
   Calculator,
   CalendarPlus,
+  Clock,
+  MapPin,
 } from "lucide-react";
 import { useEffect, useState, lazy, Suspense, useCallback, useMemo, useRef } from "react";
 import {
   Button as GlisseButton,
   Glass,
   Menu as GlisseMenu,
-  ScrollArea,
   SearchField,
   SegmentedControl,
   Select as GlisseSelect,
@@ -246,6 +250,7 @@ const SIDEBAR_GROUPS: {
       { icon: Calendar, labelKey: "nav.assignments", id: "assignments" },
       { icon: FileText, labelKey: "nav.resources", id: "resources" },
       { icon: CalendarDays, labelKey: "nav.calendar", id: "calendar" },
+      { icon: Clock, labelKey: "nav.timetable", id: "timetable" },
     ],
   },
   {
@@ -338,6 +343,8 @@ export function Dashboard() {
     examsCheckedAt,
     examLoadStatus,
     examError,
+    timetableClasses,
+    timetableIcsClasses,
     hideCourse,
     unhideCourse,
     togglePinCourse,
@@ -349,10 +356,18 @@ export function Dashboard() {
   const examRetryAttempt = useRef(0);
   useEffect(() => {
     if (!isLoggedIn) return;
-    void refreshExamSchedule();
-    const onFocus = () => void refreshExamSchedule();
+    void refreshExamSchedule().finally(() => {
+      void refreshTimetable();
+    });
+    const onFocus = () => {
+      void refreshExamSchedule();
+      void refreshTimetable();
+    };
     window.addEventListener("focus", onFocus);
-    const timer = setInterval(() => void refreshExamSchedule(), 6 * 60 * 60 * 1000);
+    const timer = setInterval(() => {
+      void refreshExamSchedule();
+      void refreshTimetable();
+    }, 6 * 60 * 60 * 1000);
     return () => { clearInterval(timer); window.removeEventListener("focus", onFocus); };
   }, [isLoggedIn, examSemesterKey]);
   useEffect(() => {
@@ -1727,15 +1742,14 @@ export function Dashboard() {
                 />
                 <div className="min-w-0">
                   <h1 className="font-bold text-sm leading-tight text-foreground truncate">{t("app.name")}</h1>
-                  <p className="text-[11px] text-muted-foreground truncate">{t("app.tagline")}</p>
+                  <p className="text-[11px] leading-snug text-muted-foreground mt-0.5 truncate">{t("app.tagline")}</p>
                 </div>
               </div>
               <SidebarTrigger aria-label="Toggle sidebar" />
             </div>
           </SidebarHeader>
 
-          <ScrollArea bar={64} foot={76}>
-            <SidebarContent>
+          <SidebarContent className="pt-2">
               {SIDEBAR_GROUPS.map((group) => (
                 <SidebarGroup key={group.groupId}>
                   <SidebarGroupLabel>
@@ -1762,8 +1776,7 @@ export function Dashboard() {
                   </SidebarGroupContent>
                 </SidebarGroup>
               ))}
-            </SidebarContent>
-          </ScrollArea>
+          </SidebarContent>
 
           <SidebarFooter>
             <SidebarMenu>
@@ -1806,6 +1819,15 @@ export function Dashboard() {
             className="relative flex-1 flex flex-col overflow-hidden"
             role="main"
           >
+            {/* Soft scroll-fade veil under floating toolbar so content never clashes with search bar */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[20] h-[72px]"
+              style={{
+                background:
+                  "linear-gradient(to bottom, color-mix(in srgb, var(--color-background) 92%, transparent) 42%, transparent)",
+              }}
+            />
             {/* Floating Glisse Toolbar */}
             <div
               className="pointer-events-none"
@@ -2229,6 +2251,98 @@ export function Dashboard() {
                 ))}
               </div>
 
+              {/* Today's / Next Allocate+ Class spotlight (shown when classes exist) */}
+              {(() => {
+                const mergedTimetable = mergeTimetableSessions(timetableClasses, timetableIcsClasses, courses);
+                const spotlight = findCurrentOrNextClass(mergedTimetable);
+                if (!spotlight) return null;
+                const tt = phase3Copy(lang).timetable;
+                const countdown =
+                  spotlight.status === "live"
+                    ? tt.endsInMinutes(spotlight.diffMinutes)
+                    : spotlight.diffMinutes < 60
+                      ? tt.inMinutes(spotlight.diffMinutes)
+                      : tt.inHoursMinutes(Math.floor(spotlight.diffMinutes / 60), spotlight.diffMinutes % 60);
+                return (
+                  <div className="mb-6">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-foreground">{tt.todayClassesTitle}</h3>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-muted-foreground"
+                        onClick={() => setActiveTab("timetable")}
+                      >
+                        {tt.viewTimetable}
+                        <ChevronRight className="w-4 h-4 ml-1" />
+                      </Button>
+                    </div>
+                    <div
+                      onClick={() =>
+                        spotlight.session.courseId
+                          ? setSelectedCourseId(spotlight.session.courseId)
+                          : setActiveTab("timetable")
+                      }
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (spotlight.session.courseId) setSelectedCourseId(spotlight.session.courseId);
+                          else setActiveTab("timetable");
+                        }
+                      }}
+                      className="cursor-pointer rounded-2xl glass-surface border border-primary/20 p-4 flex items-center justify-between gap-4 hover:shadow-md transition-all"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className="w-11 h-11 rounded-2xl flex items-center justify-center text-white text-[11px] font-bold shrink-0 shadow-sm"
+                          style={{ background: getUnitGradient(spotlight.session.courseCode).background }}
+                        >
+                          {spotlight.session.courseCode.slice(0, 7)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                spotlight.status === "live"
+                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  : "bg-primary/15 text-primary"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  spotlight.status === "live" ? "bg-emerald-500 animate-pulse" : "bg-primary"
+                                }`}
+                              />
+                              {spotlight.status === "live" ? tt.inProgressLabel : tt.nextClassLabel}
+                            </span>
+                            <span className="text-xs font-semibold tabular-nums text-foreground">{countdown}</span>
+                            <Badge variant="outline" className="text-[11px]">{spotlight.session.activityType}</Badge>
+                          </div>
+                          <p className="text-sm font-semibold text-foreground truncate mt-1">
+                            {spotlight.session.courseCode} · {spotlight.session.courseName}
+                          </p>
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5 flex-wrap">
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Clock className="w-3.5 h-3.5" />
+                              {spotlight.session.date} {spotlight.session.startTime}–{spotlight.session.endTime}
+                            </span>
+                            {spotlight.session.location && (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="w-3.5 h-3.5" />
+                                {spotlight.session.location}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Due in the next 7 days (unified deadline timeline) */}
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-foreground">{t("dashboard.dueIn7")}</h3>
@@ -2446,18 +2560,48 @@ export function Dashboard() {
               </div>
 
               {loadError && (
-                <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-                  {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
-                    ? t("dashboard.courseNetworkError")
-                    : loadError}{" "}
-                  <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
-                    {t("feedback.reportThis")}
+                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-sm text-destructive flex items-start justify-between gap-3">
+                  <div className="min-w-0 leading-relaxed">
+                    {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
+                      ? t("dashboard.courseNetworkError")
+                      : loadError}{" "}
+                    <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
+                      {t("feedback.reportThis")}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLoadError(null)}
+                    aria-label={t("common.close") || "Close"}
+                    className="p-1 -mr-1 -mt-0.5 rounded-lg text-destructive/75 hover:text-destructive hover:bg-destructive/15 transition-colors shrink-0"
+                  >
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               )}
 
               {renderCourseGrid()}
             </>
+          )}
+
+          {/* ============================================================ */}
+          {/* TIMETABLE TAB (Allocate+ Dedicated Weekly UI/UX) */}
+          {/* ============================================================ */}
+          {activeTab === "timetable" && (
+            <TimetableView
+              onOpenCourse={(cid) => setSelectedCourseId(cid)}
+              onOpenExternalUrl={async (url, title) => {
+                try {
+                  const { invoke } = await import("@tauri-apps/api/core");
+                  await invoke("open_in_app_webview", { url, title: title || "Monash" });
+                } catch {
+                  try {
+                    const { openUrl } = await import("@tauri-apps/plugin-opener");
+                    await openUrl(url);
+                  } catch { /* silent */ }
+                }
+              }}
+            />
           )}
 
           {/* ============================================================ */}
@@ -2672,12 +2816,22 @@ export function Dashboard() {
               </div>
 
               {loadError && (
-                <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-                  {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
-                    ? t("dashboard.courseNetworkError")
-                    : loadError}{" "}
-                  <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
-                    {t("feedback.reportThis")}
+                <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-sm text-destructive flex items-start justify-between gap-3">
+                  <div className="min-w-0 leading-relaxed">
+                    {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
+                      ? t("dashboard.courseNetworkError")
+                      : loadError}{" "}
+                    <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
+                      {t("feedback.reportThis")}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setLoadError(null)}
+                    aria-label={t("common.close") || "Close"}
+                    className="p-1 -mr-1 -mt-0.5 rounded-lg text-destructive/75 hover:text-destructive hover:bg-destructive/15 transition-colors shrink-0"
+                  >
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               )}

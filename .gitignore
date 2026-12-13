@@ -85,7 +85,12 @@ lerna-debug.log*
 # only whitelisted scripts are committed (e.g. the release version-bump helper).
 scripts/*
 !scripts/bump-version.mjs
+!scripts/sync-preview.mjs
 doc/
+docs/*
+!docs/index.html
+!docs/app-icon.png
+!docs/preview/
 Reference/
 
 # ==============================================================================

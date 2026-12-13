@@ -557,3 +557,33 @@ pub struct SyncResult {
     pub status_updates: Vec<Assignment>,
 }
 
+/// A scheduled class session (Lecture / Tutorial / Workshop / Lab) from Monash
+/// Allocate+ (via Student Portal `/api/student/userEvents` or Allocate+ `.ics` feed).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClassSession {
+    pub id: String,
+    pub course_id: Option<u64>,
+    pub course_code: String,
+    pub course_name: String,
+    pub activity_type: String,
+    pub activity_group: Option<String>,
+    /// Local campus date, `YYYY-MM-DD`.
+    pub date: String,
+    /// Local start time, `HH:MM`.
+    pub start_time: String,
+    /// Local end time, `HH:MM`.
+    pub end_time: String,
+    /// RFC3339 start timestamp.
+    pub start_at: String,
+    /// RFC3339 end timestamp.
+    pub end_at: String,
+    pub timezone: Option<String>,
+    pub duration_minutes: Option<u32>,
+    pub location: String,
+    pub campus: Option<String>,
+    pub notes: Option<String>,
+    /// `"portal"` (Monash Student Portal) or `"ics"` (Allocate+ iCal subscription / import).
+    pub source: String,
+}
+

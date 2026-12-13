@@ -218,3 +218,80 @@ fn unusable_exam_data_at_sign_in_keeps_the_session_but_not_the_etag() {
     assert_eq!(capture.exams.unwrap().len(), 1);
     assert_eq!(capture.session.etag.as_deref(), Some("\"exam-v9\""));
 }
+
+#[test]
+fn parses_portal_allocate_classes_for_clayton_and_malaysia() {
+    use super::student_portal::parse_portal_classes;
+    let payload = json!({
+        "errorFlags": { "exams": 0, "classes": 0 },
+        "events": [
+            {
+                "uuid": "cls-1",
+                "eventType": "class",
+                "start": { "time": 1785110400000_i64 },
+                "end": { "time": 1785117600000_i64 },
+                "data": {
+                    "unitCode": "FIT5201",
+                    "unitTitle": "Machine learning",
+                    "activityType": "Workshop",
+                    "activityGroupCode": "01",
+                    "timezoneLocation": "Melbourne",
+                    "campus": "CL"
+                },
+                "location": {
+                    "data": [{ "buildingName": "Bldg 63", "roomName": "G11" }]
+                }
+            },
+            {
+                "uuid": "cls-2",
+                "eventType": "class",
+                "start": { "time": 1785114000000_i64 },
+                "end": { "time": 1785117600000_i64 },
+                "data": {
+                    "unitCode": "FIT5122",
+                    "unitTitle": "Professional practice",
+                    "activityType": "Laboratory",
+                    "timezoneLocation": "Kuala Lumpur",
+                    "campus": "MA"
+                },
+                "location": { "data": { "description": "6-2-09 Lab" } }
+            },
+            { "uuid": "ignored-exam", "eventType": "exam", "start": { "time": 1785110400000_i64 }, "end": { "time": 1785117600000_i64 } }
+        ]
+    });
+
+    let classes = parse_portal_classes(&payload).unwrap();
+    assert_eq!(classes.len(), 2);
+    assert_eq!(classes[0].course_code, "FIT5201");
+    assert_eq!(classes[0].activity_type, "Workshop");
+    assert_eq!(classes[0].activity_group.as_deref(), Some("01"));
+    assert_eq!(classes[0].location, "Bldg 63 G11");
+    assert_eq!(classes[0].duration_minutes, Some(120));
+    assert_eq!(classes[0].timezone.as_deref(), Some("Australia/Melbourne"));
+    assert_eq!(classes[0].source, "portal");
+
+    assert_eq!(classes[1].course_code, "FIT5122");
+    assert_eq!(classes[1].location, "6-2-09 Lab");
+    assert_eq!(classes[1].timezone.as_deref(), Some("Asia/Kuala_Lumpur"));
+
+    assert_eq!(
+        parse_portal_classes(&json!({"errorFlags": {"classes": 500}, "events": []})).unwrap_err(),
+        "PORTAL_CLASS_UNAVAILABLE"
+    );
+}
+
+#[test]
+fn parses_allocate_ics_with_tzid_folding_and_weekly_rrule() {
+    use super::student_portal::parse_ics_classes;
+    let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:alloc-1\r\nDTSTART;TZID=Australia/Melbourne:20260727T100000\r\nDTEND;TZID=Australia/Melbourne:20260727T120000\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\nSUMMARY:FIT5201_S2-01_Lecture\r\nLOCATION:CL_25Exh/G29\r\nDESCRIPTION:Machine learning\r\n  weekly lecture\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    let classes = parse_ics_classes(ics).unwrap();
+    assert_eq!(classes.len(), 3);
+    assert_eq!(classes[0].course_code, "FIT5201");
+    assert_eq!(classes[0].activity_type, "Lecture");
+    assert_eq!(classes[0].date, "2026-07-27");
+    assert_eq!(classes[0].start_time, "10:00");
+    assert_eq!(classes[0].end_time, "12:00");
+    assert_eq!(classes[0].location, "CL_25Exh/G29");
+    assert_eq!(classes[1].date, "2026-08-03");
+    assert_eq!(classes[2].date, "2026-08-10");
+}

@@ -1,126 +1,241 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="856" viewBox="0 0 1200 856" role="img" aria-label="Muster grade breakdown: marks earned per assessment category and what is still needed to pass">
-  <defs><linearGradient id="logoGG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00539B"/><stop offset="60%" stop-color="#2E7FD1"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient><linearGradient id="avaGG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#93C5FD"/></linearGradient><radialGradient id="liquidGlowA" cx="10%" cy="4%" r="120%"><stop offset="0%" stop-color="#F9C4E0" stop-opacity="1"/><stop offset="38%" stop-color="#E7CDF5" stop-opacity="0.9"/><stop offset="72%" stop-color="#DCE3FB" stop-opacity="0.55"/><stop offset="100%" stop-color="#E8F1FC" stop-opacity="0"/></radialGradient><radialGradient id="liquidGlowB" cx="92%" cy="54%" r="100%"><stop offset="0%" stop-color="#BBDDFA" stop-opacity="0.95"/><stop offset="45%" stop-color="#CFE4FB" stop-opacity="0.65"/><stop offset="100%" stop-color="#EFF0FD" stop-opacity="0"/></radialGradient><linearGradient id="sideGlass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="50%" stop-color="#FDF6FC" stop-opacity="0.30"/><stop offset="100%" stop-color="#F3EFFC" stop-opacity="0.38"/></linearGradient><linearGradient id="topGlass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="100%" stop-color="#F7F2FC" stop-opacity="0.42"/></linearGradient><filter id="ceramicShadow" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E3A8A" flood-opacity="0.08"/></filter><linearGradient id="navPink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F6A8CF"/><stop offset="100%" stop-color="#EC7DB5"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="856" viewBox="0 0 1200 856" role="img" aria-label="Muster grade breakdown with P/C/D/HD target switcher, interactive What-If simulator, Handbook link and WAM calculator">
+  <defs>
+    <linearGradient id="gb_logo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00539B"/>
+      <stop offset="55%" stop-color="#2575C8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="gb_ava" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="gb_glowA" cx="8%" cy="4%" r="115%">
+      <stop offset="0%" stop-color="#F9C7E3" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#EBD4F7" stop-opacity="0.86"/>
+      <stop offset="72%" stop-color="#E1E7FC" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#EDF4FE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gb_glowB" cx="92%" cy="54%" r="98%">
+      <stop offset="0%" stop-color="#C0DFFA" stop-opacity="0.92"/>
+      <stop offset="46%" stop-color="#D7E7FC" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gb_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.44"/>
+    </linearGradient>
+    <linearGradient id="gb_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="gb_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="gb_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F1B0D4" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="gb_btnPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="gb_btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="gb_shadow" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="gb_softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
   <rect x="0" y="0" width="1200" height="856" rx="14" fill="#FBF4FA"/>
-  <rect x="0" y="0" width="1200" height="856" rx="14" fill="url(#liquidGlowA)"/>
-  <rect x="0" y="0" width="1200" height="856" rx="14" fill="url(#liquidGlowB)"/>
-  <path d="M14 0h1172a14 14 0 0 1 14 14v22H0V14A14 14 0 0 1 14 0z" fill="url(#topGlass)"/>
-  <line x1="0" y1="36" x2="1200" y2="36" stroke="#E5E7EB"/>
-  <g stroke="#5A5F66" stroke-width="1.15" fill="none" stroke-linecap="square"><path d="M1080 18h10"/><rect x="1126" y="13" width="10" height="10" rx="1"/><path d="M1172 13l10 10M1182 13l-10 10"/></g>
-  <text x="16" y="22" font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#8A9099">Muster</text>
-  <g font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif">
-  <rect x="0" y="36" width="253" height="820" fill="url(#sideGlass)"/>
-  <line x1="253" y1="36" x2="253" y2="856" stroke="#E5E7EB"/>
-  <line x1="0" y1="122" x2="253" y2="122" stroke="#E5E7EB"/>
-  <rect x="21" y="55" width="40" height="40" rx="11" fill="url(#logoGG)"/>
-  <text x="41" y="82" text-anchor="middle" font-size="21" font-weight="800" fill="#FFFFFF">M</text>
-  <text x="71" y="72" font-size="16" font-weight="700" fill="#000000">Muster</text>
-  <text x="71" y="89" font-size="9.5" fill="#666666">For The Better Monash</text>
-  <text x="71" y="102" font-size="9.5" fill="#999999">works with Moodle&#8482;</text>
-  <g transform="translate(28,148) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>
-  <text x="58" y="162" font-size="14" font-weight="500" fill="#5A636F">Home</text>
-  <rect x="13" y="186" width="227" height="48" rx="13" fill="#3B82F6"/>
-  <g transform="translate(28,198) scale(0.75)" stroke="#FFFFFF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
-  <text x="58" y="212" font-size="14" font-weight="600" fill="#FFFFFF">Courses</text>
-  <g transform="translate(28,248) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></g>
-  <text x="58" y="262" font-size="14" font-weight="500" fill="#5A636F">Assignments</text>
-  <g transform="translate(28,298) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></g>
-  <text x="58" y="312" font-size="14" font-weight="500" fill="#5A636F">Resources</text>
-  <g transform="translate(28,348) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></g>
-  <text x="58" y="362" font-size="14" font-weight="500" fill="#5A636F">Calendar</text>
-  <g transform="translate(28,398) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
-  <text x="58" y="412" font-size="14" font-weight="500" fill="#5A636F">Notifications</text>
-  <rect x="204" y="398" width="26" height="19" rx="9.5" fill="#DBEAFE"/>
-  <text x="217" y="411.5" text-anchor="middle" font-size="11" font-weight="700" fill="#2563EB">7</text>
-  <g transform="translate(28,448) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.7 2.1L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.9z"/></g>
-  <text x="58" y="462" font-size="14" font-weight="500" fill="#5A636F">AI Assistant</text>
-  <g transform="translate(28,498) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
-  <text x="58" y="512" font-size="14" font-weight="500" fill="#5A636F">Campus Links</text>
-  <g transform="translate(28,548) scale(0.75)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.61.74 1.03 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g>
-  <text x="58" y="562" font-size="14" font-weight="500" fill="#5A636F">Settings</text>
-  <line x1="0" y1="744" x2="253" y2="744" stroke="#E5E7EB"/>
-  <rect x="13" y="756" width="227" height="52" rx="11" fill="#F5F7FA"/>
-  <circle cx="41" cy="782" r="17" fill="url(#avaGG)"/>
-  <g transform="translate(32,773) scale(0.75)" stroke="#FFFFFF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
-  <text x="66" y="778" font-size="12" font-weight="600" fill="#000000">Sarah Chen</text>
-  <text x="66" y="794" font-size="9.5" fill="#666666">student@student.monash.edu</text>
-  <g transform="translate(214,774) scale(0.7)" stroke="#666666" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g>
+  <rect x="0" y="0" width="1200" height="856" rx="14" fill="url(#gb_glowA)"/>
+  <rect x="0" y="0" width="1200" height="856" rx="14" fill="url(#gb_glowB)"/>
+  <path d="M14 0h1172a14 14 0 0 1 14 14v22H0V14A14 14 0 0 1 14 0z" fill="url(#gb_topGlass)"/>
+  <line x1="0" y1="36" x2="1200" y2="36" stroke="#E6E1EC"/>
+  <g stroke="#5A5F66" stroke-width="1.15" fill="none" stroke-linecap="square">
+    <path d="M1080 18h10"/>
+    <rect x="1126" y="13" width="10" height="10" rx="1"/>
+    <path d="M1172 13l10 10M1182 13l-10 10"/>
   </g>
-  <g font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif">
-  <line x1="253" y1="94" x2="1200" y2="94" stroke="#E5E7EB"/>
-  <rect x="277" y="50" width="440" height="34" rx="11" fill="#EEF3F9" stroke="#E2E8F0"/>
-  <g transform="translate(293,60) scale(0.62)" stroke="#8A9099" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
-  <text x="316" y="71" font-size="12.5" fill="#9AA0A6">Search courses, assignments, resources...</text>
-  <rect x="944" y="50" width="34" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.62"/><g transform="translate(954,60) scale(0.62)" stroke="#333333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
-  <rect x="986" y="50" width="34" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.62"/><g transform="translate(996,60) scale(0.62)" stroke="#333333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8l-4-4"/><path d="M12 21l4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/></g>
-  <rect x="1028" y="50" width="66" height="34" rx="11" fill="#FFFFFF" fill-opacity="0.62"/>
-  <g transform="translate(1038,60) scale(0.6)" stroke="#333333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></g>
-  <text x="1060" y="71" font-size="11.5" font-weight="600" fill="#333333">EN</text>
-  <path d="M1080 64l3.5 3.5 3.5-3.5" fill="none" stroke="#666666" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="1102" y="50" width="34" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.62"/><g transform="translate(1112,60) scale(0.62)" stroke="#333333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.3 17.7l-1.4 1.4"/><path d="M19.1 4.9l-1.4 1.4"/></g>
-  <rect x="1144" y="50" width="34" height="34" rx="10" fill="#FFFFFF" fill-opacity="0.62"/><g transform="translate(1154,60) scale(0.62)" stroke="#333333" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
-  <circle cx="1172" cy="54" r="4" fill="#3B82F6"/>
+  <text x="16" y="22" font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#7C8390">Muster</text>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="0" y="36" width="250" height="820" fill="url(#gb_sideGlass)"/>
+    <rect x="0" y="36" width="250" height="820" fill="url(#gb_sideWash)"/>
+    <line x1="250" y1="36" x2="250" y2="856" stroke="#E5DCEB"/>
+    <rect x="18" y="54" width="38" height="38" rx="11" fill="url(#gb_logo)"/>
+    <g transform="translate(26.5,62.5) scale(0.88)" stroke="#FFFFFF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s4-1 10 2c6-3 10-2 10-2v12s-4-1-10 2c-6-3-10-2-10-2z"/><path d="M12 8v12"/></g>
+    <text x="66" y="70" font-size="15.5" font-weight="700" fill="#0F172A">Muster</text>
+    <text x="66" y="86" font-size="10" fill="#64748B">For The Better Monash</text>
+    <rect x="206" y="58" width="30" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.72" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(213.5,65.5) scale(0.62)" stroke="#475569" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></g>
+    <text x="22" y="122" font-size="10.5" font-weight="600" fill="#8E96A4">Study</text>
+    <g transform="translate(26,139.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>
+    <text x="53" y="152.5" font-size="13.5" font-weight="500" fill="#334155">Home</text>
+    <rect x="12" y="170" width="226" height="36" rx="11" fill="url(#gb_navPink)" stroke="#FFFFFF" stroke-opacity="0.75" filter="url(#gb_softShadow)"/>
+    <g transform="translate(26,179.5) scale(0.72)" stroke="#9D174D" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
+    <text x="53" y="192.5" font-size="13.5" font-weight="600" fill="#831843">Courses</text>
+    <g transform="translate(26,219.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></g>
+    <text x="53" y="232.5" font-size="13.5" font-weight="500" fill="#334155">Assignments</text>
+    <g transform="translate(26,259.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></g>
+    <text x="53" y="272.5" font-size="13.5" font-weight="500" fill="#334155">Resources</text>
+    <g transform="translate(26,299.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></g>
+    <text x="53" y="312.5" font-size="13.5" font-weight="500" fill="#334155">Calendar</text>
+    <g transform="translate(26,339.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g>
+    <text x="53" y="352.5" font-size="13.5" font-weight="500" fill="#334155">Timetable</text>
+    <text x="22" y="392" font-size="10.5" font-weight="600" fill="#8E96A4">Workspace</text>
+    <g transform="translate(26,409.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
+    <text x="53" y="422.5" font-size="13.5" font-weight="500" fill="#334155">Notifications</text>
+    <rect x="204" y="409" width="24" height="18" rx="9" fill="#FCE7F3"/>
+    <text x="216" y="421.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE185D">7</text>
+    <g transform="translate(26,449.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.7 2.1L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.9z"/></g>
+    <text x="53" y="462.5" font-size="13.5" font-weight="500" fill="#334155">AI Assistant</text>
+    <g transform="translate(26,489.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
+    <text x="53" y="502.5" font-size="13.5" font-weight="500" fill="#334155">Campus Links</text>
+    <text x="22" y="542" font-size="10.5" font-weight="600" fill="#8E96A4">System</text>
+    <g transform="translate(26,559.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.61.74 1.03 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g>
+    <text x="53" y="572.5" font-size="13.5" font-weight="500" fill="#334155">Settings</text>
+    <rect x="12" y="784" width="226" height="54" rx="16" fill="#FFFFFF" fill-opacity="0.78" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <circle cx="38" cy="811" r="16" fill="url(#gb_ava)"/>
+    <g transform="translate(29.5,802.5) scale(0.7)" stroke="#FFFFFF" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+    <text x="62" y="807" font-size="12" font-weight="600" fill="#0F172A">Sarah Chen</text>
+    <text x="62" y="822" font-size="9.5" fill="#64748B">student@student.monash.edu</text>
+    <g transform="translate(210,803.5) scale(0.68)" stroke="#64748B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g>
   </g>
-  <g font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif">
-  <g transform="translate(277,116) scale(0.8)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></g>
-  <text x="305" y="131" font-size="20" font-weight="700" fill="#0F172A">FIT5225 · Cloud computing and security</text>
-  <text x="305" y="151" font-size="12" fill="#64748B">S2 2026</text>
-  <rect x="277" y="170" width="543" height="30" rx="9" fill="#EEF2F7"/>
-  <text x="322" y="190" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Materials</text>
-  <rect x="371" y="170" width="84" height="30" rx="9" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="413" y="190" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F172A">Assignments</text>
-  <text x="503" y="190" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Unit info</text>
-  <text x="594" y="190" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Schedule</text>
-  <text x="684" y="190" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Recordings</text>
-  <text x="775" y="190" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Contacts</text>
-  <rect x="277" y="218" width="874" height="606" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="301" y="252" font-size="15" font-weight="600" fill="#0F172A">Grade breakdown</text>
-  <text x="1127" y="252" text-anchor="end" font-size="11.5" fill="#64748B">Pass mark 50%</text>
-  <rect x="938" y="239" width="96" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
-  <g transform="translate(949,243) scale(0.62)" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></g>
-  <text x="970" y="255" font-size="11" font-weight="700" fill="#1E40AF">WAM &amp; GPA</text>
-  <text x="301" y="280" font-size="12.5" fill="#64748B">41.5% earned · 52.5% graded</text>
-  <rect x="301" y="294" width="826" height="10" rx="5.0" fill="#EEF2F6"/><clipPath id="c301_294"><rect x="301" y="294" width="826" height="10" rx="5.0"/></clipPath><g clip-path="url(#c301_294)"><rect x="301" y="294" width="342.8" height="10" fill="#3B82F6"/><rect x="643.8" y="294" width="90.9" height="10" fill="#CBD5E1"/><rect x="734.6" y="294" width="0.0" height="10" fill="#FBD38D"/></g><line x1="714.0" y1="290" x2="714.0" y2="308" stroke="#475569" stroke-width="1.2"/>
-  <rect x="301" y="322" width="16" height="8" rx="4" fill="#3B82F6"/><text x="323" y="330" font-size="11.5" fill="#64748B">Earned</text><rect x="377.6" y="322" width="16" height="8" rx="4" fill="#CBD5E1"/><text x="399.6" y="330" font-size="11.5" fill="#64748B">Marks lost</text><rect x="478.6" y="322" width="16" height="8" rx="4" fill="#FBD38D"/><text x="500.6" y="330" font-size="11.5" fill="#64748B">Graded, score hidden</text><rect x="640.6" y="322" width="16" height="8" rx="4" fill="#EEF2F6" stroke="#D6DCE4"/><text x="662.6" y="330" font-size="11.5" fill="#64748B">Still to come</text><line x1="759.9" y1="320" x2="759.9" y2="332" stroke="#475569" stroke-width="1.2"/><text x="766.9" y="330" font-size="11.5" fill="#64748B">Pass mark 50%</text>
-  <text x="301" y="358" font-size="13.5" fill="#111827">Need 8.5% more: average 17.9% on the remaining 47.5%.</text>
-  <rect x="301" y="380" width="405" height="172" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="317" y="408" font-size="13.5" font-weight="600" fill="#0F172A">Quiz / Test</text>
-  <text x="690" y="408" text-anchor="end" font-size="13" fill="#0F172A">6.9 / 10%</text>
-  <rect x="317" y="420" width="373" height="6" rx="3" fill="#EEF2F6"/>
-  <rect x="317" y="420" width="257.4" height="6" rx="3" fill="#3B82F6"/>
-  <text x="317" y="446" font-size="11.5" fill="#64748B">3/4 graded</text>
-  <text x="317" y="472" font-size="11.5" fill="#64748B">Quiz 1</text>
-  <text x="690" y="472" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">92%</text>
-  <text x="317" y="494" font-size="11.5" fill="#64748B">Quiz 2</text>
-  <text x="690" y="494" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">85%</text>
-  <text x="317" y="516" font-size="11.5" fill="#64748B">Quiz 3</text>
-  <text x="690" y="516" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">100%</text>
-  <text x="317" y="538" font-size="11.5" fill="#64748B">Quiz 4</text>
-  <text x="690" y="538" text-anchor="end" font-size="11.5" font-weight="400" fill="#64748B">Not graded yet</text>
-  <rect x="722" y="380" width="405" height="172" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="738" y="408" font-size="13.5" font-weight="600" fill="#0F172A">Artefact</text>
-  <text x="1111" y="408" text-anchor="end" font-size="13" fill="#0F172A">19.5 / 25%</text>
-  <rect x="738" y="420" width="373" height="6" rx="3" fill="#EEF2F6"/>
-  <rect x="738" y="420" width="290.9" height="6" rx="3" fill="#3B82F6"/>
-  <text x="738" y="446" font-size="11.5" fill="#64748B">1/1 graded</text>
-  <text x="738" y="472" font-size="11.5" fill="#64748B">Assignment 1 | Cloud deployment (25%)</text>
-  <text x="1111" y="472" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">78%</text>
-  <rect x="301" y="566" width="405" height="172" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="317" y="594" font-size="13.5" font-weight="600" fill="#0F172A">Artefact</text>
-  <text x="690" y="594" text-anchor="end" font-size="13" fill="#0F172A">15.1 / 20%</text>
-  <rect x="317" y="606" width="373" height="6" rx="3" fill="#EEF2F6"/>
-  <rect x="317" y="606" width="281.6" height="6" rx="3" fill="#3B82F6"/>
-  <text x="317" y="632" font-size="11.5" fill="#64748B">1/1 graded</text>
-  <text x="317" y="658" font-size="11.5" fill="#64748B">Assignment 2 | Secure architecture (20%)</text>
-  <text x="690" y="658" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">75.5%</text>
-  <rect x="722" y="566" width="405" height="172" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-  <text x="738" y="594" font-size="13.5" font-weight="600" fill="#0F172A">Examination</text>
-  <text x="1111" y="594" text-anchor="end" font-size="13" fill="#0F172A">0 / 45%</text>
-  <rect x="738" y="606" width="373" height="6" rx="3" fill="#EEF2F6"/>
-  <rect x="738" y="606" width="0.0" height="6" rx="3" fill="#3B82F6"/>
-  <text x="738" y="632" font-size="11.5" fill="#64748B">Not published yet</text>
-  <circle cx="305" cy="772" r="2" fill="#94A3B8"/>
-  <text x="315" y="776" font-size="11.5" fill="#64748B">Items within a category are treated as equally weighted.</text>
-  <circle cx="305" cy="792" r="2" fill="#94A3B8"/>
-  <text x="315" y="796" font-size="11.5" fill="#64748B">Hurdles (e.g. a minimum exam mark) aren't included — check Unit Information.</text>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="277" y="49" width="420" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(292,59.5) scale(0.62)" stroke="#94A3B8" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
+    <text x="315" y="71.5" font-size="12.5" fill="#94A3B8">Search courses, assignments, local slides...</text>
+    <rect x="641" y="57" width="44" height="20" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="663" y="70.5" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10" font-weight="600" fill="#64748B">Ctrl K</text>
+    <rect x="962" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(972.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
+    <rect x="1006" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(1016.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8l-4-4"/><path d="M12 21l4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/></g>
+    <rect x="1050" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(1060.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></g>
+    <rect x="1094" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(1104.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.3 17.7l-1.4 1.4"/><path d="M19.1 4.9l-1.4 1.4"/></g>
+    <rect x="1138" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <g transform="translate(1148.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
+    <circle cx="1168" cy="54" r="4" fill="#EC4899"/>
+  </g>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <g transform="translate(277,114) scale(0.8)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></g>
+    <text x="305" y="129" font-size="20" font-weight="700" fill="#0F172A">FIT5225 &#183; Cloud computing and security</text>
+    <text x="305" y="148" font-size="12" fill="#64748B">S2 2026</text>
+
+    <!-- Course Detail Tabs -->
+    <rect x="277" y="166" width="543" height="32" rx="10" fill="#FFFFFF" fill-opacity="0.62" stroke="#E2E8F0"/>
+    <text x="322" y="186" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Materials</text>
+    <rect x="371" y="168" width="88" height="28" rx="8" fill="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <text x="415" y="186" text-anchor="middle" font-size="12.5" font-weight="600" fill="#0F172A">Assignments</text>
+    <text x="505" y="186" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Unit info</text>
+    <text x="594" y="186" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Schedule</text>
+    <text x="684" y="186" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Recordings</text>
+    <text x="775" y="186" text-anchor="middle" font-size="12.5" font-weight="500" fill="#64748B">Contacts</text>
+
+    <!-- Main Grade Breakdown Ceramic Card -->
+    <rect x="277" y="214" width="874" height="618" rx="20" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#gb_shadow)"/>
+
+    <!-- Card Header: Title + Projected Badge + P/C/D/HD Segmented Control + What-If + Handbook -->
+    <text x="301" y="248" font-size="16" font-weight="700" fill="#0F172A">Grade breakdown</text>
+    <rect x="442" y="232" width="136" height="22" rx="11" fill="#E0F2FE" stroke="#BAE6FD"/>
+    <text x="510" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">Projected: 72.1% (D)</text>
+
+    <!-- P/C/D/HD Segmented Control -->
+    <rect x="652" y="229" width="212" height="28" rx="14" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="678" y="247" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">P 50</text>
+    <text x="730" y="247" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">C 60</text>
+    <rect x="758" y="231" width="52" height="24" rx="12" fill="#FFFFFF" filter="url(#gb_softShadow)"/>
+    <text x="784" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">D 70</text>
+    <text x="837" y="247" text-anchor="middle" font-size="11" font-weight="500" fill="#64748B">HD 80</text>
+
+    <!-- What-If Active Button -->
+    <rect x="872" y="229" width="90" height="28" rx="14" fill="#0284C7"/>
+    <text x="917" y="247" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">What-If On</text>
+
+    <!-- Monash Handbook 2026 Link Button -->
+    <rect x="970" y="229" width="157" height="28" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="1048" y="247" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Handbook 2026 &#8599;</text>
+
+    <!-- Bar & Legend -->
+    <text x="301" y="278" font-size="12.5" fill="#64748B">41.5% earned + 30.6% simulated = 72.1% &#183; 52.5% graded</text>
+    <rect x="301" y="292" width="826" height="10" rx="5" fill="#EEF2F6"/>
+    <clipPath id="c_gb"><rect x="301" y="292" width="826" height="10" rx="5"/></clipPath>
+    <g clip-path="url(#c_gb)">
+      <rect x="301" y="292" width="342.8" height="10" fill="#EC4899"/>
+      <rect x="643.8" y="292" width="252.8" height="10" fill="#38BDF8"/>
+      <rect x="896.6" y="292" width="90.9" height="10" fill="#CBD5E1"/>
+    </g>
+    <line x1="879.2" y1="288" x2="879.2" y2="306" stroke="#0F172A" stroke-width="1.5"/>
+
+    <!-- Legend -->
+    <rect x="301" y="318" width="16" height="8" rx="4" fill="#EC4899"/><text x="323" y="326" font-size="11.5" fill="#64748B">Earned</text>
+    <rect x="376" y="318" width="16" height="8" rx="4" fill="#38BDF8"/><text x="398" y="326" font-size="11.5" fill="#0369A1" font-weight="600">Simulated</text>
+    <rect x="468" y="318" width="16" height="8" rx="4" fill="#CBD5E1"/><text x="490" y="326" font-size="11.5" fill="#64748B">Marks lost</text>
+    <rect x="564" y="318" width="16" height="8" rx="4" fill="#FBD38D"/><text x="586" y="326" font-size="11.5" fill="#64748B">Score hidden</text>
+    <rect x="674" y="318" width="16" height="8" rx="4" fill="#EEF2F6" stroke="#D6DCE4"/><text x="696" y="326" font-size="11.5" fill="#64748B">Still to come</text>
+    <line x1="782" y1="316" x2="782" y2="328" stroke="#0F172A" stroke-width="1.4"/><text x="789" y="326" font-size="11.5" fill="#334155" font-weight="600">Target D (70%)</text>
+
+    <text x="301" y="354" font-size="13.5" font-weight="600" fill="#059669">Distinction (70%) reached under What-If &#8212; 72.1% projected (80% HD needs 85.6% on Exam).</text>
+
+    <!-- 2x2 Category Cards -->
+    <rect x="301" y="376" width="405" height="176" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="319" y="404" font-size="13.5" font-weight="600" fill="#0F172A">Quiz / Test</text>
+    <text x="688" y="404" text-anchor="end" font-size="13" font-weight="600" fill="#0F172A">6.9 / 10%</text>
+    <rect x="319" y="416" width="369" height="6" rx="3" fill="#EEF2F6"/>
+    <rect x="319" y="416" width="254.6" height="6" rx="3" fill="#EC4899"/>
+    <text x="319" y="440" font-size="11.5" fill="#64748B">3/4 graded</text>
+    <text x="319" y="466" font-size="11.5" fill="#64748B">Quiz 1</text><text x="688" y="466" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">92%</text>
+    <text x="319" y="488" font-size="11.5" fill="#64748B">Quiz 2</text><text x="688" y="488" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">85%</text>
+    <text x="319" y="510" font-size="11.5" fill="#64748B">Quiz 3</text><text x="688" y="510" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">100%</text>
+    <text x="319" y="532" font-size="11.5" fill="#64748B">Quiz 4</text><text x="688" y="532" text-anchor="end" font-size="11.5" fill="#64748B">Not graded yet</text>
+
+    <rect x="722" y="376" width="405" height="176" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="740" y="404" font-size="13.5" font-weight="600" fill="#0F172A">Artefact 1</text>
+    <text x="1109" y="404" text-anchor="end" font-size="13" font-weight="600" fill="#0F172A">19.5 / 25%</text>
+    <rect x="740" y="416" width="369" height="6" rx="3" fill="#EEF2F6"/>
+    <rect x="740" y="416" width="287.8" height="6" rx="3" fill="#EC4899"/>
+    <text x="740" y="440" font-size="11.5" fill="#64748B">1/1 graded</text>
+    <text x="740" y="466" font-size="11.5" fill="#64748B">Assignment 1 &#183; Cloud deployment (25%)</text>
+    <text x="1109" y="466" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">78%</text>
+
+    <rect x="301" y="566" width="405" height="176" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="319" y="594" font-size="13.5" font-weight="600" fill="#0F172A">Artefact 2</text>
+    <text x="688" y="594" text-anchor="end" font-size="13" font-weight="600" fill="#0F172A">15.1 / 20%</text>
+    <rect x="319" y="606" width="369" height="6" rx="3" fill="#EEF2F6"/>
+    <rect x="319" y="606" width="278.6" height="6" rx="3" fill="#EC4899"/>
+    <text x="319" y="630" font-size="11.5" fill="#64748B">1/1 graded</text>
+    <text x="319" y="656" font-size="11.5" fill="#64748B">Assignment 2 &#183; Secure architecture (20%)</text>
+    <text x="688" y="656" text-anchor="end" font-size="11.5" font-weight="600" fill="#0F172A">75.5%</text>
+
+    <!-- Examination Card with interactive What-If Slider! -->
+    <rect x="722" y="566" width="405" height="176" rx="16" fill="#F0F9FF" stroke="#7DD3FC" stroke-width="1.3"/>
+    <text x="740" y="594" font-size="13.5" font-weight="600" fill="#0F172A">Examination</text>
+    <text x="1109" y="594" text-anchor="end" font-size="13" font-weight="700" fill="#0369A1">30.6 / 45% (sim)</text>
+    <rect x="740" y="606" width="369" height="6" rx="3" fill="#E0F2FE"/>
+    <rect x="740" y="606" width="250.9" height="6" rx="3" fill="#0EA5E9"/>
+    <text x="740" y="630" font-size="11.5" fill="#0369A1">What-If slider active &#183; drag to test scenarios</text>
+    <text x="740" y="660" font-size="11.5" font-weight="600" fill="#334155">Final Exam (45%)</text>
+    <text x="1109" y="660" text-anchor="end" font-size="12" font-weight="700" fill="#0284C7">Sim 68%</text>
+    <!-- Slider track + thumb + number box -->
+    <rect x="740" y="681" width="296" height="6" rx="3" fill="#BAE6FD"/>
+    <rect x="740" y="681" width="201" height="6" rx="3" fill="#0284C7"/>
+    <circle cx="941" cy="684" r="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+    <rect x="1048" y="672" width="61" height="24" rx="7" fill="#FFFFFF" stroke="#7DD3FC"/>
+    <text x="1078.5" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">68%</text>
+    <text x="740" y="722" font-size="11" fill="#64748B">Contributes +30.6% towards final mark</text>
+
+    <!-- Footer notes -->
+    <circle cx="305" cy="774" r="2" fill="#94A3B8"/>
+    <text x="315" y="778" font-size="11.5" fill="#64748B">Items within a category are treated as equally weighted unless Moodle publishes individual weights.</text>
+    <circle cx="305" cy="796" r="2" fill="#94A3B8"/>
+    <text x="315" y="800" font-size="11.5" fill="#64748B">What-If simulations stay local and never modify Moodle; official final results and WAM are published on WES.</text>
   </g>
 </svg>

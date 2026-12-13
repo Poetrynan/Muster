@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import {
   Button as GlisseButton,
-  ScrollArea,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -473,11 +472,9 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
             </div>
           </SidebarHeader>
 
-          {/* No bar={...}: with a bar Glisse pins the header absolutely over the
-              list, so the first row slides under a 112px frosted strip and the
-              title looks boxed-in. In normal flow the header sits above the list. */}
-          <ScrollArea foot={120}>
-            <SidebarContent>
+          {/* Normal flex flow: SidebarHeader sits above SidebarContent and
+              SidebarFooter stays anchored at the bottom without overlay collision. */}
+          <SidebarContent className="pt-1">
               <div className="px-3 space-y-3">
                 <Card>
                   <CardContent className="p-4 pt-4">
@@ -515,8 +512,7 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
                   </Card>
                 </div>
               </div>
-            </SidebarContent>
-          </ScrollArea>
+          </SidebarContent>
 
           <SidebarFooter>
             <div className="rounded-2xl glass-surface p-3.5 border border-amber-500/30 bg-amber-500/10">

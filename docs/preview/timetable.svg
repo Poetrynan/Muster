@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-label="Muster Allocate+ weekly timetable: colour-coded unit grid, live next-class spotlight, room locations and .ics sync">
+  <defs>
+    <linearGradient id="tt_logo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00539B"/>
+      <stop offset="55%" stop-color="#2575C8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="tt_ava" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="tt_glowA" cx="8%" cy="4%" r="115%">
+      <stop offset="0%" stop-color="#F9C7E3" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#EBD4F7" stop-opacity="0.86"/>
+      <stop offset="72%" stop-color="#E1E7FC" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#EDF4FE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tt_glowB" cx="92%" cy="54%" r="98%">
+      <stop offset="0%" stop-color="#C0DFFA" stop-opacity="0.92"/>
+      <stop offset="46%" stop-color="#D7E7FC" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tt_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.44"/>
+    </linearGradient>
+    <linearGradient id="tt_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="tt_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="tt_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F1B0D4" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="tt_btnPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="tt_btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="tt_shadow" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="tt_softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1200" height="820" rx="14" fill="#FBF4FA"/>
+  <rect x="0" y="0" width="1200" height="820" rx="14" fill="url(#tt_glowA)"/>
+  <rect x="0" y="0" width="1200" height="820" rx="14" fill="url(#tt_glowB)"/>
+  <path d="M14 0h1172a14 14 0 0 1 14 14v22H0V14A14 14 0 0 1 14 0z" fill="url(#tt_topGlass)"/>
+  <line x1="0" y1="36" x2="1200" y2="36" stroke="#E6E1EC"/>
+  <g stroke="#5A5F66" stroke-width="1.15" fill="none" stroke-linecap="square">
+    <path d="M1080 18h10"/>
+    <rect x="1126" y="13" width="10" height="10" rx="1"/>
+    <path d="M1172 13l10 10M1182 13l-10 10"/>
+  </g>
+  <text x="16" y="22" font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" fill="#7C8390">Muster</text>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="0" y="36" width="250" height="784" fill="url(#tt_sideGlass)"/>
+    <rect x="0" y="36" width="250" height="784" fill="url(#tt_sideWash)"/>
+    <line x1="250" y1="36" x2="250" y2="820" stroke="#E5DCEB"/>
+    <rect x="18" y="54" width="38" height="38" rx="11" fill="url(#tt_logo)"/>
+    <g transform="translate(26.5,62.5) scale(0.88)" stroke="#FFFFFF" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6s4-1 10 2c6-3 10-2 10-2v12s-4-1-10 2c-6-3-10-2-10-2z"/><path d="M12 8v12"/></g>
+    <text x="66" y="70" font-size="15.5" font-weight="700" fill="#0F172A">Muster</text>
+    <text x="66" y="86" font-size="10" fill="#64748B">For The Better Monash</text>
+    <rect x="206" y="58" width="30" height="30" rx="9" fill="#FFFFFF" fill-opacity="0.72" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(213.5,65.5) scale(0.62)" stroke="#475569" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></g>
+    <text x="22" y="122" font-size="10.5" font-weight="600" fill="#8E96A4">Study</text>
+    <g transform="translate(26,139.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>
+    <text x="53" y="152.5" font-size="13.5" font-weight="500" fill="#334155">Home</text>
+    <g transform="translate(26,179.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
+    <text x="53" y="192.5" font-size="13.5" font-weight="500" fill="#334155">Courses</text>
+    <g transform="translate(26,219.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></g>
+    <text x="53" y="232.5" font-size="13.5" font-weight="500" fill="#334155">Assignments</text>
+    <g transform="translate(26,259.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></g>
+    <text x="53" y="272.5" font-size="13.5" font-weight="500" fill="#334155">Resources</text>
+    <g transform="translate(26,299.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/></g>
+    <text x="53" y="312.5" font-size="13.5" font-weight="500" fill="#334155">Calendar</text>
+    <rect x="12" y="330" width="226" height="36" rx="11" fill="url(#tt_navPink)" stroke="#FFFFFF" stroke-opacity="0.75" filter="url(#tt_softShadow)"/>
+    <g transform="translate(26,339.5) scale(0.72)" stroke="#9D174D" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g>
+    <text x="53" y="352.5" font-size="13.5" font-weight="600" fill="#831843">Timetable</text>
+    <text x="22" y="392" font-size="10.5" font-weight="600" fill="#8E96A4">Workspace</text>
+    <g transform="translate(26,409.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
+    <text x="53" y="422.5" font-size="13.5" font-weight="500" fill="#334155">Notifications</text>
+    <rect x="204" y="409" width="24" height="18" rx="9" fill="#FCE7F3"/>
+    <text x="216" y="421.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#BE185D">7</text>
+    <g transform="translate(26,449.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.7 2.1L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.9z"/></g>
+    <text x="53" y="462.5" font-size="13.5" font-weight="500" fill="#334155">AI Assistant</text>
+    <g transform="translate(26,489.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></g>
+    <text x="53" y="502.5" font-size="13.5" font-weight="500" fill="#334155">Campus Links</text>
+    <text x="22" y="542" font-size="10.5" font-weight="600" fill="#8E96A4">System</text>
+    <g transform="translate(26,559.5) scale(0.72)" stroke="#C24E85" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6 1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.61.74 1.03 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></g>
+    <text x="53" y="572.5" font-size="13.5" font-weight="500" fill="#334155">Settings</text>
+    <rect x="12" y="748" width="226" height="54" rx="16" fill="#FFFFFF" fill-opacity="0.78" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <circle cx="38" cy="775" r="16" fill="url(#tt_ava)"/>
+    <g transform="translate(29.5,766.5) scale(0.7)" stroke="#FFFFFF" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></g>
+    <text x="62" y="771" font-size="12" font-weight="600" fill="#0F172A">Sarah Chen</text>
+    <text x="62" y="786" font-size="9.5" fill="#64748B">student@student.monash.edu</text>
+    <g transform="translate(210,767.5) scale(0.68)" stroke="#64748B" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></g>
+  </g>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <rect x="277" y="49" width="420" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(292,59.5) scale(0.62)" stroke="#94A3B8" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
+    <text x="315" y="71.5" font-size="12.5" fill="#94A3B8">Search courses, assignments, local slides...</text>
+    <rect x="641" y="57" width="44" height="20" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="663" y="70.5" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10" font-weight="600" fill="#64748B">Ctrl K</text>
+    <rect x="962" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(972.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
+    <rect x="1006" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(1016.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8l-4-4"/><path d="M12 21l4-4"/><path d="M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284"/></g>
+    <rect x="1050" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(1060.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></g>
+    <rect x="1094" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(1104.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.3 17.7l-1.4 1.4"/><path d="M19.1 4.9l-1.4 1.4"/></g>
+    <rect x="1138" y="49" width="36" height="36" rx="12" fill="#FFFFFF" fill-opacity="0.74" stroke="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <g transform="translate(1148.5,59.5) scale(0.62)" stroke="#334155" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></g>
+    <circle cx="1168" cy="54" r="4" fill="#EC4899"/>
+  </g>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <!-- Header row: title left, Week/Agenda segmented control right -->
+    <text x="277" y="132" font-size="22" font-weight="700" fill="#0F172A">Timetable</text>
+    <text x="277" y="152" font-size="12" fill="#64748B">Auto-synced from Monash Student Portal / Allocate+ &#183; Weekly grid, rooms &amp; .ics</text>
+
+    <rect x="975" y="113" width="176" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.58" stroke="#E2E8F0"/>
+    <rect x="978" y="116" width="84" height="26" rx="13" fill="#FFFFFF" filter="url(#tt_softShadow)"/>
+    <text x="1020" y="133" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Week view</text>
+    <text x="1106" y="133" text-anchor="middle" font-size="11.5" font-weight="500" fill="#64748B">Agenda</text>
+
+    <!-- Live / Next Class Spotlight Card -->
+    <rect x="277" y="170" width="874" height="84" rx="20" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#tt_shadow)"/>
+    <rect x="295" y="187" width="50" height="50" rx="14" fill="#EFF6FF"/>
+    <g transform="translate(309,201) scale(0.92)" stroke="#2563EB" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g>
+    <rect x="359" y="184" width="90" height="20" rx="10" fill="#FCE7F3"/>
+    <circle cx="371" cy="194" r="3.5" fill="#EC4899"/>
+    <text x="381" y="198" font-size="10.5" font-weight="700" fill="#BE185D">Next class</text>
+    <text x="459" y="198" font-size="12" font-weight="700" fill="#0F172A">Starts in 25 min</text>
+    <rect x="562" y="185" width="76" height="19" rx="9.5" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="600" y="198" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Applied Lab</text>
+    <text x="359" y="220" font-size="14" font-weight="700" fill="#0F172A">FIT5225 &#183; Cloud computing and security</text>
+    <text x="359" y="239" font-size="11.5" fill="#64748B">Tue 10 Mar &#183; 13:00&#8211;15:00   &#183;   Clayton &#183; CL_20Chn / 132</text>
+
+    <rect x="1032" y="196" width="98" height="32" rx="16" fill="url(#tt_btnPink)" filter="url(#tt_softShadow)"/>
+    <text x="1081" y="216" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">Open unit</text>
+
+    <!-- Unified Single-Row Week Navigation & Action Bar -->
+    <circle cx="291" cy="285" r="14" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
+    <path d="M293 280l-5 5 5 5" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="312" y="271" width="76" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
+    <text x="350" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">This week</text>
+    <circle cx="402" cy="285" r="14" fill="#FFFFFF" fill-opacity="0.82" stroke="#E2E8F0"/>
+    <path d="M400 280l5 5-5 5" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="428" y="290" font-size="13.5" font-weight="700" fill="#0F172A">9 &#8211; 13 Mar 2026</text>
+    <rect x="546" y="275" width="76" height="20" rx="10" fill="#F1F5F9"/>
+    <text x="584" y="289" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">15.0 hrs</text>
+
+    <rect x="751" y="271" width="84" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.86" stroke="#E2E8F0"/>
+    <text x="793" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Sync now</text>
+
+    <rect x="843" y="271" width="118" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.86" stroke="#E2E8F0"/>
+    <text x="902" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Allocate+ .ics</text>
+
+    <rect x="969" y="271" width="92" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.86" stroke="#E2E8F0"/>
+    <text x="1015" y="289" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Export .ics</text>
+
+    <text x="1151" y="289" text-anchor="end" font-size="11.5" font-weight="500" fill="#64748B">Allocate+ &#8599;</text>
+
+    <!-- Spatial Liquid Glass Weekly Grid -->
+    <rect x="277" y="318" width="874" height="474" rx="22" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#tt_shadow)"/>
+    <clipPath id="tt_clip"><rect x="277" y="318" width="874" height="474" rx="22"/></clipPath>
+    <g clip-path="url(#tt_clip)">
+      <rect x="277" y="318" width="874" height="48" fill="#FFFFFF" fill-opacity="0.72"/>
+      <text x="307" y="346" text-anchor="middle" font-size="10.5" font-weight="600" fill="#94A3B8">AEST</text>
+    <line x1="337.0" y1="318" x2="337.0" y2="792" stroke="#E2E8F0" stroke-opacity="0.8"/>
+    <text x="418.4" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Mon</text>
+    <text x="418.4" y="355" text-anchor="middle" font-size="10.5" fill="#94A3B8">9 Mar</text>
+    <rect x="499.8" y="318" width="162.8" height="474" fill="#FCE7F3" fill-opacity="0.28"/>
+    <line x1="499.8" y1="318" x2="499.8" y2="792" stroke="#E2E8F0" stroke-opacity="0.8"/>
+    <rect x="535.2" y="328" width="92" height="28" rx="14" fill="#EC4899"/>
+    <text x="581.2" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Tue &#183; 10 Mar</text>
+    <line x1="662.6" y1="318" x2="662.6" y2="792" stroke="#E2E8F0" stroke-opacity="0.8"/>
+    <text x="744.0" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Wed</text>
+    <text x="744.0" y="355" text-anchor="middle" font-size="10.5" fill="#94A3B8">11 Mar</text>
+    <line x1="825.4" y1="318" x2="825.4" y2="792" stroke="#E2E8F0" stroke-opacity="0.8"/>
+    <text x="906.8" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Thu</text>
+    <text x="906.8" y="355" text-anchor="middle" font-size="10.5" fill="#94A3B8">12 Mar</text>
+    <line x1="988.2" y1="318" x2="988.2" y2="792" stroke="#E2E8F0" stroke-opacity="0.8"/>
+    <text x="1069.6" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Fri</text>
+    <text x="1069.6" y="355" text-anchor="middle" font-size="10.5" fill="#94A3B8">13 Mar</text>
+    <line x1="277" y1="366" x2="1151" y2="366" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="381" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">09:00</text>
+    <line x1="277" y1="426" x2="1151" y2="426" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="441" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">10:00</text>
+    <line x1="277" y1="486" x2="1151" y2="486" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="501" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">11:00</text>
+    <line x1="277" y1="546" x2="1151" y2="546" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="561" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">12:00</text>
+    <line x1="277" y1="606" x2="1151" y2="606" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="621" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">13:00</text>
+    <line x1="277" y1="666" x2="1151" y2="666" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="681" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">14:00</text>
+    <line x1="277" y1="726" x2="1151" y2="726" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <text x="307" y="741" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="10.5" fill="#94A3B8">15:00</text>
+    <line x1="277" y1="786" x2="1151" y2="786" stroke="#E2E8F0" stroke-opacity="0.7"/>
+    <g>
+      <rect x="343.0" y="428.0" width="150.8" height="116.0" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+      <rect x="343.0" y="436.0" width="4" height="100.0" rx="2" fill="#2563EB"/>
+      <text x="355.0" y="450.0" font-size="12" font-weight="700" fill="#1E3A8A">FIT5225</text>
+      <text x="485.8" y="449.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#2563EB">Lecture</text>
+      <text x="355.0" y="467.0" font-size="10.5" fill="#475569">10:00&#8211;12:00</text>
+      <text x="355.0" y="484.0" font-size="10" fill="#64748B">Woodside 1.04</text>
+    </g>
+    <g>
+      <rect x="343.0" y="668.0" width="150.8" height="86.0" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+      <rect x="343.0" y="676.0" width="4" height="70.0" rx="2" fill="#7C3AED"/>
+      <text x="355.0" y="690.0" font-size="12" font-weight="700" fill="#4C1D95">FIT5147</text>
+      <text x="485.8" y="689.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#7C3AED">Lecture</text>
+      <text x="355.0" y="707.0" font-size="10.5" fill="#475569">14:00&#8211;15:30</text>
+      <text x="355.0" y="724.0" font-size="10" fill="#64748B">CL_25Exh / G12</text>
+    </g>
+    <g>
+      <rect x="505.8" y="398.0" width="150.8" height="116.0" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+      <rect x="505.8" y="406.0" width="4" height="100.0" rx="2" fill="#059669"/>
+      <text x="517.8" y="420.0" font-size="12" font-weight="700" fill="#064E3B">FIT5216</text>
+      <text x="648.6" y="419.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#059669">Workshop</text>
+      <text x="517.8" y="437.0" font-size="10.5" fill="#475569">09:30&#8211;11:30</text>
+      <text x="517.8" y="454.0" font-size="10" fill="#64748B">Woodside 2.11</text>
+    </g>
+    <g>
+      <rect x="505.8" y="608.0" width="150.8" height="116.0" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+      <rect x="505.8" y="616.0" width="4" height="100.0" rx="2" fill="#2563EB"/>
+      <text x="517.8" y="630.0" font-size="12" font-weight="700" fill="#1E3A8A">FIT5225</text>
+      <text x="648.6" y="629.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#2563EB">Applied Lab</text>
+      <text x="517.8" y="647.0" font-size="10.5" fill="#475569">13:00&#8211;15:00</text>
+      <text x="517.8" y="664.0" font-size="10" fill="#64748B">CL_20Chn / 132</text>
+    </g>
+    <g>
+      <rect x="668.6" y="488.0" width="150.8" height="116.0" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+      <rect x="668.6" y="496.0" width="4" height="100.0" rx="2" fill="#7C3AED"/>
+      <text x="680.6" y="510.0" font-size="12" font-weight="700" fill="#4C1D95">FIT5147</text>
+      <text x="811.4" y="509.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#7C3AED">Tutorial</text>
+      <text x="680.6" y="527.0" font-size="10.5" fill="#475569">11:00&#8211;13:00</text>
+      <text x="680.6" y="544.0" font-size="10" fill="#64748B">BLTB · 1.08</text>
+    </g>
+    <g>
+      <rect x="831.4" y="428.0" width="150.8" height="116.0" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+      <rect x="831.4" y="436.0" width="4" height="100.0" rx="2" fill="#059669"/>
+      <text x="843.4" y="450.0" font-size="12" font-weight="700" fill="#064E3B">FIT5216</text>
+      <text x="974.2" y="449.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#059669">Lecture</text>
+      <text x="843.4" y="467.0" font-size="10.5" fill="#475569">10:00&#8211;12:00</text>
+      <text x="843.4" y="484.0" font-size="10" fill="#64748B">S1 Lecture Theatre</text>
+    </g>
+    <g>
+      <rect x="831.4" y="668.0" width="150.8" height="86.0" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+      <rect x="831.4" y="676.0" width="4" height="70.0" rx="2" fill="#2563EB"/>
+      <text x="843.4" y="690.0" font-size="12" font-weight="700" fill="#1E3A8A">FIT5225</text>
+      <text x="974.2" y="689.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#2563EB">Studio</text>
+      <text x="843.4" y="707.0" font-size="10.5" fill="#475569">14:00&#8211;15:30</text>
+      <text x="843.4" y="724.0" font-size="10" fill="#64748B">Woodside 3.05</text>
+    </g>
+    <g>
+      <rect x="994.2" y="458.0" width="150.8" height="116.0" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.2"/>
+      <rect x="994.2" y="466.0" width="4" height="100.0" rx="2" fill="#7C3AED"/>
+      <text x="1006.2" y="480.0" font-size="12" font-weight="700" fill="#4C1D95">FIT5147</text>
+      <text x="1137.0" y="479.0" text-anchor="end" font-size="9.5" font-weight="600" fill="#7C3AED">Applied Lab</text>
+      <text x="1006.2" y="497.0" font-size="10.5" fill="#475569">10:30&#8211;12:30</text>
+      <text x="1006.2" y="514.0" font-size="10" fill="#64748B">CL_20Chn / 128</text>
+    </g>
+      <!-- Current-time indicator line on Tuesday -->
+      <line x1="499.8" y1="581" x2="662.6" y2="581" stroke="#EC4899" stroke-width="2"/>
+      <circle cx="499.8" cy="581" r="4.5" fill="#EC4899"/>
+    </g>
+  </g>
+</svg>

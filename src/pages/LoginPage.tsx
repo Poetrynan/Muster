@@ -5,7 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { useAppStore } from "../stores/useAppStore";
 import { useTranslation } from "../i18n/useTranslation";
 import { LanguageSelect } from "../components/LanguageSelect";
-import { startSSOLoginWebView, onAuthProgress, type AuthProgress } from "../services/api";
+import { startSSOLoginWebView, onAuthProgress, type AuthProgress, type AuthProgressStage } from "../services/api";
 import appIcon from "../assets/app-icon.png";
 
 /**
@@ -56,12 +56,22 @@ export function LoginPage() {
     };
   }, []);
 
-  // Real backend stage progress during SSO sign-in. The popup closes quickly,
-  // so this is the only visible feedback that work is still happening.
+  // Real backend stage progress during silent background SSO sign-in.
   useEffect(() => {
+    let active = true;
     let unlisten: (() => void) | undefined;
-    onAuthProgress((p) => setAuthProgress(p)).then((fn) => { unlisten = fn; }).catch(() => {});
-    return () => { unlisten?.(); };
+    onAuthProgress((p) => {
+      if (active) setAuthProgress(p);
+    })
+      .then((fn) => {
+        if (active) unlisten = fn;
+        else fn();
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      unlisten?.();
+    };
   }, []);
 
   const handleLoginResponse = (response: {
@@ -87,20 +97,26 @@ export function LoginPage() {
   const handleSSOLogin = async () => {
     setIsLoading(true);
     setError(null);
-    setAuthProgress({ stage: "opening", done: 1, total: 5 });
+    setAuthProgress({ stage: "opening", done: 1, total: 6, percent: 12, interactive: false });
     try {
       const response = await startSSOLoginWebView();
       handleLoginResponse(response);
     } catch (err) {
       console.error("SSO login error:", err);
       const errorMessage = err instanceof Error ? err.message : String(err);
-      if (!errorMessage.includes("窗口已关闭") && !errorMessage.includes("取消")) {
+      const isCancelled =
+        errorMessage.includes("窗口已关闭") ||
+        errorMessage.includes("取消") ||
+        errorMessage.includes("Login cancelled") ||
+        errorMessage.includes("PORTAL_CANCELLED");
+      if (!isCancelled) {
         // Keep the friendly text, but expose the code so a failure can be diagnosed.
         const code = errorMessage.match(/PORTAL_[A-Z_]+/)?.[0];
         setError(code ? `${t("login.unifiedIncomplete")} (${code})` : errorMessage || t("login.errorConnection"));
       }
     } finally {
       setIsLoading(false);
+      setAuthProgress(null);
     }
   };
 
@@ -125,8 +141,18 @@ export function LoginPage() {
       securityNote: "Muster 不会看到你的密码，登录凭证保存在系统钥匙串中。",
       footNote: "非 Monash 官方出品，与 Monash University 无关联",
       errorTitle: "登录错误",
-      signingIn: "正在打开登录页面…",
-      authStages: ["打开登录窗口", "连接学生门户", "等待学校验证", "读取账户信息", "准备课程数据"],
+      signingIn: "正在后台登录…",
+      authStages: {
+        opening: "正在启动后台登录会话…",
+        portal: "正在后台连接 Monash 学生门户…",
+        waitingForUser: "请在弹出的 Monash 窗口中完成登录",
+        moodle: "门户已就绪，正在后台登录 Moodle…",
+        cookies: "登录成功，正在读取会话凭证…",
+        verifying: "正在验证账号并保存登录状态…",
+        done: "登录完成，正在进入主页…",
+      } as Record<AuthProgressStage, string>,
+      authSilentHint: "登录窗口默认在后台静默加载，如需输入密码或验证会自动弹出。",
+      authInteractiveHint: "检测到需要身份验证，请在弹出的 Monash 窗口中完成操作。",
     },
     en: {
       tagline: "A course companion for Monash students",
@@ -146,8 +172,18 @@ export function LoginPage() {
       securityNote: "Muster never sees your password. Your session is kept in the system keychain.",
       footNote: "Not a Monash product, not affiliated with Monash University",
       errorTitle: "Sign-in error",
-      signingIn: "Opening sign-in page…",
-      authStages: ["Opening sign-in window", "Connecting to student portal", "Waiting for university sign-in", "Reading your account", "Preparing course data"],
+      signingIn: "Signing in…",
+      authStages: {
+        opening: "Starting background sign-in…",
+        portal: "Connecting to Monash Student Portal…",
+        waitingForUser: "Complete sign-in in the Monash window",
+        moodle: "Portal verified, signing into Moodle…",
+        cookies: "Signed in, reading session cookies…",
+        verifying: "Verifying account and saving session…",
+        done: "All set, opening your dashboard…",
+      } as Record<AuthProgressStage, string>,
+      authSilentHint: "Sign-in runs silently in the background; a Monash window opens only if password or MFA is required.",
+      authInteractiveHint: "Verification required — please finish signing in using the Monash window.",
     },
     ja: {
       tagline: "Monash 学生のためのコースアシスタント",
@@ -167,8 +203,18 @@ export function LoginPage() {
       securityNote: "Muster がパスワードを見ることはありません。ログイン情報はシステムのキーチェーンに保存されます。",
       footNote: "Monash 公式製品ではなく、Monash University とは無関係です",
       errorTitle: "ログインエラー",
-      signingIn: "ログインページを開いています…",
-      authStages: ["サインイン画面を開く", "学生ポータルに接続", "大学の認証を待機", "アカウント情報を読み込み", "コースデータを準備"],
+      signingIn: "バックグラウンドでログイン中…",
+      authStages: {
+        opening: "バックグラウンド認証を開始中…",
+        portal: "Monash 学生ポータルへ接続中…",
+        waitingForUser: "表示された Monash 画面で認証を完了してください",
+        moodle: "ポータル確認完了、Moodle へログイン中…",
+        cookies: "認証成功、セッション情報を取得中…",
+        verifying: "アカウントを確認して認証情報を保存中…",
+        done: "ログイン完了、ホーム画面へ移動中…",
+      } as Record<AuthProgressStage, string>,
+      authSilentHint: "認証は既定でバックグラウンド実行されます。パスワードや MFA が必要な場合のみ画面が表示されます。",
+      authInteractiveHint: "本人確認が必要です。表示された Monash ウィンドウで操作を完了してください。",
     },
     ko: {
       tagline: "Monash 학생을 위한 코스 도우미",
@@ -188,8 +234,18 @@ export function LoginPage() {
       securityNote: "Muster는 비밀번호를 볼 수 없습니다. 로그인 정보는 시스템 키체인에 저장됩니다.",
       footNote: "Monash 공식 제품이 아니며 Monash University와 무관합니다",
       errorTitle: "로그인 오류",
-      signingIn: "로그인 페이지를 여는 중…",
-      authStages: ["로그인 창 열기", "학생 포털 연결", "학교 인증 대기", "계정 정보 읽기", "강좌 데이터 준비"],
+      signingIn: "백그라운드 로그인 중…",
+      authStages: {
+        opening: "백그라운드 로그인 세션 시작 중…",
+        portal: "Monash 학생 포털에 연결 중…",
+        waitingForUser: "열린 Monash 창에서 로그인을 완료하세요",
+        moodle: "포털 확인 완료, Moodle 백그라운드 로그인 중…",
+        cookies: "로그인 성공, 세션 자격 증명 읽는 중…",
+        verifying: "계정 확인 및 로그인 상태 저장 중…",
+        done: "로그인 완료, 홈으로 이동 중…",
+      } as Record<AuthProgressStage, string>,
+      authSilentHint: "로그인 창은 기본적으로 백그라운드에서 실행되며, 비밀번호나 2단계 인증이 필요할 때만 표시됩니다.",
+      authInteractiveHint: "인증이 필요합니다. 열린 Monash 창에서 로그인을 완료해 주세요.",
     },
   } as const;
 
@@ -327,22 +383,75 @@ export function LoginPage() {
             >
               {isLoading ? (t("login.signingIn") || copy.signingIn) : copy.signIn}
             </GlisseButton>
-            {isLoading && (
-              <div role="status" aria-live="polite" className="rounded-xl glass-surface p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-foreground">
-                    {copy.authStages[Math.min(Math.max((authProgress?.done ?? 1) - 1, 0), 4)]}
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">{authProgress?.done ?? 1}/5</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            {isLoading && (() => {
+              const progress = authProgress ?? {
+                stage: "opening" as AuthProgressStage,
+                done: 1,
+                total: 6,
+                percent: 12,
+                interactive: false,
+              };
+              const pct = Math.min(100, Math.max(5, progress.percent ?? Math.round((progress.done / Math.max(progress.total, 1)) * 100)));
+              const isInteractive = Boolean(progress.interactive || progress.stage === "waitingForUser");
+              const stageLabel = copy.authStages[progress.stage] ?? copy.authStages.opening;
+              return (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-2xl glass-surface border border-black/[0.06] p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`h-2 w-2 rounded-full shrink-0 ${
+                          isInteractive ? "bg-amber-500 animate-pulse" : "bg-[#006DAE] animate-pulse"
+                        }`}
+                      />
+                      <span className="font-semibold text-foreground truncate">{stageLabel}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0 tabular-nums text-[11px] font-medium text-muted-foreground">
+                      <span>{pct}%</span>
+                      <span className="opacity-45">·</span>
+                      <span>
+                        {progress.done}/{progress.total}
+                      </span>
+                    </div>
+                  </div>
                   <div
-                    className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
-                    style={{ width: `${Math.round(((authProgress?.done ?? 1) / 5) * 100)}%` }}
-                  />
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                    aria-label={stageLabel}
+                    className="relative h-2 w-full overflow-hidden rounded-full bg-black/[0.08]"
+                  >
+                    <div
+                      className="relative h-full rounded-full overflow-hidden transition-[width] duration-500 ease-out"
+                      style={{
+                        width: `${pct}%`,
+                        background: isInteractive
+                          ? "linear-gradient(90deg, #d97706, #f59e0b)"
+                          : `linear-gradient(90deg, ${MONASH.blue}, #0ea5e9)`,
+                      }}
+                    >
+                      {pct < 100 && (
+                        <div
+                          aria-hidden="true"
+                          className="login-progress-shimmer absolute inset-y-0 w-1/2"
+                          style={{
+                            background:
+                              "linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)",
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {isInteractive ? copy.authInteractiveHint : copy.authSilentHint}
+                  </p>
                 </div>
-              </div>
-            )}
+              );
+            })()}
             <p className="text-xs leading-relaxed text-muted-foreground">{copy.securityNote}</p>
           </div>
         </Glass>

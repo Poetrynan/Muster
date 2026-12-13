@@ -1,5 +1,5 @@
 import type { AcademicTerm, Course } from "../services/api";
-import { getAcademicTerms, inferCalendarTermKey } from "./academicCalendarData";
+import { formatLocalDate, getAcademicTerms, inferCalendarTermKey } from "./academicCalendarData";
 
 export interface SemesterInfo {
   key: string;              // e.g. "2026-S1", "2025-S2", "other"
@@ -137,15 +137,33 @@ export function inferActiveSemesterKey(
     return exactMatch.key;
   }
 
-  // 2. Cross-semester match spanning naturalKey if no standard semester exists
+  // 2. Cross-semester match spanning naturalKey when no standard naturalKey courses exist yet:
+  //    During the summer/winter break BEFORE `naturalKey`'s teachingStart (e.g. Dec 4–Feb 28
+  //    before 2027-S1 begins on Mar 1), do not let a year-long thesis like "S2 2026 - S1 2027"
+  //    hide the student's immediately preceding semester standard units (e.g. FIT5201 S2 2026)
+  //    before standard 2027-S1 units open on Moodle.
   const crossMatch = availableSemesters.find((s) => s.isCrossSemester && s.spannedSemesters?.includes(naturalKey));
   if (crossMatch) {
-    return naturalKey;
+    const naturalTerm = calendar.find((term) => term.key === naturalKey);
+    const beforeNaturalTeaching = Boolean(naturalTerm && formatLocalDate(now) < naturalTerm.teachingStart);
+    const hasPrecedingStandard = beforeNaturalTeaching && availableSemesters.some((s) =>
+      !s.isCrossSemester && s.sortWeight > 0 && crossMatch.spannedSemesters?.includes(s.key) && s.key !== naturalKey
+    );
+    if (!hasPrecedingStandard) {
+      return naturalKey;
+    }
   }
 
   // 3. Fallback: newest semester present in the student's courses
+  //    Prefer standard single-semester units over cross-semester spanning end terms when
+  //    a cross-semester unit spans into an unopened future term during break.
+  const validStandard = availableSemesters.filter((s) => !s.isCrossSemester && s.sortWeight > 0);
   const validSemesters = availableSemesters.filter((s) => s.sortWeight > 0);
   if (validSemesters.length > 0) {
+    if (crossMatch && validStandard.length > 0) {
+      validStandard.sort((a, b) => b.sortWeight - a.sortWeight);
+      return validStandard[0].key;
+    }
     validSemesters.sort((a, b) => b.sortWeight - a.sortWeight);
     const top = validSemesters[0];
     if (!top.isCrossSemester) {

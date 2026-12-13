@@ -585,6 +585,41 @@ input[type="button"],
   letter-spacing: 0.04em;
 }
 
+.lg-sidebar-header + .lg-sidebar-content {
+  padding-top: 8px;
+}
+
+/* Give Glisse floating toolbar titles & subtitles comfortable breathing room,
+   especially for CJK glyphs that otherwise sit flush at 1.2 line-height. */
+.lg-toolbar-title {
+  gap: 5px;
+  line-height: 1.35;
+  padding-block: 2px;
+}
+
+.lg-toolbar-title-text {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.lg-toolbar-subtitle {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@keyframes login-progress-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.login-progress-shimmer {
+  animation: login-progress-shimmer 1.8s ease-in-out infinite;
+}
+
 /* CSS-only ambient backdrop: no canvas, no pixel readback. */
 .liquid-backdrop {
   position: fixed;

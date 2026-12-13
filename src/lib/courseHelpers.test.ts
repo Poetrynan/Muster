@@ -105,4 +105,25 @@ describe("inferActiveSemesterKey (academic calendar aware)", () => {
     expect(s2?.termEnd).toBe("2026-11-18");
     expect(s2?.resultsPublished).toBe("2026-12-03");
   });
+
+  it("keeps 2026-S2 active during Dec break when a S2 2026 - S1 2027 thesis exists but 2027-S1 units have not opened", () => {
+    const withCrossThesis = [
+      makeCourse(1, "FIT5122 Professional practice - S2 2026"),
+      makeCourse(2, "FIT5201 Machine learning - S2 2026"),
+      makeCourse(3, "FIT5222 Planning and automated reasoning - S2 2026"),
+      makeCourse(4, "Master and Honours Thesis - S2 2026 - S1 2027"),
+    ];
+    // Dec 13 (after S2 results, before 2027-S1 teachingStart Mar 1): keep 2026-S2 so all 4 units stay visible
+    expect(inferActiveSemesterKey(withCrossThesis, bundledAcademicTerms, new Date(2026, 11, 13))).toBe("2026-S2");
+    // Once 2027-S1 teaching starts (Mar 1), switch to 2027-S1 even with only the cross-semester thesis
+    expect(inferActiveSemesterKey(withCrossThesis, bundledAcademicTerms, new Date(2027, 2, 1))).toBe("2027-S1");
+    // Once a standard 2027-S1 course opens, switch to 2027-S1 immediately
+    expect(
+      inferActiveSemesterKey(
+        [...withCrossThesis, makeCourse(5, "FIT5225 Cloud computing - S1 2027")],
+        bundledAcademicTerms,
+        new Date(2026, 11, 13)
+      )
+    ).toBe("2027-S1");
+  });
 });

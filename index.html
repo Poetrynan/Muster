@@ -191,7 +191,7 @@
       /* Wrap-up: React mounts → session restored → whole screen fades out → removed */
       #__boot__.boot-done {
         opacity: 0;
-        transition: opacity 320ms ease-out;
+        transition: opacity 300ms ease-out;
         pointer-events: none;
       }
 
@@ -218,7 +218,7 @@
       (function () {
         var finished = false;
         var bootStart = Date.now();
-        var MIN_SHOW = 350; // short floor; the app fades the logo only after session restore
+        var MIN_SHOW = 550; // smooth intentional splash duration so the logo never flashes abruptly
         window.__bootDone = function () {
           if (finished) return;
           finished = true;
@@ -229,7 +229,7 @@
             boot.classList.add("boot-done");
             setTimeout(function () {
               if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
-            }, 500);
+            }, 340);
           };
           var elapsed = Date.now() - bootStart;
           if (elapsed >= MIN_SHOW) run();

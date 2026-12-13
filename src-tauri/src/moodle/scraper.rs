@@ -3008,7 +3008,20 @@ impl MoodleScraper {
 
         let courses = sync.fetch_courses().await?;
         // Portal/hub courses (IT Student Portal, MUM Academic Success, etc.) are not academic courses:
-        let real_courses: Vec<Course> = courses.into_iter().filter(|c| !c.is_portal).collect();
+        let mut real_courses: Vec<Course> = courses.into_iter().filter(|c| !c.is_portal).collect();
+        // Reuse any full course names already known in memory before streaming the
+        // initial course list so truncated /my/ dropdown names never flash or clobber.
+        {
+            let names = sync.course_names.lock().unwrap();
+            for course in &mut real_courses {
+                if let Some(full) = names.get(&course.id) {
+                    course.full_name = full.clone();
+                    if let Some(code) = derive_short_name(full) {
+                        course.short_name = code;
+                    }
+                }
+            }
+        }
         if let Some(emit) = &on_patch {
             emit(SyncPatch { courses: Some(real_courses.clone()), ..SyncPatch::default() });
         }
@@ -3066,6 +3079,13 @@ impl MoodleScraper {
                 let probe_html = Self::fetch_course_view_text(&client, &scraper.pages, &probe_url)
                     .await
                     .unwrap_or_default();
+                // Backfill the full <title>/<h1> course name on EVERY probe (including
+                // fingerprint hits!), because /my/ dropdown text truncates semester tags.
+                if !probe_html.is_empty() {
+                    if let Some(full) = parse_course_fullname_from_page(&probe_html) {
+                        scraper.course_names.lock().unwrap().insert(course_id, full);
+                    }
+                }
                 let new_fp = if probe_html.is_empty() {
                     // Probe failed (network hiccup) → treat as changed so the
                     // regular fetch path runs; no fingerprint update.

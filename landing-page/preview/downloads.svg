@@ -1,63 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" aria-label="Muster download manager: live progress, speed and open-folder">
-  <defs><radialGradient id="liquidGlowA" cx="10%" cy="4%" r="120%"><stop offset="0%" stop-color="#F9C4E0" stop-opacity="1"/><stop offset="38%" stop-color="#E7CDF5" stop-opacity="0.9"/><stop offset="72%" stop-color="#DCE3FB" stop-opacity="0.55"/><stop offset="100%" stop-color="#E8F1FC" stop-opacity="0"/></radialGradient><radialGradient id="liquidGlowB" cx="92%" cy="54%" r="100%"><stop offset="0%" stop-color="#BBDDFA" stop-opacity="0.95"/><stop offset="45%" stop-color="#CFE4FB" stop-opacity="0.65"/><stop offset="100%" stop-color="#EFF0FD" stop-opacity="0"/></radialGradient><linearGradient id="sideGlass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="50%" stop-color="#FDF6FC" stop-opacity="0.30"/><stop offset="100%" stop-color="#F3EFFC" stop-opacity="0.38"/></linearGradient><linearGradient id="topGlass" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="100%" stop-color="#F7F2FC" stop-opacity="0.42"/></linearGradient><filter id="ceramicShadow" x="-8%" y="-8%" width="116%" height="126%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E3A8A" flood-opacity="0.08"/></filter><linearGradient id="navPink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F6A8CF"/><stop offset="100%" stop-color="#EC7DB5"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" aria-label="Muster download manager and local slide search: Week N folder downloads with live progress">
+  <defs>
+    <linearGradient id="dl_logo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00539B"/>
+      <stop offset="55%" stop-color="#2575C8"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="dl_ava" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9A8D4"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <radialGradient id="dl_glowA" cx="8%" cy="4%" r="115%">
+      <stop offset="0%" stop-color="#F9C7E3" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#EBD4F7" stop-opacity="0.86"/>
+      <stop offset="72%" stop-color="#E1E7FC" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#EDF4FE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dl_glowB" cx="92%" cy="54%" r="98%">
+      <stop offset="0%" stop-color="#C0DFFA" stop-opacity="0.92"/>
+      <stop offset="46%" stop-color="#D7E7FC" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#F2F1FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dl_sideGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#FDF4FB" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F4F0FC" stop-opacity="0.44"/>
+    </linearGradient>
+    <linearGradient id="dl_sideWash" x1="0%" y1="0%" x2="35%" y2="100%">
+      <stop offset="0%" stop-color="#F7CBE4" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#EEDCF8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E3EDFC" stop-opacity="0.26"/>
+    </linearGradient>
+    <linearGradient id="dl_topGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#F9F4FC" stop-opacity="0.48"/>
+    </linearGradient>
+    <linearGradient id="dl_navPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6C5DF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F1B0D4" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="dl_btnPink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="dl_btnBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="dl_shadow" x="-8%" y="-8%" width="116%" height="126%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#1E3A8A" flood-opacity="0.075"/>
+    </filter>
+    <filter id="dl_softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
   <rect x="0" y="0" width="860" height="470" rx="14" fill="#FBF4FA"/>
-  <rect x="0" y="0" width="860" height="470" rx="14" fill="url(#liquidGlowA)"/>
-  <rect x="0" y="0" width="860" height="470" rx="14" fill="url(#liquidGlowB)"/>
-  <path d="M14 0h832a14 14 0 0 1 14 14v16H0V14A14 14 0 0 1 14 0z" fill="url(#topGlass)"/>
-  <line x1="0" y1="30" x2="860" y2="30" stroke="#E5E7EB"/>
+  <rect x="0" y="0" width="860" height="470" rx="14" fill="url(#dl_glowA)"/>
+  <rect x="0" y="0" width="860" height="470" rx="14" fill="url(#dl_glowB)"/>
+  <path d="M14 0h832a14 14 0 0 1 14 14v16H0V14A14 14 0 0 1 14 0z" fill="url(#dl_topGlass)"/>
+  <line x1="0" y1="30" x2="860" y2="30" stroke="#E6E1EC"/>
   <g stroke="#5A5F66" stroke-width="1.05" fill="none" stroke-linecap="square"><path d="M756 15h8"/><rect x="796" y="11" width="8" height="8" rx="1"/><path d="M836 11l8 8M844 11l-8 8"/></g>
-  <text x="14" y="19" font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#8A9099">Muster</text>
+  <text x="14" y="19" font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="600" fill="#7C8390">Muster</text>
 
-  <g font-family="Segoe UI Variable, Segoe UI, Microsoft YaHei, PingFang SC, Helvetica Neue, Arial, sans-serif">
-    <line x1="0" y1="86" x2="860" y2="86" stroke="#E5E7EB"/>
-    <rect x="20" y="42" width="320" height="32" rx="10" fill="#EEF3F9" stroke="#E2E8F0"/>
-    <g transform="translate(34,51) scale(0.6)" fill="none" stroke="#8A9099" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
-    <text x="56" y="62" font-size="11.5" fill="#9AA0A6">Search courses, assignments, resources...</text>
-    <rect x="806" y="42" width="34" height="34" rx="10" fill="#E8F0FE"/>
-    <g transform="translate(816,52) scale(0.62)" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
-    <circle cx="838" cy="44" r="8" fill="#3B82F6"/>
+  <g font-family="Segoe UI Variable, Segoe UI, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Helvetica Neue, Arial, sans-serif">
+    <!-- Floating Search Bar with Ctrl K badge -->
+    <rect x="20" y="42" width="386" height="34" rx="11" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFFFFF" filter="url(#dl_softShadow)"/>
+    <g transform="translate(34,52) scale(0.6)" fill="none" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></g>
+    <text x="56" y="63" font-size="11.5" fill="#64748B">Search downloaded PDF, PPTX, DOCX slides...</text>
+    <rect x="352" y="49" width="44" height="20" rx="6" fill="#F1F5F9" stroke="#E2E8F0"/>
+    <text x="374" y="62.5" text-anchor="middle" font-family="Cascadia Code, SF Mono, Consolas, ui-monospace, monospace" font-size="9.5" font-weight="600" fill="#64748B">Ctrl K</text>
+
+    <rect x="804" y="42" width="36" height="34" rx="11" fill="#FCE7F3" stroke="#F9A8D4"/>
+    <g transform="translate(814.5,52) scale(0.62)" fill="none" stroke="#DB2777" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></g>
+    <circle cx="838" cy="44" r="8" fill="#EC4899"/>
     <text x="838" y="47.5" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">3</text>
 
-    <g opacity="0.5">
-      <text x="20" y="118" font-size="14" font-weight="600" fill="#000000">Resources</text>
-      <text x="20" y="140" font-size="11.5" fill="#666666">FIT5225 &#183; Week 6: Containerisation</text>
-      <rect x="20" y="154" width="470" height="46" rx="14" fill="#FAFBFD" stroke="#FFFFFF"/>
-      <text x="40" y="176" font-size="12" font-weight="500" fill="#111111">Week06_Containerisation.pdf</text>
-      <text x="40" y="192" font-size="10" fill="#9AA0A6">PDF &#183; 9.5 MB</text>
-      <rect x="20" y="208" width="470" height="46" rx="14" fill="#FAFBFD" stroke="#FFFFFF"/>
-      <text x="40" y="230" font-size="12" font-weight="500" fill="#111111">FIT5225_Assignment2_Spec.pdf</text>
-      <text x="40" y="246" font-size="10" fill="#9AA0A6">PDF &#183; 1.2 MB</text>
-      <rect x="20" y="262" width="470" height="46" rx="14" fill="#FAFBFD" stroke="#FFFFFF"/>
-      <text x="40" y="284" font-size="12" font-weight="500" fill="#111111">Lecture_Recording_W05.mp4</text>
-      <text x="40" y="300" font-size="10" fill="#9AA0A6">Video &#183; 418 MB</text>
+    <!-- Background Resource List (with Local Full-Text Search match) -->
+    <g>
+      <text x="20" y="114" font-size="14" font-weight="700" fill="#0F172A">Resources &#183; Local Slides Indexed</text>
+      <text x="20" y="135" font-size="11.5" fill="#64748B">FIT5225 / Week 6 &#183; Containerisation</text>
+
+      <rect x="20" y="149" width="476" height="60" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#dl_shadow)"/>
+      <text x="38" y="172" font-size="12" font-weight="600" fill="#0F172A">Week06_Containerisation.pdf</text>
+      <rect x="404" y="159" width="76" height="19" rx="9.5" fill="#E0F2FE"/>
+      <text x="442" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0369A1">PDF &#183; 9.5 MB</text>
+      <text x="38" y="192" font-size="10.5" fill="#64748B">Saved to FIT5225/Week 6 &#183; searchable offline via Ctrl K</text>
+
+      <rect x="20" y="219" width="476" height="60" rx="14" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#dl_shadow)"/>
+      <text x="38" y="242" font-size="12" font-weight="600" fill="#0F172A">FIT5225_Assignment2_Spec.pdf</text>
+      <rect x="404" y="229" width="76" height="19" rx="9.5" fill="#DCFCE7"/>
+      <text x="442" y="242" text-anchor="middle" font-size="9.5" font-weight="700" fill="#166534">Indexed</text>
+      <text x="38" y="262" font-size="10.5" fill="#64748B">Matched in Rubric Pre-Check &amp; Slide Search</text>
+
+      <rect x="20" y="289" width="476" height="60" rx="14" fill="#FAFBFD" stroke="#FFFFFF" opacity="0.72"/>
+      <text x="38" y="312" font-size="12" font-weight="600" fill="#0F172A">Week06_Kubernetes_Demo.pptx</text>
+      <text x="38" y="332" font-size="10.5" fill="#64748B">PPTX &#183; 14.2 MB &#183; FIT5225/Week 6</text>
     </g>
 
-    <rect x="520" y="96" width="320" height="278" rx="18" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#ceramicShadow)"/>
-    <text x="536" y="122" font-size="13" font-weight="600" fill="#000000">Downloads</text>
-    <text x="824" y="122" text-anchor="end" font-size="11" font-weight="500" fill="#666666">Clear all</text>
+    <!-- Floating Downloads Popover -->
+    <rect x="518" y="92" width="322" height="292" rx="20" fill="#FAFBFD" stroke="#FFFFFF" filter="url(#dl_shadow)"/>
+    <text x="536" y="120" font-size="13.5" font-weight="700" fill="#0F172A">Downloads</text>
+    <text x="822" y="120" text-anchor="end" font-size="11" font-weight="500" fill="#64748B">Clear all</text>
 
-    <rect x="532" y="132" width="296" height="66" rx="9" fill="#FAFBFD" stroke="#FFFFFF"/>
-    <path d="M552 144a8 8 0 1 1-5.66 2.34" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="568" y="156" font-size="11" font-weight="600" fill="#111111">Week06_Containerisation.pdf</text>
-    <rect x="544" y="166" width="272" height="6" rx="3" fill="#F5F5F5"/>
-    <rect x="544" y="166" width="174" height="6" rx="3" fill="#3B82F6"/>
-    <text x="544" y="189" font-size="10" fill="#666666">64% &#183; 6.1 / 9.5 MB &#183; 2.4 MB/s</text>
+    <rect x="530" y="132" width="298" height="68" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <path d="M550 145a8 8 0 1 1-5.66 2.34" fill="none" stroke="#EC4899" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="566" y="157" font-size="11.5" font-weight="600" fill="#0F172A">Week06_Containerisation.pdf</text>
+    <rect x="542" y="168" width="274" height="6" rx="3" fill="#F1F5F9"/>
+    <rect x="542" y="168" width="175" height="6" rx="3" fill="#EC4899"/>
+    <text x="542" y="190" font-size="10" fill="#64748B">64% &#183; 6.1 / 9.5 MB &#183; 2.4 MB/s</text>
 
-    <rect x="532" y="206" width="296" height="58" rx="9" fill="#FAFBFD" stroke="#FFFFFF"/>
-    <g transform="translate(544,218) scale(0.7)" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
-    <text x="568" y="230" font-size="11" font-weight="600" fill="#111111">FIT5225_Assignment2_Spec.pdf</text>
-    <g transform="translate(806,219) scale(0.55)" fill="none" stroke="#8A9099" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></g>
-    <text x="544" y="253" font-size="10" font-weight="600" fill="#16A34A">Done</text>
-    <g transform="translate(738,243) scale(0.55)" fill="none" stroke="#666666" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></g>
-    <text x="753" y="253" font-size="10" font-weight="600" fill="#666666">Open folder</text>
+    <rect x="530" y="208" width="298" height="60" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <g transform="translate(542,220) scale(0.7)" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
+    <text x="566" y="232" font-size="11.5" font-weight="600" fill="#0F172A">FIT5225_Assignment2_Spec.pdf</text>
+    <text x="542" y="255" font-size="10" font-weight="600" fill="#16A34A">Done &#183; FIT5225/Week 6</text>
+    <text x="816" y="255" text-anchor="end" font-size="10" font-weight="600" fill="#475569">Open folder</text>
 
-    <rect x="532" y="272" width="296" height="52" rx="9" fill="#FAFBFD" stroke="#FFFFFF"/>
-    <g transform="translate(544,284) scale(0.7)" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></g>
-    <text x="568" y="296" font-size="11" font-weight="600" fill="#111111">Lecture_Recording_W05.mp4</text>
-    <g transform="translate(806,285) scale(0.55)" fill="none" stroke="#8A9099" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></g>
-    <text x="544" y="315" font-size="10" font-weight="600" fill="#DC2626">Failed: connection reset by peer</text>
+    <rect x="530" y="276" width="298" height="54" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <g transform="translate(542,288) scale(0.7)" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></g>
+    <text x="566" y="300" font-size="11.5" font-weight="600" fill="#0F172A">Week06_Kubernetes_Demo.pptx</text>
+    <text x="542" y="319" font-size="10" font-weight="600" fill="#0369A1">Skipped (already on disk)</text>
 
-    <rect x="532" y="332" width="296" height="30" rx="9" fill="#FFFFFF" stroke="#E0E0E0"/>
-    <text x="680" y="351" text-anchor="middle" font-size="11" font-weight="600" fill="#333333">View all (12)</text>
+    <rect x="530" y="340" width="298" height="32" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <text x="679" y="360" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">View all (12)</text>
   </g>
 </svg>

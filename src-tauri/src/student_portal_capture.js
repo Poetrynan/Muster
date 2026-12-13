@@ -10,9 +10,18 @@
   const deliver = (status, body, etag) => {
     if (delivered && window.__musterPortalResult?.status === 200) return;
     delivered = true;
-    // Forward exams only. Never transfer tokens, grades, identity or unrelated events.
-    const result = { status, errorFlags: { exams: body?.errorFlags?.exams },
-      events: Array.isArray(body?.events) ? body.events.filter(e => e.eventType === "exam") : null };
+    // Forward exams and Allocate+ timetable classes only. Never transfer tokens,
+    // grades, identity, assignments or unrelated events.
+    const result = {
+      status,
+      errorFlags: {
+        exams: body?.errorFlags?.exams,
+        classes: body?.errorFlags?.classes,
+      },
+      events: Array.isArray(body?.events)
+        ? body.events.filter(e => e.eventType === "exam" || e.eventType === "class")
+        : null,
+    };
     // Read via Tauri's native eval callback; never put credentials or data in URLs.
     if (etag) result.etag = etag;
     window.__musterPortalResult = result;

@@ -22,6 +22,8 @@ pub struct SessionData {
     pub cookies: Vec<CookieData>,
     pub user_agent: String,
     pub timestamp: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user: Option<User>,
 }
 
 /// Result of session restore: whether a session was found, plus the logged-in
@@ -139,6 +141,37 @@ impl MoodleAuth {
             .map_err(|e| format!("Failed to create client: {}", e))
     }
 
+    /// Lightweight startup probe client that stops immediately on the very first
+    /// redirect to a login/SSO URL instead of following 3–4 cross-ocean Okta hops.
+    pub fn create_probe_client_with_session(session: &SessionData) -> Result<Client, String> {
+        let cookie_jar = reqwest::cookie::Jar::default();
+
+        for cookie_data in &session.cookies {
+            let cookie_string = format!("{}={}", cookie_data.name, cookie_data.value);
+            let domain = &cookie_data.domain;
+            cookie_jar.add_cookie_str(
+                &cookie_string,
+                &format!("https://{}", domain).parse().map_err(|e: url::ParseError| e.to_string())?,
+            );
+        }
+
+        let stop_on_login = reqwest::redirect::Policy::custom(|attempt| {
+            if is_logged_out_url(attempt.url().as_str()) || attempt.previous().len() >= 5 {
+                attempt.stop()
+            } else {
+                attempt.follow()
+            }
+        });
+
+        Client::builder()
+            .cookie_provider(Arc::new(cookie_jar))
+            .redirect(stop_on_login)
+            .timeout(std::time::Duration::from_secs(8))
+            .user_agent(&session.user_agent)
+            .build()
+            .map_err(|e| format!("Failed to create probe client: {}", e))
+    }
+
     /// Login with username and password using Moodle Mobile App token
     pub async fn login(&self, username: &str, password: &str) -> Result<LoginResponse, String> {
         // Try token-based login first (works with moodle_mobile_app service)
@@ -179,6 +212,13 @@ impl MoodleAuth {
                 println!("Got token: {}", token);
                 
                 // Save the token and return success
+                let user = User {
+                    id: 1,
+                    username: username.to_string(),
+                    full_name: username.to_string(),
+                    email: format!("{}@monash.edu", username),
+                    profile_image: String::new(),
+                };
                 let session = SessionData {
                     cookies: vec![CookieData {
                         name: "MoodleMobileAppToken".to_string(),
@@ -188,6 +228,7 @@ impl MoodleAuth {
                     }],
                     user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36".to_string(),
                     timestamp: chrono::Local::now().to_rfc3339(),
+                    user: Some(user.clone()),
                 };
                 self.save_session_data(&session).await?;
 
@@ -197,13 +238,7 @@ impl MoodleAuth {
                 return Ok(LoginResponse {
                     success: true,
                     message: "Login successful".to_string(),
-                    user: Some(User {
-                        id: 1,
-                        username: username.to_string(),
-                        full_name: username.to_string(),
-                        email: format!("{}@monash.edu", username),
-                        profile_image: String::new(),
-                    }),
+                    user: Some(user),
                 });
             }
         }
@@ -276,6 +311,7 @@ impl MoodleAuth {
                         cookies: http_cookies,
                         user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string(),
                         timestamp: chrono::Local::now().to_rfc3339(),
+                        user: None,
                     };
                     self.save_session_data(&session).await?;
                     let mut session_guard = self.session.lock().await;
@@ -286,6 +322,7 @@ impl MoodleAuth {
                     cookies,
                     user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string(),
                     timestamp: chrono::Local::now().to_rfc3339(),
+                    user: None,
                 };
                 self.save_session_data(&session).await?;
                 let mut session_guard = self.session.lock().await;
@@ -324,10 +361,11 @@ impl MoodleAuth {
             return Err("No cookies provided".to_string());
         }
 
-        let session = SessionData {
+        let mut session = SessionData {
             cookies,
             user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string(),
             timestamp: chrono::Local::now().to_rfc3339(),
+            user: None,
         };
 
         // Verify the session by making a request to the dashboard.
@@ -354,13 +392,20 @@ impl MoodleAuth {
             });
         }
 
+        // Reuse the dashboard HTML already fetched above so we skip a duplicate GET /my/,
+        // and persist `user` inside SessionData so future launches restore in <5ms.
+        let dashboard_html = response.text().await.ok();
+        let user = match dashboard_html {
+            Some(ref html) => self.user_from_dashboard_html(&client, html).await.ok(),
+            None => self.fetch_user_info_with_client(&client).await.ok(),
+        };
+        session.user = user.clone();
+
         // Save the session and mark logged in.
         self.save_session_data(&session).await?;
 
         let mut is_logged_in = self.is_logged_in.lock().await;
         *is_logged_in = true;
-
-        let user = self.fetch_user_info_with_client(&client).await.ok();
 
         Ok(LoginResponse {
             success: true,
@@ -447,6 +492,7 @@ impl MoodleAuth {
                     cookies,
                     user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string(),
                     timestamp: chrono::Local::now().to_rfc3339(),
+                    user: None,
                 };
 
                 // Save the session
@@ -512,12 +558,20 @@ impl MoodleAuth {
     }
 
     /// Fast path: Load saved session from OS Keyring, populate auth state and scraper,
-    /// and return `Ok(true)` immediately in <5ms without blocking on network requests.
-    /// Spawns an asynchronous un-awaited Tokio task to verify session validity in background.
+    /// Verify and restore a saved session before entering the Dashboard so an
+    /// expired/unauthenticated session NEVER flashes the logged-in screen.
+    ///
+    /// Fast path (~1 RTT, typically 150–400ms):
+    /// - Uses `create_probe_client_with_session` so expired sessions stop on the
+    ///   very first `303 Location: /login/...` header without following Okta hops.
+    /// - When valid AND `session.user` is already cached in `SessionData`, returns
+    ///   as soon as HTTP 200 headers arrive — skipping both the ~250KB HTML body
+    ///   download and the secondary `/user/profile.php` round-trip.
     pub async fn load_saved_session(
         &self,
-        app_handle: tauri::AppHandle,
+        _app_handle: tauri::AppHandle,
         scraper: Arc<Mutex<Option<MoodleScraper>>>,
+        portal_account: Arc<Mutex<Option<String>>>,
     ) -> Result<SessionInfo, String> {
         // 1. Try loading session from OS keyring
         let mut content = None;
@@ -542,7 +596,7 @@ impl MoodleAuth {
             return Ok(SessionInfo { logged_in: false, user: None });
         };
 
-        let session: SessionData = match serde_json::from_str(&json_str) {
+        let mut session: SessionData = match serde_json::from_str(&json_str) {
             Ok(s) => s,
             Err(_) => {
                 if let Ok(entry) = Self::get_keyring_entry() {
@@ -559,23 +613,115 @@ impl MoodleAuth {
             return Ok(SessionInfo { logged_in: false, user: None });
         }
 
-        // Verify session BEFORE returning to the frontend. The old fast-path
-        // returned `logged_in: true` immediately and verified in the background,
-        // which meant an expired session still rendered the Dashboard for a few
-        // seconds before the `session-expired` event fired.
-        let client = match Self::create_client_with_session(&session) {
+        let probe_client = match Self::create_probe_client_with_session(&session) {
             Ok(c) => c,
             Err(_) => return Ok(SessionInfo { logged_in: false, user: None }),
         };
 
-        // Reuse this response body for user info: the previous code fetched the
-        // exact same dashboard URL a second time in series, adding a full round
-        // trip to startup. Email is NOT in the dashboard (verified on live dumps),
-        // so the profile request remains — only the duplicate GET is removed.
+        let has_cached_user = session.user.is_some();
+        let mut dashboard_html: Option<String> = None;
+
+        let is_valid = match probe_client
+            .get(MY_COURSES_URL)
+            .timeout(std::time::Duration::from_millis(2500))
+            .send()
+            .await
+        {
+            Ok(resp) => {
+                if response_indicates_logged_out(&resp) {
+                    false
+                } else {
+                    // Only download the dashboard HTML if we don't yet have a cached
+                    // `user` inside SessionData (one-time migration from older builds).
+                    // When `session.user` is already cached, dropping `resp` here avoids
+                    // downloading ~250KB HTML and skips the `/user/profile.php` request.
+                    if !has_cached_user {
+                        dashboard_html = resp.text().await.ok();
+                    }
+                    true
+                }
+            }
+            Err(_) => {
+                // Network unreachable/timeout: allow offline cached view ONLY when we
+                // have a previously verified cached user identity; otherwise require login.
+                has_cached_user
+            }
+        };
+
+        if !is_valid {
+            println!("load_saved_session: session expired on startup, purging");
+            if let Ok(entry) = Self::get_keyring_entry() {
+                let _ = entry.delete_password();
+            }
+            if self.session_path.exists() {
+                let _ = fs::remove_file(&self.session_path);
+            }
+            return Ok(SessionInfo { logged_in: false, user: None });
+        }
+
+        // One-time migration for older saved sessions that predated `SessionData.user`:
+        // resolve user once and persist it so every future boot uses the 1-RTT fast path.
+        if session.user.is_none() {
+            let full_client = Self::create_client_with_session(&session).ok();
+            let resolved_user = match (dashboard_html.as_deref(), full_client.as_ref()) {
+                (Some(html), Some(c)) => self.user_from_dashboard_html(c, html).await.ok(),
+                (None, Some(c)) => self.fetch_user_info_with_client(c).await.ok(),
+                _ => None,
+            };
+            if let Some(u) = resolved_user {
+                session.user = Some(u);
+                let _ = self.save_session_data(&session).await;
+            }
+        }
+
+        let user = session.user.clone();
+
+        {
+            let mut is_logged_in = self.is_logged_in.lock().await;
+            *is_logged_in = true;
+        }
+        {
+            let mut session_guard = self.session.lock().await;
+            *session_guard = Some(session);
+        }
+        {
+            let mut scraper_guard = scraper.lock().await;
+            *scraper_guard = Some(MoodleScraper::new(Arc::new(self.clone())));
+        }
+        {
+            let mut portal_guard = portal_account.lock().await;
+            *portal_guard = user.as_ref().map(|u| u.email.clone());
+        }
+
+        Ok(SessionInfo {
+            logged_in: true,
+            user,
+        })
+    }
+
+    /// Background session verification task.
+    /// Pings MY_COURSES_URL in the background. If session is expired or invalid,
+    /// purges keyring, resets auth and scraper state, and emits session-expired event.
+    /// If valid, refreshes user info if needed and persists it for instant future boots.
+    pub async fn verify_session_background(
+        &self,
+        session: SessionData,
+        app_handle: tauri::AppHandle,
+        scraper: Arc<Mutex<Option<MoodleScraper>>>,
+        portal_account: Arc<Mutex<Option<String>>>,
+    ) {
+        let client = match Self::create_client_with_session(&session) {
+            Ok(c) => c,
+            Err(_) => {
+                self.handle_session_expired(app_handle, scraper, portal_account).await;
+                return;
+            }
+        };
+
         let mut dashboard_html: Option<String> = None;
         let is_valid = match client
             .get(MY_COURSES_URL)
-            .timeout(std::time::Duration::from_secs(3))
+            .timeout(std::time::Duration::from_secs(5))
             .send()
             .await
         {
@@ -593,79 +739,42 @@ impl MoodleAuth {
             }
         };
 
-        if !is_valid {
-            println!("load_saved_session: session expired on startup, purging");
-            // Purge the expired session
-            if let Ok(entry) = Self::get_keyring_entry() {
-                let _ = entry.delete_password();
-            }
-            if self.session_path.exists() {
-                let _ = fs::remove_file(&self.session_path);
-            }
-            return Ok(SessionInfo { logged_in: false, user: None });
-        }
-
-        // Session is valid — set auth state and initialize scraper
-        {
-            let mut is_logged_in = self.is_logged_in.lock().await;
-            *is_logged_in = true;
-        }
-        {
-            let mut session_guard = self.session.lock().await;
-            *session_guard = Some(session.clone());
-        }
-        {
-            let mut scraper_guard = scraper.lock().await;
-            *scraper_guard = Some(MoodleScraper::new(Arc::new(self.clone())));
-        }
-
-        // Repopulate the user object from the restored session. If validation
-        // already gave us the dashboard HTML, parse it directly and skip the
-        // duplicate dashboard GET (email still comes from the profile page).
-        let user = match dashboard_html {
-            Some(ref html) => self.user_from_dashboard_html(&client, html).await.ok(),
-            None => self.fetch_user_info_with_client(&client).await.ok(),
-        };
-
-        Ok(SessionInfo { logged_in: true, user })
-    }
-
-    /// Background session verification task.
-    /// Pings MY_COURSES_URL in the background. If session is expired or invalid,
-    /// purges keyring, resets auth and scraper state, and emits session-expired event.
-    pub async fn verify_session_background(
-        &self,
-        session: SessionData,
-        app_handle: tauri::AppHandle,
-        scraper: Arc<Mutex<Option<MoodleScraper>>>,
-    ) {
-        let client = match Self::create_client_with_session(&session) {
-            Ok(c) => c,
-            Err(_) => {
-                self.handle_session_expired(app_handle, scraper).await;
-                return;
-            }
-        };
-
-        let is_valid = match client
-            .get(MY_COURSES_URL)
-            .timeout(std::time::Duration::from_secs(4))
-            .send()
+        // Guard against a logout / re-login race while our network probe was in flight.
+        let still_same_session = self
+            .session
+            .lock()
             .await
-        {
-            Ok(resp) => {
-                let final_url = resp.url().as_str().to_string();
-                !is_logged_out_url(&final_url)
-            }
-            Err(_) => {
-                // Network error — offline mode fallback, consider session valid
-                true
-            }
-        };
+            .as_ref()
+            .is_some_and(|s| s.timestamp == session.timestamp);
+        if !still_same_session {
+            return;
+        }
 
         if !is_valid {
             println!("Background verification: Session expired, purging auth state and emitting session-expired");
-            self.handle_session_expired(app_handle, scraper).await;
+            self.handle_session_expired(app_handle, scraper, portal_account).await;
+            return;
+        }
+
+        if let Some(ref html) = dashboard_html {
+            if let Ok(fresh_user) = self.user_from_dashboard_html(&client, html).await {
+                let changed = match session.user.as_ref() {
+                    Some(prev) => {
+                        prev.id != fresh_user.id
+                            || prev.username != fresh_user.username
+                            || prev.full_name != fresh_user.full_name
+                            || prev.email != fresh_user.email
+                    }
+                    None => true,
+                };
+                *portal_account.lock().await = Some(fresh_user.email.clone());
+                if changed {
+                    let mut updated = session.clone();
+                    updated.user = Some(fresh_user.clone());
+                    let _ = self.save_session_data(&updated).await;
+                    let _ = app_handle.emit("session-user-updated", &fresh_user);
+                }
+            }
         }
     }
 
@@ -674,6 +783,7 @@ impl MoodleAuth {
         &self,
         app_handle: tauri::AppHandle,
         scraper: Arc<Mutex<Option<MoodleScraper>>>,
+        portal_account: Arc<Mutex<Option<String>>>,
     ) {
         if let Ok(entry) = Self::get_keyring_entry() {
             let _ = entry.delete_password();
@@ -695,6 +805,11 @@ impl MoodleAuth {
         {
             let mut scraper_guard = scraper.lock().await;
             *scraper_guard = None;
+        }
+
+        {
+            let mut portal_guard = portal_account.lock().await;
+            *portal_guard = None;
         }
 
         let _ = app_handle.emit("session-expired", ());
@@ -919,6 +1034,7 @@ impl MoodleAuth {
             cookies: filtered_cookies,
             user_agent: session.user_agent.clone(),
             timestamp: session.timestamp.clone(),
+            user: session.user.clone(),
         };
 
         let json = serde_json::to_string(&compact_session)
@@ -970,6 +1086,32 @@ fn is_logged_out_url(url: &str) -> bool {
         || lower.contains("accounts.google.com")
         || lower.contains("microsoftonline.com")
         || lower.contains("/signin")
+}
+
+/// Inspect a probe response (possibly stopped before following a login redirect)
+/// to determine whether the session is logged out or expired.
+pub fn response_indicates_logged_out(resp: &reqwest::Response) -> bool {
+    if matches!(
+        resp.status(),
+        reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN
+    ) {
+        return true;
+    }
+    if is_logged_out_url(resp.url().as_str()) {
+        return true;
+    }
+    if resp.status().is_redirection() {
+        if let Some(loc) = resp
+            .headers()
+            .get(reqwest::header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+        {
+            if is_logged_out_url(loc) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// Best-effort extraction of the logged-in user's numeric ID and display name

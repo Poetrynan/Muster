@@ -32,7 +32,6 @@ import { useEffect, useState } from "react";
 import {
   Button as GlisseButton,
   Checkbox,
-  ScrollArea,
   SegmentedControl,
   Select as GlisseSelect,
   Sidebar,
@@ -1480,8 +1479,7 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
               </GlisseButton>
             </div>
           </SidebarHeader>
-          <ScrollArea bar={64}>
-            <SidebarContent>
+          <SidebarContent className="pt-2">
               <SidebarGroup>
                 <SidebarGroupContent>
                   <SidebarMenu>
@@ -1496,8 +1494,7 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                   </SidebarMenu>
                 </SidebarGroupContent>
               </SidebarGroup>
-            </SidebarContent>
-          </ScrollArea>
+          </SidebarContent>
         </Sidebar>
 
         <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">

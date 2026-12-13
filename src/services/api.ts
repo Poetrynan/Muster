@@ -266,6 +266,16 @@ export async function onSessionExpired(callback: () => void): Promise<UnlistenFn
   return () => {};
 }
 
+/// Listen for background user profile refresh after instant cached session restore
+export async function onSessionUserUpdated(callback: (user: User) => void): Promise<UnlistenFn> {
+  if (isTauri) {
+    return tauriListen<User>("session-user-updated", (e) => {
+      callback(e.payload);
+    });
+  }
+  return () => {};
+}
+
 export async function logout(): Promise<void> {
   const invoke = getInvoke();
   if (invoke) {
@@ -892,10 +902,21 @@ export async function testAiConnection(apiKey: string, apiUrl: string, model: st
 }
 
 /// Listen for real-time sync progress events emitted by the backend during fetch_all_data
+export type AuthProgressStage =
+  | "opening"
+  | "portal"
+  | "waitingForUser"
+  | "moodle"
+  | "cookies"
+  | "verifying"
+  | "done";
+
 export interface AuthProgress {
-  stage: "opening" | "portalReady" | "signedIn" | "session" | "done";
+  stage: AuthProgressStage;
   done: number;
   total: number;
+  percent: number;
+  interactive?: boolean;
 }
 
 /** Real backend stage progress during SSO sign-in (emitted by start_sso_login_webview). */
@@ -1145,4 +1166,97 @@ export async function generateSummary(
   console.log("[Mock] Generate summary for content:", content.length, "characters");
   await new Promise(resolve => setTimeout(resolve, 2000));
   return "This is a mock AI summary. Configure an API key to use the real AI summary feature.";
+}
+
+// ============================================================
+// Phase 3: Allocate+ Timetable & Panopto Recording Transcripts
+// ============================================================
+
+export interface ClassSession {
+  id: string;
+  courseId?: number;
+  courseCode: string;
+  courseName: string;
+  activityType: string;
+  activityGroup?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  startAt: string;
+  endAt: string;
+  timezone?: string;
+  durationMinutes?: number;
+  location: string;
+  campus?: string;
+  notes?: string;
+  source: "portal" | "ics" | string;
+}
+
+export interface TranscriptCue {
+  startSeconds: number;
+  timestamp: string;
+  text: string;
+}
+
+export interface PanoptoTranscriptResult {
+  deliveryId?: string;
+  source: string;
+  cueCount: number;
+  durationSeconds: number;
+  cues: TranscriptCue[];
+  formattedText: string;
+}
+
+/** Fetch Allocate+ timetable sessions from Monash Student Portal (null = 304 Not Modified). */
+export async function fetchTimetable(hasCache = false): Promise<ClassSession[] | null> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<ClassSession[] | null>("fetch_timetable", { hasCache });
+  }
+  return [];
+}
+
+/** Fetch and parse an Allocate+ HTTPS `.ics` subscription feed URL. */
+export async function fetchIcsTimetable(url: string): Promise<ClassSession[]> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<ClassSession[]>("fetch_ics_timetable", { url });
+  }
+  return [];
+}
+
+/** Parse raw `.ics` file text into Allocate+ timetable sessions. */
+export async function parseIcsTimetable(content: string): Promise<ClassSession[]> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<ClassSession[]>("parse_ics_timetable", { content });
+  }
+  return [];
+}
+
+/** Silently fetch Panopto native captions via background WebView sharing Okta SSO. */
+export async function fetchPanoptoTranscript(url: string): Promise<PanoptoTranscriptResult> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<PanoptoTranscriptResult>("fetch_panopto_transcript", { url });
+  }
+  throw new Error("PANOPTO_NO_CAPTIONS");
+}
+
+/** Parse pasted or imported `.srt` / `.vtt` / Panopto transcript text into timestamped cues. */
+export async function parseTranscriptText(raw: string): Promise<PanoptoTranscriptResult> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<PanoptoTranscriptResult>("parse_transcript_text", { raw });
+  }
+  throw new Error("PANOPTO_NO_CAPTIONS");
+}
+
+/** Open a Monash Panopto recording (including `?start=<sec>`) in an authenticated in-app WebView. */
+export async function openPanoptoViewer(url: string, title?: string): Promise<void> {
+  const invoke = getInvoke();
+  if (invoke) {
+    return invoke<void>("open_panopto_viewer", { url, title: title ?? null });
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
 }

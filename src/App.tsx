@@ -5,7 +5,8 @@ import { LoginPage } from "./pages/LoginPage";
 import { LiquidBackdrop } from "./components/LiquidBackdrop";
 import { useAppStore } from "./stores/useAppStore";
 import { ToastHost } from "./components/ui/toast";
-import { loadSavedSession, onSessionExpired, registerAiUsageReporter } from "./services/api";
+import { loadSavedSession, onSessionExpired, onSessionUserUpdated, registerAiUsageReporter } from "./services/api";
+import { refreshExamSchedule } from "./services/examSchedule";
 import { ACCENT_COLORS } from "./types";
 
 function resolveTheme(mode: "light" | "dark" | "system"): "light" | "dark" {
@@ -109,10 +110,32 @@ function App() {
     return () => cancelAnimationFrame(raf);
   }, [sessionChecked]);
 
-  // Check for saved session silently in background without blocking UI
+  // Restore saved session instantaneously (<5ms from keyring/disk) alongside
+  // IndexedDB store hydration so cached dashboards open immediately without
+  // blocking the LOGO screen on network round-trips. Live verification runs
+  // asynchronously in Rust and emits `session-expired` / `session-user-updated`.
   useEffect(() => {
-    loadSavedSession(useAppStore.getState().examsFetched)
-      .then((result) => {
+    const waitForHydration = (): Promise<void> => {
+      if (useAppStore.persist.hasHydrated()) return Promise.resolve();
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          unsub();
+          resolve();
+        };
+        const unsub = useAppStore.persist.onFinishHydration(finish);
+        const timer = setTimeout(finish, 150);
+      });
+    };
+
+    Promise.all([
+      waitForHydration(),
+      loadSavedSession(useAppStore.getState().examsFetched),
+    ])
+      .then(([, result]) => {
         if (result.user) setUser(result.user);
         if (result.loggedIn) {
           setLoggedIn(true);
@@ -130,17 +153,24 @@ function App() {
       });
   }, [setLoggedIn, setUser, reset]);
 
-  // Listen for session-expired event from Tauri backend
+  // Listen for session-expired and background user refresh events from Tauri backend
   useEffect(() => {
-    const unlistenPromise = onSessionExpired(() => {
+    const unlistenExpired = onSessionExpired(() => {
       console.log("Session expired event received, resetting app store");
       useAppStore.getState().requireReauthentication("moodle");
     });
+    const unlistenUser = onSessionUserUpdated((user) => {
+      setUser(user);
+      if (!useAppStore.getState().examsFetched) {
+        void refreshExamSchedule();
+      }
+    });
 
     return () => {
-      unlistenPromise.then((unlisten) => unlisten());
+      unlistenExpired.then((unlisten) => unlisten());
+      unlistenUser.then((unlisten) => unlisten());
     };
-  }, [reset]);
+  }, [reset, setUser]);
 
   if (!sessionChecked) {
     // The boot screen still covers the window at this point; render nothing but the

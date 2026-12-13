@@ -1,4 +1,6 @@
-use muster_lib::moodle::auth::{CookieData, SessionData, MoodleAuth};
+use muster_lib::moodle::auth::{
+    response_indicates_logged_out, CookieData, MoodleAuth, SessionData,
+};
 use muster_lib::moodle::models::SyncOptions;
 use muster_lib::moodle::scraper::MoodleScraper;
 use std::sync::Arc;
@@ -25,6 +27,7 @@ async fn test_session_data_serialization_performance() {
         ],
         user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36".to_string(),
         timestamp: chrono::Local::now().to_rfc3339(),
+        user: None,
     };
 
     let start = Instant::now();
@@ -203,5 +206,45 @@ fn test_sync_options_incremental_contract() {
     assert!(default_opts.cached_weeks.is_empty());
     assert!(default_opts.completed_assignment_ids.is_empty());
     assert_eq!(default_opts.target_course_ids, None);
+}
+
+#[tokio::test]
+async fn test_probe_client_stops_on_first_login_redirect_without_following() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    tokio::spawn(async move {
+        if let Ok((mut stream, _)) = listener.accept().await {
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf).await;
+            let response = "HTTP/1.1 303 See Other\r\nLocation: https://learning.monash.edu/login/index.php\r\nContent-Length: 0\r\n\r\n";
+            let _ = stream.write_all(response.as_bytes()).await;
+        }
+    });
+
+    let session = SessionData {
+        cookies: vec![CookieData {
+            name: "MoodleSession".to_string(),
+            value: "expired".to_string(),
+            domain: "learning.monash.edu".to_string(),
+            path: "/".to_string(),
+        }],
+        user_agent: "MusterTest/1.0".to_string(),
+        timestamp: chrono::Local::now().to_rfc3339(),
+        user: None,
+    };
+
+    let client = MoodleAuth::create_probe_client_with_session(&session).unwrap();
+    let started = Instant::now();
+    let resp = client.get(format!("http://{}/my/", addr)).send().await.unwrap();
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "probe should stop on first redirect instead of following external login hops"
+    );
+    assert!(resp.status().is_redirection());
+    assert!(
+        response_indicates_logged_out(&resp),
+        "303 redirect to /login/index.php must be detected as logged out"
+    );
 }
 

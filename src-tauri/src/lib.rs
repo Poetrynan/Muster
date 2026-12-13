@@ -6,6 +6,7 @@
 pub mod moodle;
 mod academic_calendar;
 mod local_docs;
+mod panopto;
 mod student_portal;
 mod student_portal_session;
 #[cfg(test)]
@@ -15,7 +16,7 @@ mod server;
 use moodle::auth::{MoodleAuth, CookieData, SessionInfo};
 use moodle::scraper::MoodleScraper;
 use moodle::scraper::DownloadResult;
-use moodle::models::{LoginResponse, SyncStatus, Course, Resource, Assignment, Announcement, CalendarEvent, Quiz, CourseContact, GradeEntry, GradeOverviewRow, UnitDashboard, UnitInfo, Schedule, SubmissionStatus, Recording, SyncOptions, SyncResult, ExamSchedule};
+use moodle::models::{LoginResponse, SyncStatus, Course, Resource, Assignment, Announcement, CalendarEvent, Quiz, CourseContact, GradeEntry, GradeOverviewRow, UnitDashboard, UnitInfo, Schedule, SubmissionStatus, Recording, SyncOptions, SyncResult, ExamSchedule, ClassSession};
 use std::sync::Arc;
 use tauri::{Emitter, State};
 use tokio::sync::Mutex;
@@ -28,12 +29,14 @@ pub struct AiConfig {
 }
 
 type PendingExamResult = (String, Result<Option<Vec<ExamSchedule>>, String>);
+type PendingClassResult = (String, Result<Option<Vec<ClassSession>>, String>);
 
 /// Application state holding authentication, scraper, and AI config instances
 pub struct AppState {
     auth: Arc<MoodleAuth>,
     portal_account: Arc<Mutex<Option<String>>>,
     pending_exam_result: Arc<Mutex<Option<PendingExamResult>>>,
+    pending_class_result: Arc<Mutex<Option<PendingClassResult>>>,
     exam_check_lock: Arc<Mutex<()>>,
     scraper: Arc<Mutex<Option<MoodleScraper>>>,
     ai_config: Arc<Mutex<Option<AiConfig>>>,
@@ -50,6 +53,7 @@ impl AppState {
             auth,
             portal_account: Arc::new(Mutex::new(None)),
             pending_exam_result: Arc::new(Mutex::new(None)),
+            pending_class_result: Arc::new(Mutex::new(None)),
             exam_check_lock: Arc::new(Mutex::new(())),
             scraper: Arc::new(Mutex::new(None)),
             ai_config: Arc::new(Mutex::new(None)),
@@ -121,12 +125,10 @@ async fn load_saved_session(
     has_exam_cache: Option<bool>,
 ) -> Result<SessionInfo, String> {
     let _ = has_exam_cache;
-    let session = state.auth.load_saved_session(app_handle, state.scraper.clone()).await?;
-    *state.portal_account.lock().await = session.user.as_ref().map(|u| u.email.clone());
-    // Exam refresh is intentionally NOT awaited here: it used to block the boot
-    // sequence for up to 10s while the UI showed a blank screen. The SSO login
-    // path already stored any captured exams in `pending_exam_result`, and the
-    // `fetch_exams` command consumes it on the Dashboard's first background refresh.
+    let session = state
+        .auth
+        .load_saved_session(app_handle, state.scraper.clone(), state.portal_account.clone())
+        .await?;
     Ok(session)
 }
 
@@ -137,6 +139,7 @@ async fn logout(app_handle: tauri::AppHandle, state: State<'_, AppState>) -> Res
     if let Some(window) = app_handle.get_webview_window("student-portal-exams") { let _ = window.close(); }
     if let Some(account) = state.portal_account.lock().await.take() { student_portal_session::clear(&account); }
     *state.pending_exam_result.lock().await = None;
+    *state.pending_class_result.lock().await = None;
     abort_all_syncs(&state);
     state.auth.logout().await?;
 
@@ -714,15 +717,26 @@ async fn start_sso_login_webview_inner(
     const WINDOW_LABEL: &str = "sso-login";
 
     // Report each real backend stage to the login page so the progress bar
-    // reflects what is actually happening (the SSO window itself is hidden
-    // after opening, so without this the user only sees a frozen spinner).
-    let progress_handle = app_handle.clone();
-    let auth_progress = move |stage: &str, done: usize| {
-        let _ = progress_handle.emit("auth-progress", serde_json::json!({
-            "stage": stage, "done": done, "total": 5usize
-        }));
-    };
-    auth_progress("opening", 1);
+    // accurately reflects silent background SSO work and interactive prompts.
+    fn emit_auth_progress(
+        app: &tauri::AppHandle,
+        stage: &str,
+        done: usize,
+        percent: u8,
+        interactive: bool,
+    ) {
+        let _ = app.emit(
+            "auth-progress",
+            serde_json::json!({
+                "stage": stage,
+                "done": done,
+                "total": 6usize,
+                "percent": percent,
+                "interactive": interactive,
+            }),
+        );
+    }
+    emit_auth_progress(&app_handle, "opening", 1, 12, false);
 
     // If a stale login window is still around (e.g. previous attempt was
     // abandoned), close it before opening a fresh one.
@@ -754,10 +768,14 @@ async fn start_sso_login_webview_inner(
     };
 
     *state.pending_exam_result.lock().await = None;
+    *state.pending_class_result.lock().await = None;
     let login_url: Url = "https://home.student.monash/"
         .parse()
         .map_err(|e| format!("invalid login URL: {}", e))?;
 
+    // Keep the SSO WebView hidden by default so cached sessions authenticate
+    // silently in the background; `reveal_when_interactive` pops it up only
+    // when Monash/Okta actually asks for credentials or MFA.
     let webview_window = WebviewWindowBuilder::new(
         &app_handle,
         WINDOW_LABEL,
@@ -767,18 +785,19 @@ async fn start_sso_login_webview_inner(
     .inner_size(1000.0, 720.0)
     .min_inner_size(640.0, 480.0)
     .center()
-    .visible(true)
+    .visible(false)
     .on_navigation(on_nav)
     .initialization_script(include_str!("student_portal_capture.js"))
     // Keep the Okta session across restarts so Campus Links open signed in.
     .initialization_script(include_str!("okta_keep_signed_in.js"))
     .build()
     .map_err(|e| format!("Failed to open login window: {}", e))?;
-    // Show focus immediately so a click on "Sign in" produces <200ms feedback.
-    // If a silent SSO session exists, the navigation handler still captures and
-    // closes this window automatically once sign-in completes.
-    let _ = webview_window.set_focus();
-    student_portal::reveal_when_interactive(webview_window.clone());
+
+    emit_auth_progress(&app_handle, "portal", 2, 28, false);
+    let portal_reveal_app = app_handle.clone();
+    let portal_reveal = student_portal::reveal_when_interactive(webview_window.clone(), move || {
+        emit_auth_progress(&portal_reveal_app, "waitingForUser", 2, 36, true);
+    });
 
     let success_tx_close = success_tx.clone();
     webview_window.on_window_event(move |event| {
@@ -790,35 +809,54 @@ async fn start_sso_login_webview_inner(
         }
     });
 
-    // Authenticate the stricter Portal realm FIRST, in the one visible login window.
-    // Home remains gated until both this leg and Moodle are ready.
+    // Authenticate the stricter Portal realm FIRST (hidden in background unless
+    // interactive sign-in is required). Home remains gated until both this leg
+    // and Moodle are ready.
     let portal_capture = match student_portal::begin_sso(&webview_window).await {
-        Ok(capture) => capture,
+        Ok(capture) => {
+            portal_reveal.abort();
+            capture
+        }
         Err(error) => {
+            portal_reveal.abort();
             student_portal::diagnostic(&format!("sign-in: portal leg failed: {error}"));
             let _ = webview_window.close();
             return Err(error);
         }
     };
-    auth_progress("portalReady", 2);
+
+    // Hide the window again once Portal auth succeeds so Moodle SSO finishes
+    // silently in the background unless an unexpected prompt requires user input.
+    let _ = webview_window.hide();
+    emit_auth_progress(&app_handle, "moodle", 3, 55, false);
     if webview_window.navigate(LOGIN_URL.parse().unwrap()).is_err() {
         let _ = webview_window.close();
         return Err("PORTAL_WEBVIEW_ERROR".into());
     }
 
-    // Wait (up to 5 min) for the user to complete SSO and land on /my/.
+    let moodle_reveal_app = app_handle.clone();
+    let moodle_reveal = student_portal::reveal_when_interactive(webview_window.clone(), move || {
+        emit_auth_progress(&moodle_reveal_app, "waitingForUser", 3, 62, true);
+    });
+
+    // Wait (up to 5 min) for SSO to land on Moodle /my/.
     let _success_url = match tokio::time::timeout(
         std::time::Duration::from_secs(300),
         rx,
     )
     .await
     {
-        Ok(Ok(url)) => url,
+        Ok(Ok(url)) => {
+            moodle_reveal.abort();
+            url
+        }
         Ok(Err(_)) => {
+            moodle_reveal.abort();
             let _ = webview_window.close();
             return Err("Login cancelled or the window was closed.".to_string());
         }
         Err(_) => {
+            moodle_reveal.abort();
             let _ = webview_window.close();
             return Err(
                 "Login timed out (not completed within 5 minutes). Please complete the Monash SSO login in the popup window and try again."
@@ -827,7 +865,8 @@ async fn start_sso_login_webview_inner(
         }
     };
 
-    auth_progress("signedIn", 3);
+    let _ = webview_window.hide();
+    emit_auth_progress(&app_handle, "cookies", 4, 75, false);
     // Give the WebView a beat to commit the final redirect's cookies before we
     // read them from the cookie manager.
     tokio::time::sleep(std::time::Duration::from_millis(800)).await;
@@ -868,7 +907,7 @@ async fn start_sso_login_webview_inner(
     }
 
     println!("SSO WebView login: extracted {} cookies", cookies.len());
-    auth_progress("session", 4);
+    emit_auth_progress(&app_handle, "verifying", 5, 90, false);
 
     // Hand the WebView cookies (incl. HttpOnly MoodleSession) to reqwest.
     let response = state.auth.login_with_cookies(cookies).await?;
@@ -888,11 +927,12 @@ async fn start_sso_login_webview_inner(
             let _ = webview_window.close();
             return Err(error);
         }
-        // Exam data errors surface in the exam section, never as a login failure.
+        // Exam and class timetable errors surface in their sections, never as a login failure.
         *state.pending_exam_result.lock().await = Some((account.into(), portal_capture.exams.map(Some)));
+        *state.pending_class_result.lock().await = Some((account.into(), portal_capture.classes.map(Some)));
     }
     let _ = webview_window.close();
-    auth_progress("done", 5);
+    emit_auth_progress(&app_handle, "done", 6, 100, false);
 
     Ok(response)
 }
@@ -905,6 +945,8 @@ fn read_portal_diagnostics() -> String {
 }
 
 /// Fetch exams from the authenticated Monash student portal.
+/// Also caches any Allocate+ class timetable sessions from the same HTTP 200 payload
+/// into `pending_class_result` so `fetch_timetable` avoids a duplicate portal call.
 #[tauri::command]
 async fn fetch_exams(state: State<'_, AppState>, has_cache: Option<bool>) -> Result<Option<Vec<ExamSchedule>>, String> {
     let _check = state.exam_check_lock.lock().await;
@@ -918,7 +960,88 @@ async fn fetch_exams(state: State<'_, AppState>, has_cache: Option<bool>) -> Res
     if let Some((owner, result)) = state.pending_exam_result.lock().await.take() {
         if owner.eq_ignore_ascii_case(&account) { return result; }
     }
-    student_portal::fetch_exams(&account, has_cache.unwrap_or(false)).await
+    match student_portal::fetch_portal_bundle(&account, has_cache.unwrap_or(false)).await? {
+        None => Ok(None),
+        Some((exams_res, classes_res)) => {
+            *state.pending_class_result.lock().await = Some((account.clone(), classes_res.map(Some)));
+            exams_res.map(Some)
+        }
+    }
+}
+
+/// Fetch Allocate+ class timetable sessions from the authenticated Monash Student Portal.
+#[tauri::command]
+async fn fetch_timetable(state: State<'_, AppState>, has_cache: Option<bool>) -> Result<Option<Vec<ClassSession>>, String> {
+    let _check = state.exam_check_lock.lock().await;
+    let account = match state.portal_account.lock().await.clone() {
+        Some(account) => account,
+        None if state.auth.is_logged_in().await => return Err("PORTAL_IDENTITY_UNAVAILABLE".into()),
+        None => return Err("PORTAL_LOGIN_REQUIRED".into()),
+    };
+    if let Some((owner, result)) = state.pending_class_result.lock().await.take() {
+        if owner.eq_ignore_ascii_case(&account) { return result; }
+    }
+    student_portal::fetch_classes(&account, has_cache.unwrap_or(false)).await
+}
+
+/// Fetch & parse an Allocate+ `.ics` subscription feed URL.
+#[tauri::command]
+async fn fetch_ics_timetable(url: String) -> Result<Vec<ClassSession>, String> {
+    student_portal::fetch_ics_timetable(&url).await
+}
+
+/// Parse an imported local Allocate+ `.ics` file's raw text into class sessions.
+#[tauri::command]
+fn parse_ics_timetable(content: String) -> Result<Vec<ClassSession>, String> {
+    student_portal::parse_ics_classes(&content)
+}
+
+/// Silently fetch Panopto lecture captions using the shared WebView2/WKWebView Okta session.
+#[tauri::command]
+async fn fetch_panopto_transcript(
+    app_handle: tauri::AppHandle,
+    url: String,
+) -> Result<panopto::PanoptoTranscriptResult, String> {
+    panopto::fetch_panopto_transcript(app_handle, url).await
+}
+
+/// Parse pasted or imported `.srt` / `.vtt` / Panopto transcript text into timestamped cues.
+#[tauri::command]
+fn parse_transcript_text(raw: String) -> Result<panopto::PanoptoTranscriptResult, String> {
+    let cues = panopto::parse_srt_or_vtt(&raw);
+    panopto::build_result(None, "manual", cues)
+}
+
+/// Open a Monash Panopto recording (optionally at `?start=<seconds>`) in an authenticated
+/// in-app WebView reusing the user's shared Okta session.
+#[tauri::command]
+async fn open_panopto_viewer(
+    app_handle: tauri::AppHandle,
+    url: String,
+    title: Option<String>,
+) -> Result<(), String> {
+    use tauri::webview::WebviewWindowBuilder;
+    use tauri::{Manager, WebviewUrl};
+    use url::Url;
+
+    if panopto::extract_panopto_delivery_id(&url).is_none() {
+        return Err("Only valid Monash Panopto HTTPS recording links are allowed.".into());
+    }
+    let parsed: Url = url.parse().map_err(|e| format!("Invalid Panopto link: {e}"))?;
+    const LABEL: &str = "panopto-viewer";
+    if let Some(existing) = app_handle.get_webview_window(LABEL) {
+        let _ = existing.close();
+        tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+    }
+    WebviewWindowBuilder::new(&app_handle, LABEL, WebviewUrl::External(parsed))
+        .title(title.unwrap_or_else(|| "Monash Panopto".to_string()))
+        .inner_size(1120.0, 740.0)
+        .min_inner_size(640.0, 480.0)
+        .center()
+        .initialization_script(include_str!("okta_keep_signed_in.js"))
+        .build()
+        .map_err(|e| format!("Failed to open Panopto viewer: {e}"))?;
+    Ok(())
 }
 
 /// Monash-owned hosts that sign in through Monash SSO (all campuses + the student portal).
@@ -1355,6 +1478,12 @@ pub fn run() {
             local_docs::detect_ollama_models,
             fetch_grade_overview,
             fetch_exams,
+            fetch_timetable,
+            fetch_ics_timetable,
+            parse_ics_timetable,
+            fetch_panopto_transcript,
+            parse_transcript_text,
+            open_panopto_viewer,
             read_portal_diagnostics,
             set_close_to_tray,
             get_target_arch,

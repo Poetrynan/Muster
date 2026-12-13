@@ -6,7 +6,19 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { idbStorage } from "../services/idbStorage";
 import type { AppSettings, SyncStatus, Summary, AiPriorities, AiPlan, ExamSchedule } from "../types";
-import type { Course, Resource, Assignment, Announcement, User, DownloadItem, CalendarEvent, GradeOverviewRow, UnitDashboard, UnitInfo, Schedule, Recording, CourseContact, CourseTabData, SyncOptions } from "../services/api";
+import type { Course, Resource, Assignment, Announcement, User, DownloadItem, CalendarEvent, GradeOverviewRow, UnitDashboard, UnitInfo, Schedule, Recording, CourseContact, CourseTabData, SyncOptions, ClassSession } from "../services/api";
+
+export interface RecordingSummaryCache {
+  recordingUrl: string;
+  title: string;
+  courseId: number;
+  content: string;
+  transcriptSource: string;
+  cueCount: number;
+  durationSeconds: number;
+  matchedSlides: string[];
+  updatedAt: string;
+}
 import { inferActiveSemesterKey, isCourseInSemester, parseSemester } from "../lib/courseHelpers";
 import type { WamConfig } from "../lib/wamCalculator";
 import { currentUsageMonth } from "../lib/aiPresets";
@@ -83,6 +95,23 @@ interface AppState {
   examsSemester?: string;
   examLoadStatus: "idle" | "loading" | "success" | "error";
   examError: string | null;
+
+  // Allocate+ class timetable (synced from Monash Student Portal + optional .ics subscription/import)
+  timetableClasses: ClassSession[];
+  timetableIcsClasses: ClassSession[];
+  timetableIcsUrl?: string;
+  timetableFetched: boolean;
+  timetableCheckedAt?: string;
+  timetableAttemptedAt?: number;
+  timetableLoadStatus: "idle" | "loading" | "success" | "error";
+  timetableError: string | null;
+  setTimetableClasses: (classes: ClassSession[]) => void;
+  setTimetableIcsClasses: (classes: ClassSession[], url?: string) => void;
+  clearTimetableIcs: () => void;
+
+  // Cached 5-minute AI catch-up summaries for Panopto recordings, keyed by recording URL
+  recordingSummaries: Record<string, RecordingSummaryCache>;
+  saveRecordingSummary: (entry: RecordingSummaryCache) => void;
 
   // Per-course tab data from the full sync. unitInfos / schedules / contacts are semester-fixed
   // (persisted cache — fetched once, reused on later launches); unitDashboards / recordings are
@@ -407,14 +436,37 @@ export const useAppStore = create<AppState>()(
     set((state) => {
       const isFull = Boolean(data.fullRefresh) && !data.partial;
 
+      // Preserve previously backfilled full course names (which carry "- S2 2026"
+      // semester tags) when an incremental sync or initial /my/ patch sends back a
+      // truncated dropdown label like "FIT5201 Machine learning" or "...".
+      const preferRicherCourse = (prev: Course | undefined, item: Course): Course => {
+        if (!prev) return item;
+        const prevSem = parseSemester(prev.fullName || "");
+        const nextSem = parseSemester(item.fullName || "");
+        const incomingTruncated =
+          (prevSem.key !== "other" && nextSem.key === "other") ||
+          (prev.fullName.length > item.fullName.length &&
+            (item.fullName.endsWith("...") || item.fullName.endsWith("…")));
+        if (!incomingTruncated) {
+          return { ...prev, ...item };
+        }
+        return {
+          ...prev,
+          ...item,
+          fullName: prev.fullName,
+          shortName: prev.shortName || item.shortName,
+        };
+      };
+
       const mergeCourses = (incoming: Course[] | undefined, existing: Course[]): Course[] => {
         if (!incoming || incoming.length === 0) return existing;
-        if (isFull) return incoming;
-        const map = new Map<number, Course>();
-        for (const item of existing) map.set(item.id, item);
+        const prevById = new Map<number, Course>(existing.map((item) => [item.id, item]));
+        if (isFull) {
+          return incoming.map((item) => preferRicherCourse(prevById.get(item.id), item));
+        }
+        const map = new Map<number, Course>(prevById);
         for (const item of incoming) {
-          const prev = map.get(item.id);
-          map.set(item.id, prev ? { ...prev, ...item } : item);
+          map.set(item.id, preferRicherCourse(map.get(item.id), item));
         }
         return Array.from(map.values());
       };
@@ -641,6 +693,41 @@ export const useAppStore = create<AppState>()(
     })),
   resetWamConfig: () => set({ wamConfig: defaultWamConfig }),
   aiUsage: defaultAiUsage,
+  timetableClasses: [],
+  timetableIcsClasses: [],
+  timetableIcsUrl: undefined,
+  timetableFetched: false,
+  timetableCheckedAt: undefined,
+  timetableAttemptedAt: undefined,
+  timetableLoadStatus: "idle",
+  timetableError: null,
+  setTimetableClasses: (classes) =>
+    set({
+      timetableClasses: classes,
+      timetableFetched: true,
+      timetableCheckedAt: new Date().toISOString(),
+      timetableLoadStatus: "success",
+      timetableError: null,
+    }),
+  setTimetableIcsClasses: (classes, url) =>
+    set((state) => ({
+      timetableIcsClasses: classes,
+      timetableIcsUrl: url !== undefined ? url : state.timetableIcsUrl,
+      timetableCheckedAt: new Date().toISOString(),
+    })),
+  clearTimetableIcs: () =>
+    set({
+      timetableIcsClasses: [],
+      timetableIcsUrl: undefined,
+    }),
+  recordingSummaries: {},
+  saveRecordingSummary: (entry) =>
+    set((state) => ({
+      recordingSummaries: {
+        ...state.recordingSummaries,
+        [entry.recordingUrl]: entry,
+      },
+    })),
   recordAiUsage: (inputText, outputText) =>
     set((state) => {
       const inTok = estimateTokens(inputText);
@@ -707,6 +794,15 @@ export const useAppStore = create<AppState>()(
       examsSemester: undefined,
       examLoadStatus: "idle",
       examError: null,
+      timetableClasses: [],
+      timetableIcsClasses: [],
+      timetableIcsUrl: undefined,
+      timetableFetched: false,
+      timetableCheckedAt: undefined,
+      timetableAttemptedAt: undefined,
+      timetableLoadStatus: "idle",
+      timetableError: null,
+      recordingSummaries: {},
       downloads: [],
       aiInsights: { priorities: null, plans: {}, prioritiesRunning: false },
       wamConfig: defaultWamConfig,
@@ -748,6 +844,12 @@ export const useAppStore = create<AppState>()(
         examsFetchedAt: state.examsFetchedAt,
         examsCheckedAt: state.examsCheckedAt,
         examsSemester: state.examsSemester,
+        timetableClasses: state.timetableClasses,
+        timetableIcsClasses: state.timetableIcsClasses,
+        timetableIcsUrl: state.timetableIcsUrl,
+        timetableFetched: state.timetableFetched,
+        timetableCheckedAt: state.timetableCheckedAt,
+        recordingSummaries: state.recordingSummaries,
         cacheOwnerEmail: state.cacheOwnerEmail,
         signedOut: state.signedOut,
         // Semester-fixed tabs (unit info / schedule / contacts) are cached: fetch once,
@@ -803,6 +905,15 @@ export const useAppStore = create<AppState>()(
           examsFetched: !!p.examsFetchedAt && !!p.examsFetched,
           examLoadStatus: "idle",
           examError: null,
+          timetableClasses: Array.isArray(p.timetableClasses) ? p.timetableClasses : [],
+          timetableIcsClasses: Array.isArray(p.timetableIcsClasses) ? p.timetableIcsClasses : [],
+          timetableIcsUrl: p.timetableIcsUrl,
+          timetableFetched: Boolean(p.timetableFetched),
+          timetableCheckedAt: p.timetableCheckedAt,
+          timetableAttemptedAt: undefined,
+          timetableLoadStatus: "idle",
+          timetableError: null,
+          recordingSummaries: p.recordingSummaries ?? {},
           aiInsights: {
             ...defaultAiInsights,
             ...(p.aiInsights ?? {}),

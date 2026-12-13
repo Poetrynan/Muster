@@ -117,4 +117,48 @@ describe("AI progress persistence", () => {
     useAppStore.getState().completeLogin({ id: 2, username: "other", fullName: "Other", email: "other@monash.edu", profileImage: "" });
     expect(useAppStore.getState().courses).toEqual([]);
   });
+
+  it("preserves backfilled semester-tagged course names when incremental sync sends truncated dropdown labels", () => {
+    useAppStore.setState({
+      courses: [
+        {
+          id: 46961,
+          shortName: "FIT5201",
+          fullName: "FIT5201 Machine learning - S2 2026",
+          category: "",
+          visible: true,
+        },
+        {
+          id: 46962,
+          shortName: "FIT5222",
+          fullName: "FIT5222 Planning and automated reasoning - S2 2026",
+          category: "",
+          visible: true,
+        },
+      ],
+    });
+    useAppStore.getState().updateAllSyncedData({
+      partial: true,
+      courses: [
+        {
+          id: 46961,
+          shortName: "FIT5201 Machine learning",
+          fullName: "FIT5201 Machine learning",
+          category: "",
+          visible: true,
+        },
+        {
+          id: 46962,
+          shortName: "FIT5222 Planning and automated...",
+          fullName: "FIT5222 Planning and automated...",
+          category: "",
+          visible: true,
+        },
+      ],
+    });
+    const merged = useAppStore.getState().courses;
+    expect(merged.find((c) => c.id === 46961)?.fullName).toBe("FIT5201 Machine learning - S2 2026");
+    expect(merged.find((c) => c.id === 46961)?.shortName).toBe("FIT5201");
+    expect(merged.find((c) => c.id === 46962)?.fullName).toBe("FIT5222 Planning and automated reasoning - S2 2026");
+  });
 });

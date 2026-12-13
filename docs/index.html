@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Muster — All of Moodle, in one window</title>
-<meta name="description" content="An independent, source-available tool (not a Monash or Moodle product): sign in once with your Monash account and every unit's deadlines, exams, grades, slides and announcements are collected in one window. Everything is stored on your own computer, free forever." />
+<title>Muster — All of Moodle &amp; Allocate+, in one window</title>
+<meta name="description" content="An independent, source-available desktop companion (not a Monash or Moodle product): sign in once with your Monash account for your Allocate+ timetable, deadlines, exams, grades &amp; WAM calculator, local slide search, Panopto 5-minute catch-ups and announcements — all stored locally on your computer, free forever." />
 <link rel="icon" href="./app-icon.png" type="image/png" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Muster — All of Moodle, in one window" />
-<meta property="og:description" content="An independent, source-available tool (not a Monash or Moodle product). Sign in once and every unit's deadlines, exams, grades and slides are collected in one window, all stored on your own computer." />
+<meta property="og:title" content="Muster — All of Moodle &amp; Allocate+, in one window" />
+<meta property="og:description" content="An independent, source-available desktop companion (not a Monash or Moodle product). Sign in once for your Allocate+ timetable, deadlines, exams, grades, local slides and Panopto catch-ups — all stored locally on your own computer." />
 <meta property="og:image" content="./app-icon.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#ffffff" />
@@ -78,7 +78,7 @@ header.scrolled{border-bottom-color:rgba(0,0,0,.08)}
 /* Hero */
 .hero{text-align:center;padding:84px 0 0;overflow:hidden}
 .hero-name{font-size:clamp(56px,10vw,112px);font-weight:700;letter-spacing:-.045em;line-height:1}
-.hero-tag{font-size:clamp(28px,4.4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:14px}
+.hero-tag{font-size:clamp(28px,4.4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:14px;text-wrap:balance}
 .hero-lead{font-size:clamp(17px,1.6vw,21px);color:var(--ink-2);max-width:640px;margin:22px auto 30px;line-height:1.45}
 .hero-shot{margin:56px auto 0;max-width:1080px;padding:0 22px}
 .frame{border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.06);background:#fff}
@@ -93,7 +93,7 @@ header.scrolled{border-bottom-color:rgba(0,0,0,.08)}
 section{padding:120px 0}
 .alt{background:var(--bg-alt)}
 .eyebrow{display:block;color:var(--ink-2);font-size:clamp(17px,1.6vw,21px);font-weight:600;margin-bottom:10px}
-.h2{font-size:clamp(36px,5.2vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.h2{font-size:clamp(36px,5.2vw,64px);font-weight:700;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
 .lede{font-size:clamp(17px,1.6vw,21px);color:var(--ink-2);max-width:660px;margin:20px auto 0;line-height:1.45}
 .center{text-align:center}
 .screen{margin:64px auto 0;max-width:1000px}
@@ -105,16 +105,17 @@ section{padding:120px 0}
 
 /* Bento */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:64px}
-.tile{background:#fff;border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-height:420px}
+.tile{background:var(--bg-alt);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;min-height:420px}
 .alt .tile{background:#fff}
 .tile.s2{grid-column:span 2}.tile.s3{grid-column:span 3}.tile.s4{grid-column:span 4}
 .tile-copy{padding:34px 34px 0}
-.tile h3{font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.tile h3{font-size:clamp(22px,2.2vw,28px);font-weight:600;letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
 .tile p{color:var(--ink-2);font-size:16px;margin-top:10px;line-height:1.45}
 .tile-media{flex:1;position:relative;margin-top:28px;min-height:220px}
 .tile-media img{position:absolute;left:34px;top:0;width:150%;max-width:none;border-radius:14px 0 0 0;
                 box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 50px rgba(0,0,0,.10)}
 .tile-media.tile-wide img{width:118%}
+.tile-media.tile-top img{left:22px;width:calc(100% - 44px);border-radius:14px 14px 0 0}
 .tile-media.tile-content img{left:0;width:190%;transform:translateX(-21%);border-radius:0}
 .tile-text{justify-content:flex-end}
 .tile-text .tile-copy{padding:34px}
@@ -122,11 +123,11 @@ section{padding:120px 0}
           background:linear-gradient(135deg,#0071e3,#5ac8fa);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tile-icon{width:64px;height:64px;margin:34px 34px 0;color:#0071e3}
 
-/* Privacy (dark) */
-.priv-sec{background:var(--bg)}
+/* Privacy */
+.priv-sec{background:var(--bg-alt)}
 
 .priv{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:64px}
-.priv div{background:var(--bg-alt);border-radius:var(--radius);padding:34px}
+.priv div{background:#fff;border-radius:var(--radius);padding:34px}
 .priv svg{width:34px;height:34px;color:#0071e3;margin-bottom:22px}
 .priv h3{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .priv p{color:var(--ink-2);font-size:16px;margin-top:8px}
@@ -245,8 +246,8 @@ footer strong{color:var(--ink)}
   <section class="hero" id="top">
     <div class="narrow">
       <h1 class="hero-name">Muster.</h1>
-      <p class="hero-tag" data-i18n="hero.tag">All of Moodle. One window.</p>
-      <p class="hero-lead" data-i18n="hero.lead">Sign in once with your Monash account. Deadlines, exams, grades, slides and announcements from every unit arrive in one place — and stay on your computer.</p>
+      <p class="hero-tag" data-i18n="hero.tag">All of Moodle &amp; Allocate+. One window.</p>
+      <p class="hero-lead" data-i18n="hero.lead">Sign in once with your Monash account. Weekly timetables, deadlines, exams, grades, slides, lecture catch-ups and announcements from every unit arrive in one Liquid Glass window — and stay on your computer.</p>
       <div class="btns">
         <a class="btn" data-os="Win" href="https://github.com/Poetrynan/Muster/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.45 9.75 2.1v9.45H0zM10.95 2.1 24 0v11.4H10.95zM0 12.6h9.75v9.45L0 20.7zM10.95 12.6H24V24l-13.05-1.8z"/></svg><span data-i18n="hero.dlWin">Download for Windows</span></a>
         <a class="btn btn-ghost" data-os="Mac" href="https://github.com/Poetrynan/Muster/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-.97 1.72-.84 2.74 1.01.08 2.03-.5 2.55-1.24z"/></svg><span data-i18n="hero.dlMac">Download for macOS</span></a>
@@ -256,7 +257,7 @@ footer strong{color:var(--ink)}
       <p class="note" data-i18n="hero.plat">Windows 10 / 11 · macOS 12+ · Linux (AppImage, .deb, AUR) · No sign-up required</p>
     </div>
     <div class="hero-shot" data-scroll="0.9">
-      <div class="frame"><img src="preview/dashboard.svg" width="1200" height="1000" alt="Muster home: deadlines, exam timetable and grade progress for every unit" /></div>
+      <div class="frame"><img src="preview/dashboard.svg" width="1200" height="1000" alt="Muster Liquid Glass dashboard with grouped sidebar, Ctrl K search, deadlines, exam timetable, WAM calculator and grade progress" /></div>
     </div>
     <div class="wrap">
       <div class="facts">
@@ -270,36 +271,46 @@ footer strong{color:var(--ink)}
 
   <section class="alt center" id="features">
     <div class="wrap">
-      <span class="eyebrow reveal" data-i18n="grade.k">Grade breakdown</span>
-      <h2 class="h2 reveal" data-i18n="grade.h" style="--d:1">Know exactly what you need to pass.</h2>
-      <p class="lede reveal" data-i18n="grade.p" style="--d:2">Muster groups every unit's marks by assessment category, adds up what you've earned, and tells you the average you need on what's left to reach 50%.</p>
-      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/grade-breakdown.svg" width="1200" height="856" loading="lazy" alt="Grade breakdown by assessment category with the average still needed to reach 50%" /></div></div>
-      <p class="fine" data-i18n="grade.n">Illustrative data. Hurdle requirements aren't included — check your Unit Information.</p>
+      <span class="eyebrow reveal" data-i18n="grade.k">Grades, What-If &amp; WAM</span>
+      <h2 class="h2 reveal" data-i18n="grade.h" style="--d:1">Aim for P, C, D or HD — know the exact score you need.</h2>
+      <p class="lede reveal" data-i18n="grade.p" style="--d:2">Switch target bands between P (50%), C (60%), D (70%) and HD (80%), drag interactive What-If sliders on upcoming exams, estimate your Monash WAM &amp; 4.0 GPA, and jump straight to the unit Handbook.</p>
+      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/grade-breakdown.svg" width="1200" height="856" loading="lazy" alt="Muster grade breakdown with P/C/D/HD target switcher, interactive What-If exam slider, projected band badge and Handbook link" /></div></div>
+      <p class="fine" data-i18n="grade.n">Illustrative data. What-If simulations stay local — official final grades and WAM are published on WES.</p>
     </div>
   </section>
 
-  <section class="center">
+  <section class="center" id="timetable">
+    <div class="wrap">
+      <span class="eyebrow reveal" data-i18n="tt.k">Weekly timetable</span>
+      <h2 class="h2 reveal" data-i18n="tt.h" style="--d:1">Your Allocate+ classes, in one clear week.</h2>
+      <p class="lede reveal" data-i18n="tt.p" style="--d:2">Auto-synced from the Monash Student Portal or any Allocate+ .ics link — with a live next-class countdown, room locations, clash alerts, and one-click .ics export to Apple or Google Calendar.</p>
+      <div class="screen grow" data-scroll="0.8"><div class="frame"><img src="preview/timetable.svg" width="1200" height="820" loading="lazy" alt="Muster Allocate+ weekly timetable grid with colour-coded classes, live next-class countdown card, room locations and .ics controls" /></div></div>
+      <p class="fine" data-i18n="tt.n">Illustrative schedule. Supports both automatic Student Portal sync and Allocate+ .ics import.</p>
+    </div>
+  </section>
+
+  <section class="alt center">
     <div class="wrap">
       <span class="eyebrow reveal" data-i18n="exam.k">Exam timetable</span>
       <h2 class="h2 reveal" data-i18n="exam.h" style="--d:1">Your exams. Already on the calendar.</h2>
       <p class="lede reveal" data-i18n="exam.p" style="--d:2">Muster reads your official exam schedule from the Monash student portal — date, time, room and seat — and checks for changes automatically.</p>
-      <div class="screen grow" data-scroll="0.7"><div class="crop"><img src="preview/dashboard.svg" width="1200" height="1000" loading="lazy" alt="Exam timetable cards with date, time, room, seat and a countdown" /></div></div>
+      <div class="screen grow" data-scroll="0.7"><div class="crop"><img src="preview/dashboard.svg" width="1200" height="1000" loading="lazy" alt="Exam timetable ceramic cards with date, time, room, seat and a countdown" /></div></div>
     </div>
   </section>
 
-  <section class="alt">
+  <section>
     <div class="wrap">
       <div class="center">
         <span class="eyebrow reveal" data-i18n="bento.k">And the rest</span>
         <h2 class="h2 reveal" data-i18n="bento.h" style="--d:1">Everything else, handled.</h2>
       </div>
       <div class="bento">
-        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b1.h">Real submission status.</h3><p data-i18n="b1.p">Submitted, graded or still due — straight from Moodle, sorted by date.</p></div><div class="tile-media tile-wide"><img src="preview/assignments.svg" width="1200" height="752" loading="lazy" alt="" /></div></article>
-        <article class="tile s2 tile-text reveal"><svg class="tile-icon" style="margin-bottom:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><div class="tile-copy"><h3 data-i18n="b5.h">19 campus sites, one directory.</h3><p data-i18n="b5.p">Student Portal, WES, Allocate+, Special Consideration and more — each with a plain-language explainer.</p></div></article>
-        <article class="tile s2 tile-text reveal"><svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.4"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg><div class="tile-copy" style="margin-top:auto"><h3 data-i18n="b6.h">Light, fast, offline.</h3><p data-i18n="b6.p">A native app that idles quietly, syncs only what changed, and keeps working without Wi-Fi.</p></div></article>
-        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b2.h">Announcements, sorted.</h3><p data-i18n="b2.p">Grouped by unit, unread first, tagged as exam, assignment, material or grade.</p></div><div class="tile-media tile-wide"><img src="preview/announcements.svg" width="1200" height="752" loading="lazy" alt="" /></div></article>
-        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b3.h">This week's slides, in one click.</h3><p data-i18n="b3.p">Saved into Unit / Week folders, with live progress.</p></div><div class="tile-media tile-top"><img src="preview/downloads.svg" width="860" height="470" loading="lazy" alt="" /></div></article>
-        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b4.h">An AI assistant that cites its sources.</h3><p data-i18n="b4.p">Weekly action cards and answers linked to the exact slide. Bring your own key or a local model.</p></div><div class="tile-media tile-content"><img src="preview/ai-summary.svg" width="1200" height="752" loading="lazy" alt="" /></div></article>
+        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b1.h">Real submission status &amp; .ics export.</h3><p data-i18n="b1.p">Submitted, graded or still due — straight from Moodle, sorted by date, and exportable to Apple or Google Calendar.</p></div><div class="tile-media tile-wide"><img src="preview/assignments.svg" width="1200" height="752" loading="lazy" alt="Muster assignment list with real Moodle submission status and one-click .ics export" /></div></article>
+        <article class="tile s2 tile-text reveal"><svg class="tile-icon" style="margin-bottom:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><div class="tile-copy"><h3 data-i18n="b5.h">19 campus sites + Handbook links.</h3><p data-i18n="b5.p">Student Portal, WES, Allocate+, Special Consideration and unit Handbook pages — each with a plain-language explainer.</p></div></article>
+        <article class="tile s2 tile-text reveal"><svg class="tile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg><div class="tile-copy" style="margin-top:auto"><h3 data-i18n="b6.h">Ctrl+K offline slide search.</h3><p data-i18n="b6.p">Full-text search downloaded PDF, PPTX and DOCX slides locally — native, fast and works without Wi-Fi.</p></div></article>
+        <article class="tile s4 reveal"><div class="tile-copy"><h3 data-i18n="b2.h">Announcements, sorted.</h3><p data-i18n="b2.p">Grouped by unit, unread first, tagged as exam, assignment, material or grade.</p></div><div class="tile-media tile-wide"><img src="preview/announcements.svg" width="1200" height="752" loading="lazy" alt="Muster announcement centre with auto-classified notices grouped by unit" /></div></article>
+        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b3.h">Week N slides, ready offline.</h3><p data-i18n="b3.p">Saved into Unit / Week folders with live progress, smart deduplication and local full-text search.</p></div><div class="tile-media tile-top"><img src="preview/downloads.svg" width="860" height="470" loading="lazy" alt="Muster download manager and Ctrl K local slide search showing Week N folders and live progress" /></div></article>
+        <article class="tile s3 reveal"><div class="tile-copy"><h3 data-i18n="b4.h">AI cockpit &amp; 5-min Panopto catch-up.</h3><p data-i18n="b4.p">Distil Panopto lectures into 5-minute briefs with clickable [MM:SS] jumps, Rubric Pre-Check, Exam Cram and cited Q&amp;A. BYOK or local Ollama.</p></div><div class="tile-media tile-content"><img src="preview/ai-summary.svg" width="1200" height="752" loading="lazy" alt="Muster AI cockpit with weekly action cards, Panopto 5-minute lecture catch-up timestamps, Rubric Pre-Check and Exam Cram" /></div></article>
       </div>
     </div>
   </section>
@@ -317,18 +328,18 @@ footer strong{color:var(--ink)}
     </div>
   </section>
 
-  <section class="alt">
+  <section>
     <div class="wrap">
       <div class="center"><h2 class="h2 reveal" data-i18n="how.h">Up and running in three steps.</h2></div>
       <div class="steps">
         <div class="step reveal"><h3 data-i18n="how.1h">Download</h3><p data-i18n="how.1p">Install for your platform. If Windows or macOS shows a routine warning, allow it to run.</p></div>
-        <div class="step reveal" style="--d:1"><h3 data-i18n="how.2h">Sign in with Monash</h3><p data-i18n="how.2p">The same official login you use for Moodle, MFA included.</p></div>
-        <div class="step reveal" style="--d:2"><h3 data-i18n="how.3h">That's it</h3><p data-i18n="how.3p">Your units, deadlines, exams and grades are ready — and stay up to date on their own.</p></div>
+        <div class="step reveal" style="--d:1"><h3 data-i18n="how.2h">Sign in with Monash</h3><p data-i18n="how.2p">The same official Monash SSO login, MFA included — runs silently in the background with live progress.</p></div>
+        <div class="step reveal" style="--d:2"><h3 data-i18n="how.3h">That's it</h3><p data-i18n="how.3p">Your timetable, units, deadlines, exams and grades are ready — and stay up to date on their own.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="faq">
+  <section class="alt" id="faq">
     <div class="narrow">
       <div class="center"><h2 class="h2 reveal" data-i18n="faq.h">Questions? Answers.</h2></div>
       <div class="faqs">
@@ -341,7 +352,7 @@ footer strong{color:var(--ink)}
     </div>
   </section>
 
-  <section class="cta alt">
+  <section class="cta">
     <div class="narrow">
       <h2 class="h2 reveal" data-i18n="cta.h">Get Muster.</h2>
       <p class="lede reveal" data-i18n="cta.p" style="--d:1">Free for Monash students. Windows, macOS and Linux.</p>
@@ -406,9 +417,9 @@ footer strong{color:var(--ink)}
   "foot.sec": "Security Policy",
   "foot.noncom": "<strong>Commercial use is prohibited.</strong> This software is for personal, non-commercial use only. If you breach this licence or the terms of use, you bear all resulting legal liability yourself; the original author bears none.",
   "foot.legal": "Muster is an independent, source-available personal study tool built by Poetrynan. <strong>It is not a Monash University or Moodle product.</strong> It is not affiliated with Monash University or Moodle Pty Ltd. “Monash” is a trademark of Monash University and is used here for identification only.<br />© 2026 Poetrynan · Please observe your faculty's IT terms of use and copyright requirements.",
-  "meta.title": "Muster — All of Moodle, in one window",
-  "hero.tag": "All of Moodle. One window.",
-  "hero.lead": "Sign in once with your Monash account. Deadlines, exams, grades, slides and announcements from every unit arrive in one place — and stay on your computer.",
+  "meta.title": "Muster — All of Moodle & Allocate+, in one window",
+  "hero.tag": "All of Moodle & Allocate+. One window.",
+  "hero.lead": "Sign in once with your Monash account. Weekly timetables, deadlines, exams, grades, slides, lecture catch-ups and announcements from every unit arrive in one Liquid Glass window — and stay on your computer.",
   "fact.1v": "Free",
   "fact.1l": "No sign-up, no subscription",
   "fact.2v": "Local",
@@ -417,27 +428,31 @@ footer strong{color:var(--ink)}
   "fact.3l": "Every line is on GitHub",
   "fact.4v": "3 platforms",
   "fact.4l": "Windows, macOS and Linux",
-  "grade.k": "Grade breakdown",
-  "grade.h": "Know exactly what you need to pass.",
-  "grade.p": "Muster groups every unit's marks by assessment category, adds up what you've earned, and tells you the average you need on what's left to reach 50%.",
-  "grade.n": "Illustrative data. Hurdle requirements aren't included — check your Unit Information.",
+  "grade.k": "Grades, What-If & WAM",
+  "grade.h": "Aim for P, C, D or HD — know the exact score you need.",
+  "grade.p": "Switch target bands between P (50%), C (60%), D (70%) and HD (80%), drag interactive What-If sliders on upcoming exams, estimate your Monash WAM & 4.0 GPA, and jump straight to the unit Handbook.",
+  "grade.n": "Illustrative data. What-If simulations stay local — official final grades and WAM are published on WES.",
+  "tt.k": "Weekly timetable",
+  "tt.h": "Your Allocate+ classes, in one clear week.",
+  "tt.p": "Auto-synced from the Monash Student Portal or any Allocate+ .ics link — with a live next-class countdown, room locations, clash alerts, and one-click .ics export to Apple or Google Calendar.",
+  "tt.n": "Illustrative schedule. Supports both automatic Student Portal sync and Allocate+ .ics import.",
   "exam.k": "Exam timetable",
   "exam.h": "Your exams. Already on the calendar.",
   "exam.p": "Muster reads your official exam schedule from the Monash student portal — date, time, room and seat — and checks for changes automatically.",
   "bento.k": "And the rest",
   "bento.h": "Everything else, handled.",
-  "b1.h": "Real submission status.",
-  "b1.p": "Submitted, graded or still due — straight from Moodle, sorted by date.",
+  "b1.h": "Real submission status & .ics export.",
+  "b1.p": "Submitted, graded or still due — straight from Moodle, sorted by date, and exportable to Apple or Google Calendar.",
   "b2.h": "Announcements, sorted.",
   "b2.p": "Grouped by unit, unread first, tagged as exam, assignment, material or grade.",
-  "b3.h": "This week's slides, in one click.",
-  "b3.p": "Saved into Unit / Week folders, with live progress.",
-  "b4.h": "An AI assistant that cites its sources.",
-  "b4.p": "Weekly action cards and answers linked to the exact slide. Bring your own key or a local model.",
-  "b5.h": "19 campus sites, one directory.",
-  "b5.p": "Student Portal, WES, Allocate+, Special Consideration and more — each with a plain-language explainer.",
-  "b6.h": "Light, fast, offline.",
-  "b6.p": "A native app that idles quietly, syncs only what changed, and keeps working without Wi-Fi.",
+  "b3.h": "Week N slides, ready offline.",
+  "b3.p": "Saved into Unit / Week folders with live progress, smart deduplication and local full-text search.",
+  "b4.h": "AI cockpit & 5-min Panopto catch-up.",
+  "b4.p": "Distil Panopto lectures into 5-minute briefs with clickable [MM:SS] jumps, Rubric Pre-Check, Exam Cram and cited Q&A. BYOK or local Ollama.",
+  "b5.h": "19 campus sites + Handbook links.",
+  "b5.p": "Student Portal, WES, Allocate+, Special Consideration and unit Handbook pages — each with a plain-language explainer.",
+  "b6.h": "Ctrl+K offline slide search.",
+  "b6.p": "Full-text search downloaded PDF, PPTX and DOCX slides locally — native, fast and works without Wi-Fi.",
   "priv.k": "Privacy",
   "priv.h": "Your data stays on your computer.",
   "priv.p": "Muster has no servers. You sign in on Monash's own page, and everything it collects is stored only on your device.",
@@ -451,9 +466,9 @@ footer strong{color:var(--ink)}
   "how.1h": "Download",
   "how.1p": "Install for your platform. If Windows or macOS shows a routine warning, allow it to run.",
   "how.2h": "Sign in with Monash",
-  "how.2p": "The same official login you use for Moodle, MFA included.",
+  "how.2p": "The same official Monash SSO login, MFA included — runs silently in the background with live progress.",
   "how.3h": "That's it",
-  "how.3p": "Your units, deadlines, exams and grades are ready — and stay up to date on their own.",
+  "how.3p": "Your timetable, units, deadlines, exams and grades are ready — and stay up to date on their own.",
   "faq.h": "Questions? Answers.",
   "cta.h": "Get Muster.",
   "cta.p": "Free for Monash students. Windows, macOS and Linux."
@@ -491,9 +506,9 @@ footer strong{color:var(--ink)}
   "foot.sec": "安全策略",
   "foot.noncom": "<strong>禁止商业使用。</strong>本软件仅供个人非商业用途。若违反本协议与使用准则，由此产生的一切法律责任由使用者自行承担，与原作者无关。",
   "foot.legal": "Muster 是由 Poetrynan 独立开发的源码公开个人学习工具，<strong>并非 Monash University 或 Moodle 官方出品</strong>，与两者无任何隶属关系。“Monash” 为 Monash University 的商标，此处仅作说明性指代。<br />© 2026 Poetrynan · 请遵守你所在院系的 IT 使用条款与版权规定。",
-  "meta.title": "Muster — 整个 Moodle，一个窗口",
-  "hero.tag": "整个 Moodle，一个窗口。",
-  "hero.lead": "用 Monash 账号登录一次，所有课程的截止日期、考试、成绩、课件和公告都汇集到一处，而且只保存在你自己的电脑上。",
+  "meta.title": "Muster — Moodle 与课表，一个窗口",
+  "hero.tag": "Moodle 与课表，一个窗口。",
+  "hero.lead": "用 Monash 账号登录一次，每周课表、截止日期、考试、成绩、课件、录播 5 分钟补课与公告都汇集到一处液态玻璃桌面窗口，而且只保存在你自己的电脑上。",
   "fact.1v": "免费",
   "fact.1l": "无需注册，没有订阅",
   "fact.2v": "本地",
@@ -502,27 +517,31 @@ footer strong{color:var(--ink)}
   "fact.3l": "每一行代码都在 GitHub 上",
   "fact.4v": "三个平台",
   "fact.4l": "Windows、macOS、Linux",
-  "grade.k": "成绩拆分",
-  "grade.h": "离及格还差多少，一眼就知道。",
-  "grade.p": "每门课的成绩按考核类别拆开，已经拿到的分数自动算好，再告诉你剩下的考核平均要拿多少才能到 50%。",
-  "grade.n": "图中为示例数据。Hurdle 要求未计入，请以 Unit Information 为准。",
+  "grade.k": "成绩拆分 · 模拟与 WAM",
+  "grade.h": "目标 P 到 HD，还差几分一眼看清。",
+  "grade.p": "自由切换 P (50%) / C (60%) / D (70%) / HD (80%) 目标档位，用交互式 What-If 滑块试算期末得分，内置 Monash WAM 与 4.0 GPA 计算器，并可一键直达课程 Handbook。",
+  "grade.n": "图中为示例数据。What-If 模拟仅在本地运行，最终官方成绩与 WAM 请以 WES 为准。",
+  "tt.k": "每周课程表",
+  "tt.h": "Allocate+ 课表，一周清晰呈现。",
+  "tt.p": "自动同步 Monash 学生门户或导入 Allocate+ .ics 订阅链接，内置下一节课实时倒计时、教室位置、撞课提示，并支持一键导出 .ics 到 Apple / Google 日历。",
+  "tt.n": "图中为示例课表，同时支持学生门户自动同步与 Allocate+ .ics 订阅导入。",
   "exam.k": "考试时间表",
   "exam.h": "考试安排，自己就来了。",
   "exam.p": "考试时间直接从 Monash 学生门户读取：日期、时间、考场、座位号都在首页，还有倒计时，有变化会自动更新。",
   "bento.k": "还有这些",
   "bento.h": "其它琐事，也替你办好。",
-  "b1.h": "真实的提交状态。",
-  "b1.p": "已提交、已评分还是没交，直接来自 Moodle，按截止日期排好。",
+  "b1.h": "真实提交状态与 .ics 导出。",
+  "b1.p": "已提交、已评分还是没交，直接来自 Moodle，按截止日期排好，并可一键导出到系统或 Google 日历。",
   "b2.h": "公告，已经分好类。",
   "b2.p": "按课程归组、未读优先，自动标出考试、作业、课件还是成绩。",
-  "b3.h": "本周课件，一键存好。",
-  "b3.p": "自动按「课程 / 第几周」分好文件夹，实时显示进度。",
-  "b4.h": "会注明出处的 AI 助手。",
-  "b4.p": "每周行动清单，回答精确到课件页码。用你自己的 API Key 或本地模型。",
-  "b5.h": "19 个校园网站，一个目录。",
-  "b5.p": "学生门户、WES、Allocate+、特殊考虑申请等，每个都附有一句话说明。",
-  "b6.h": "轻巧、快速、能离线。",
-  "b6.p": "原生应用，后台几乎不占资源，只同步变化的部分，没网也能看。",
+  "b3.h": "按周分好课件，离线随时看。",
+  "b3.p": "自动按「课程 / Week N」分好文件夹，实时显示进度并自动去重，下载后即可本地全文检索。",
+  "b4.h": "AI 驾驶舱与 5 分钟补课。",
+  "b4.p": "把长录播提炼成带 [MM:SS] 可点击跳转的 5 分钟补课摘要，支持 Rubric 预审、考前速成与带出处问答，支持自带 API Key 或本地 Ollama。",
+  "b5.h": "19 个校园网站 + Handbook 直达。",
+  "b5.p": "学生门户、WES、Allocate+、特殊考虑申请与各门课官方 Handbook，每个都附有一句话说明。",
+  "b6.h": "Ctrl+K 离线搜课件。",
+  "b6.p": "直接在顶部搜索框检索已下载的 PDF、PPTX 与 DOCX 课件正文，原生流畅，断网也能秒搜。",
   "priv.k": "隐私",
   "priv.h": "你的数据，只在你的电脑上。",
   "priv.p": "Muster 没有服务器。你在 Monash 官方页面登录，它整理的所有内容都只保存在你的设备上。",
@@ -536,9 +555,9 @@ footer strong{color:var(--ink)}
   "how.1h": "下载安装",
   "how.1p": "选择你的系统安装。如果 Windows 或 macOS 弹出常规安全提示，允许运行即可。",
   "how.2h": "用 Monash 账号登录",
-  "how.2p": "和平时登录 Moodle 是同一个官方页面，MFA 照常完成。",
+  "how.2p": "和平时登录 Moodle 是同一个官方页面（含 MFA），后台静默同步并实时展示登录进度。",
   "how.3h": "就这样",
-  "how.3p": "课程、截止日期、考试和成绩全部就位，之后会自动保持最新。",
+  "how.3p": "课表、课程、截止日期、考试和成绩全部就位，之后会自动保持最新。",
   "faq.h": "常见问题",
   "cta.h": "现在就用上 Muster。",
   "cta.p": "Monash 学生免费使用，支持 Windows、macOS 和 Linux。"
@@ -576,9 +595,9 @@ footer strong{color:var(--ink)}
   "foot.sec": "セキュリティ方針",
   "foot.noncom": "<strong>商用利用は禁止されています。</strong>本ソフトウェアは個人の非商用利用に限ります。本ライセンスおよび利用規約に違反した場合、それにより生じる一切の法的責任は利用者が負い、原作者は一切の責任を負いません。",
   "foot.legal": "Muster は Poetrynan が独自に開発したソース公開の個人学習ツールです。<strong>Monash University や Moodle の公式製品ではありません。</strong>両者とは一切関係がありません。“Monash” は Monash University の商標であり、ここでは識別のためにのみ使用しています。<br />© 2026 Poetrynan · ご所属学部の IT 利用規約および著作権規定を遵守してください。",
-  "meta.title": "Muster — Moodle のすべてを、ひとつのウィンドウに",
-  "hero.tag": "Moodle のすべてを、ひとつのウィンドウに。",
-  "hero.lead": "Monash アカウントで一度サインインするだけ。全ユニットの締切・試験・成績・スライド・お知らせが一か所に集まり、データはあなたのパソコンだけに保存されます。",
+  "meta.title": "Muster — Moodle も時間割も、ひとつのウィンドウに",
+  "hero.tag": "Moodle も時間割も、ひとつのウィンドウに。",
+  "hero.lead": "Monash アカウントで一度サインインするだけ。週間時間割・締切・試験・成績・スライド・録画 5 分キャッチアップ・お知らせが Liquid Glass のひとつのウィンドウに集まり、データはあなたのパソコンだけに保存されます。",
   "fact.1v": "無料",
   "fact.1l": "登録もサブスクも不要",
   "fact.2v": "ローカル",
@@ -587,27 +606,31 @@ footer strong{color:var(--ink)}
   "fact.3l": "すべて GitHub で公開",
   "fact.4v": "3 つの OS",
   "fact.4l": "Windows・macOS・Linux",
-  "grade.k": "成績の内訳",
-  "grade.h": "合格まであと何点か、ひと目で。",
-  "grade.p": "各ユニットの成績を評価カテゴリごとに分けて獲得点を集計し、合格ライン 50% に届くには残りの課題で平均何点必要かを表示します。",
-  "grade.n": "図はサンプルデータです。ハードル要件は含まれません。Unit Information で確認してください。",
+  "grade.k": "成績・シミュレーション・WAM",
+  "grade.h": "P・C・D・HD まで、あと何点かひと目で。",
+  "grade.p": "目標を P (50%)・C (60%)・D (70%)・HD (80%) で切り替え、What-If スライダーで試験点数をシミュレーション。Monash の WAM / 4.0 GPA 計算や Handbook へのワンクリック遷移にも対応します。",
+  "grade.n": "図はサンプルデータです。What-If シミュレーションはローカルのみで動作し、公式成績および WAM は WES で確認してください。",
+  "tt.k": "週間時間割",
+  "tt.h": "Allocate+ の時間割を、見やすい週間グリッドに。",
+  "tt.p": "Monash 学生ポータルから自動同期し、Allocate+ の .ics 購読にも対応。次の授業カウントダウン・教室表示・重複アラート・Apple / Google カレンダーへの .ics 書き出しを備えています。",
+  "tt.n": "図はサンプル時間割です。学生ポータル自動同期と Allocate+ .ics インポートの両方に対応しています。",
   "exam.k": "試験日程",
   "exam.h": "試験日程は、もう届いています。",
   "exam.p": "Monash の学生ポータルから公式の試験日程を読み込み、日付・時間・会場・座席を表示。変更も自動でチェックします。",
   "bento.k": "そのほか",
   "bento.h": "ほかの面倒も、まとめて。",
-  "b1.h": "本当の提出状況。",
-  "b1.p": "提出済み・採点済み・未提出を Moodle から取得し、締切順に表示。",
+  "b1.h": "本当の提出状況と .ics 書き出し。",
+  "b1.p": "提出済み・採点済み・未提出を Moodle から取得し締切順に整理。Apple / Google カレンダーへもワンクリック書き出し。",
   "b2.h": "お知らせは整理済み。",
   "b2.p": "ユニット別・未読優先で、試験・課題・資料・成績に自動分類。",
-  "b3.h": "今週のスライドを、ワンクリックで。",
-  "b3.p": "「ユニット / 週」フォルダに自動で保存し、進捗をリアルタイム表示。",
-  "b4.h": "出典を示す AI アシスタント。",
-  "b4.p": "週ごとのアクションカードと、スライドのページまで示す回答。自分の API キーやローカルモデルで動作。",
-  "b5.h": "19 のキャンパスサイトを一覧に。",
-  "b5.p": "学生ポータル、WES、Allocate+、Special Consideration など。それぞれにわかりやすい説明付き。",
-  "b6.h": "軽くて速く、オフラインでも。",
-  "b6.p": "ネイティブアプリなので軽快。変わった部分だけを同期し、Wi-Fi がなくても使えます。",
+  "b3.h": "週別スライドを、オフラインでも。",
+  "b3.p": "「ユニット / Week N」フォルダに自動整理して保存。重複スキップとローカル全文検索に対応。",
+  "b4.h": "AI コックピット＆Panopto 5 分キャッチアップ。",
+  "b4.p": "長い Panopto 録画を [MM:SS] ジャンプ付き 5 分要約に凝縮。ルーブリック事前チェック・試験対策・出典付き Q&A を自分の API キーまたはローカル Ollama で。",
+  "b5.h": "19 のキャンパスサイト＋Handbook。",
+  "b5.p": "学生ポータル、WES、Allocate+、Special Consideration、各ユニットの Handbook までわかりやすい説明付きで一覧化。",
+  "b6.h": "Ctrl+K ローカルスライド全文検索。",
+  "b6.p": "保存した PDF・PPTX・DOCX スライドの中身をツールバーから高速検索。Wi-Fi がなくても快適に使えます。",
   "priv.k": "プライバシー",
   "priv.h": "データは、あなたのパソコンだけに。",
   "priv.p": "Muster にはサーバーがありません。Monash の公式ページでサインインし、集めた内容はすべてお使いのデバイスにだけ保存されます。",
@@ -621,9 +644,9 @@ footer strong{color:var(--ink)}
   "how.1h": "ダウンロード",
   "how.1p": "お使いの OS 用をインストール。Windows や macOS の通常の警告が出たら、実行を許可してください。",
   "how.2h": "Monash でサインイン",
-  "how.2p": "Moodle と同じ公式ログインページ。MFA もいつも通り。",
+  "how.2p": "Moodle と同じ公式 SSO ログイン（MFA 対応）。バックグラウンドで静かに同期し、進捗をリアルタイム表示します。",
   "how.3h": "以上です",
-  "how.3p": "ユニット・締切・試験・成績がそろい、その後も自動で最新に保たれます。",
+  "how.3p": "時間割・ユニット・締切・試験・成績がそろい、その後も自動で最新に保たれます。",
   "faq.h": "よくある質問",
   "cta.h": "Muster を始めよう。",
   "cta.p": "Monash の学生は無料。Windows・macOS・Linux に対応。"
@@ -661,9 +684,9 @@ footer strong{color:var(--ink)}
   "foot.sec": "보안 정책",
   "foot.noncom": "<strong>상업적 이용은 금지됩니다.</strong> 본 소프트웨어는 개인의 비상업적 용도로만 사용할 수 있습니다. 본 라이선스 및 이용 약관을 위반한 경우, 그로 인해 발생하는 모든 법적 책임은 이용자 본인이 부담하며 원작자는 어떠한 책임도 지지 않습니다.",
   "foot.legal": "Muster는 Poetrynan이 독자적으로 개발한 소스 공개 개인 학습 도구입니다. <strong>Monash University나 Moodle의 공식 제품이 아닙니다.</strong> 양측과 아무 관련이 없습니다. “Monash”는 Monash University의 상표이며 여기서는 식별 목적으로만 사용합니다.<br />© 2026 Poetrynan · 소속 학부의 IT 이용 약관과 저작권 규정을 준수해 주십시오.",
-  "meta.title": "Muster — Moodle의 모든 것, 하나의 창에",
-  "hero.tag": "Moodle의 모든 것, 하나의 창에.",
-  "hero.lead": "Monash 계정으로 한 번만 로그인하세요. 모든 과목의 마감·시험·성적·강의 자료·공지가 한곳에 모이고, 데이터는 내 컴퓨터에만 저장됩니다.",
+  "meta.title": "Muster — Moodle과 시간표를, 하나의 창에",
+  "hero.tag": "Moodle과 시간표를, 하나의 창에.",
+  "hero.lead": "Monash 계정으로 한 번만 로그인하세요. 주간 시간표·마감·시험·성적·강의 자료·녹화 5분 요약·공지가 하나의 Liquid Glass 창에 모이고, 데이터는 내 컴퓨터에만 저장됩니다.",
   "fact.1v": "무료",
   "fact.1l": "가입도 구독도 필요 없음",
   "fact.2v": "로컬",
@@ -672,27 +695,31 @@ footer strong{color:var(--ink)}
   "fact.3l": "모든 코드를 GitHub에서",
   "fact.4v": "3개 플랫폼",
   "fact.4l": "Windows · macOS · Linux",
-  "grade.k": "성적 내역",
-  "grade.h": "합격까지 몇 점 남았는지, 한눈에.",
-  "grade.p": "과목별 성적을 평가 카테고리로 나누어 지금까지 받은 점수를 합산하고, 50%에 도달하려면 남은 평가에서 평균 몇 점이 필요한지 알려 줍니다.",
-  "grade.n": "그림은 예시 데이터입니다. 허들 요건은 포함되지 않으니 Unit Information에서 확인하세요.",
+  "grade.k": "성적 · 시뮬레이션 · WAM",
+  "grade.h": "P·C·D·HD까지 몇 점 남았는지, 한눈에.",
+  "grade.p": "목표 등급을 P (50%)·C (60%)·D (70%)·HD (80%)로 전환하고 What-If 슬라이더로 남은 시험 점수를 시뮬레이션하세요. Monash WAM·4.0 GPA 계산기와 과목 Handbook 바로가기도 제공합니다.",
+  "grade.n": "그림은 예시 데이터입니다. What-If 시뮬레이션은 로컬에서만 동작하며 공식 최종 성적과 WAM은 WES에서 확인하세요.",
+  "tt.k": "주간 시간표",
+  "tt.h": "Allocate+ 시간표를, 한눈에 보는 주간 그리드로.",
+  "tt.p": "Monash 학생 포털에서 자동 동기화되며 Allocate+ .ics 구독도 지원합니다. 다음 수업 카운트다운, 강의실 위치, 시간표 충돌 표시와 Apple·Google 캘린더용 .ics 내보내기까지 한 번에.",
+  "tt.n": "그림은 예시 시간표입니다. 학생 포털 자동 동기화와 Allocate+ .ics 가져오기를 모두 지원합니다.",
   "exam.k": "시험 일정",
   "exam.h": "시험 일정, 이미 와 있습니다.",
   "exam.p": "Monash 학생 포털에서 공식 시험 일정을 읽어 날짜·시간·시험장·좌석을 보여 주고, 변경 사항도 자동으로 확인합니다.",
   "bento.k": "그 밖에",
   "bento.h": "나머지 일도, 알아서.",
-  "b1.h": "실제 제출 상태.",
-  "b1.p": "제출·채점·미제출 여부를 Moodle에서 그대로 가져와 마감순으로 정리.",
+  "b1.h": "실제 제출 상태와 .ics 내보내기.",
+  "b1.p": "제출·채점·미제출 여부를 Moodle에서 그대로 가져와 마감순으로 정리하고 Apple·Google 캘린더로 바로 내보냅니다.",
   "b2.h": "공지, 이미 정리됨.",
   "b2.p": "과목별·안 읽은 순으로, 시험·과제·자료·성적으로 자동 분류.",
-  "b3.h": "이번 주 자료, 클릭 한 번으로.",
-  "b3.p": "「과목 / 주차」 폴더로 자동 정리하고 진행률을 실시간 표시.",
-  "b4.h": "출처를 밝히는 AI 어시스턴트.",
-  "b4.p": "주간 할 일 카드와 슬라이드 페이지까지 짚어 주는 답변. 내 API 키나 로컬 모델로 동작.",
-  "b5.h": "캠퍼스 사이트 19개를 한 목록에.",
-  "b5.p": "학생 포털, WES, Allocate+, Special Consideration 등 사이트마다 쉬운 설명 제공.",
-  "b6.h": "가볍고 빠르고, 오프라인에서도.",
-  "b6.p": "네이티브 앱이라 가볍고, 바뀐 부분만 동기화하며, 와이파이 없이도 동작합니다.",
+  "b3.h": "주차별 강의 자료, 오프라인 준비 끝.",
+  "b3.p": "「과목 / Week N」 폴더로 자동 정리하고 중복 건너뛰기와 로컬 전문 검색을 지원합니다.",
+  "b4.h": "AI 콕핏 & Panopto 5분 녹화 요약.",
+  "b4.p": "긴 Panopto 강의 녹화를 [MM:SS] 바로가기 칩이 달린 5분 요약으로 정리. 루브릭 사전 점검, 시험 벼락치기, 출처 표시 Q&A까지 내 API 키나 로컬 Ollama로.",
+  "b5.h": "캠퍼스 사이트 19개 + Handbook.",
+  "b5.p": "학생 포털, WES, Allocate+, Special Consideration과 과목 Handbook 페이지까지 쉬운 설명과 함께 한 목록에.",
+  "b6.h": "Ctrl+K 오프라인 슬라이드 검색.",
+  "b6.p": "다운로드한 PDF·PPTX·DOCX 강의 자료 본문을 툴바에서 바로 로컬 검색 — 빠르고 와이파이 없이도 동작합니다.",
   "priv.k": "개인정보",
   "priv.h": "데이터는 내 컴퓨터에만.",
   "priv.p": "Muster에는 서버가 없습니다. Monash 공식 페이지에서 로그인하고, 수집한 모든 내용은 내 기기에만 저장됩니다.",
@@ -706,9 +733,9 @@ footer strong{color:var(--ink)}
   "how.1h": "다운로드",
   "how.1p": "사용하는 OS용으로 설치하세요. Windows나 macOS의 일반 보안 경고가 나오면 실행을 허용하면 됩니다.",
   "how.2h": "Monash로 로그인",
-  "how.2p": "Moodle과 같은 공식 로그인 페이지, MFA도 그대로.",
+  "how.2p": "Moodle과 같은 공식 SSO 로그인(MFA 포함). 백그라운드에서 조용히 동기화되며 진행률을 실시간으로 보여 줍니다.",
   "how.3h": "끝",
-  "how.3p": "과목·마감·시험·성적이 준비되고, 이후에는 자동으로 최신 상태를 유지합니다.",
+  "how.3p": "시간표·과목·마감·시험·성적이 준비되고, 이후에는 자동으로 최신 상태를 유지합니다.",
   "faq.h": "자주 묻는 질문",
   "cta.h": "Muster 시작하기.",
   "cta.p": "Monash 학생은 무료. Windows·macOS·Linux 지원."

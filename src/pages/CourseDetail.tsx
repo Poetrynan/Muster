@@ -17,6 +17,7 @@ import {
   Loader2,
   ChevronsUp,
   ChevronsDown,
+  Sparkles,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -43,7 +44,9 @@ import { useAppStore } from "../stores/useAppStore";
 import { backgroundSyncCovers } from "../services/backgroundSync";
 import { DownloadCenter } from "../components/DownloadCenter";
 import { DownloadProgressRing } from "../components/ui/download-progress-ring";
-import { downloadFile } from "../services/api";
+import { downloadFile, openPanoptoViewer } from "../services/api";
+import { RecordingCatchUpDialog } from "../components/RecordingCatchUpDialog";
+import { phase3Copy } from "../lib/phase3Copy";
 import { batchDownload } from "../services/batchDownload";
 import { isDownloadableUrl } from "../lib/utils";
 import { showToast } from "../components/ui/toast";
@@ -126,7 +129,7 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
   // (failure, or a course outside this run) the on-demand fetches below take over.
   const syncRunning = useAppStore((s) => s.syncStatus.isRunning);
   const awaitingSync = syncRunning && backgroundSyncCovers(courseId);
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const [fetchingResources, setLoadingResources] = useState(false);
   const [fetchingContacts, setLoadingContacts] = useState(false);
   const [contacts, setContacts] = useState<CourseContact[]>(cachedContacts ?? []);
@@ -142,6 +145,8 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
   const [fetchingRecordings, setLoadingRecordings] = useState(false);
   const [recordings, setRecordings] = useState<Recording[]>(cachedRecordings ?? []);
   const [recordingsError, setRecordingsError] = useState<string | null>(null);
+  const [catchUpRecording, setCatchUpRecording] = useState<Recording | null>(null);
+  const recordingSummaries = useAppStore((s) => s.recordingSummaries);
   // Distinguish "fetched and empty" from "never fetched", so an empty cache isn't
   // refetched on every tab switch; the full sync marks it loaded even when a course
   // has no recordings at all.
@@ -1479,30 +1484,58 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
                     </button>
                   </div>
                 )}
-                {recordings.map((rec) => (
-                  <Card key={rec.id} className="card-hover">
-                    <CardContent className="flex items-center gap-4 p-4">
-                      <Video className="w-5 h-5 text-purple-500" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{rec.title}</p>
-                        {rec.duration && (
-                          <p className="text-sm text-muted-foreground">
-                            {t("course.recordings.duration", { duration: rec.duration })}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleOpenInBrowser(rec.url)}
-                        title={t("course.recordings.open")}
-                        aria-label={t("course.recordings.open")}
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
+                {recordings.map((rec) => {
+                  const recCopy = phase3Copy(lang).recording;
+                  const hasCachedBrief = Boolean(recordingSummaries[rec.url]);
+                  const isPanopto = /panopto\.(com|eu|ap)/i.test(rec.url);
+                  return (
+                    <Card key={rec.id} className="card-hover">
+                      <CardContent className="flex items-center gap-4 p-4 flex-wrap sm:flex-nowrap">
+                        <Video className="w-5 h-5 text-purple-500 shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <p className="font-medium truncate">{rec.title}</p>
+                            {hasCachedBrief && (
+                              <Badge variant="secondary" className="text-[10px] shrink-0">
+                                {recCopy.cachedBadge}
+                              </Badge>
+                            )}
+                          </div>
+                          {rec.duration && (
+                            <p className="text-sm text-muted-foreground">
+                              {t("course.recordings.duration", { duration: rec.duration })}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Button
+                            type="button"
+                            variant={hasCachedBrief ? "secondary" : "outline"}
+                            size="sm"
+                            className="h-8 px-3 text-xs gap-1.5"
+                            onClick={() => setCatchUpRecording(rec)}
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                            {recCopy.catchUpBtn}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() =>
+                              isPanopto
+                                ? void openPanoptoViewer(rec.url, rec.title)
+                                : handleOpenInBrowser(rec.url)
+                            }
+                            title={t("course.recordings.open")}
+                            aria-label={t("course.recordings.open")}
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
                 {!loadingRecordings && !recordingsError && recordings.length === 0 && (
                   <div className="text-center py-12 text-muted-foreground">
                     <Video className="w-12 h-12 mx-auto mb-4" />
@@ -1614,6 +1647,15 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
           </div>
         </div>
       </Dialog>
+
+      <RecordingCatchUpDialog
+        open={catchUpRecording !== null}
+        onClose={() => setCatchUpRecording(null)}
+        courseId={courseId}
+        courseName={course?.fullName || course?.shortName || t("course.courseNumber", { id: courseId })}
+        courseCode={course?.shortName?.match(/[A-Z]{3}\d{4}/i)?.[0]?.toUpperCase()}
+        recording={catchUpRecording}
+      />
     </div>
   );
 }
