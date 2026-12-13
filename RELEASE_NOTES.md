@@ -1,3 +1,30 @@
+# Muster v0.6.0
+
+## Download
+
+| Platform | File |
+|---|---|
+| 🪟 Windows (recommended) | [Muster_0.6.0_x64-setup.exe](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_x64-setup.exe) |
+| 🪟 Windows (MSI) | [Muster_0.6.0_x64_en-US.msi](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_x64_en-US.msi) |
+| 🍏 macOS Apple Silicon | [Muster_0.6.0_aarch64.dmg](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_aarch64.dmg) |
+| 🍏 macOS Intel | [Muster_0.6.0_x64.dmg](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_x64.dmg) |
+| 🐧 Linux (AppImage) | [Muster_0.6.0_amd64.AppImage](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_amd64.AppImage) |
+| 🐧 Linux (Debian/Ubuntu) | [Muster_0.6.0_amd64.deb](https://github.com/Poetrynan/Muster/releases/download/v0.6.0/Muster_0.6.0_amd64.deb) |
+| 🏹 Arch Linux (AUR) | `muster-bin` |
+
+On Windows prefer the `-setup.exe`. On macOS you will need to allow the app on first launch (it is not notarised). On Linux, download the `.AppImage` (make executable and run) or install the `.deb` package.
+
+## Highlights
+
+- **Allocate+ Weekly Timetable (`Timetable`)**: Dedicated Week Grid & Agenda workspace auto-synced from the Monash Student Portal, with full Allocate+ `.ics` subscription/file import, live current/next-class countdown card, room locations, clash alerts, and one-click `.ics` export to Apple or Google Calendar.
+- **Panopto 5-Minute Lecture Catch-Up**: Fetch Panopto captions silently in the background (with `.srt` / `.vtt` fallback), automatically link downloaded slides for that week, and stream a structured 5-minute brief with clickable `[MM:SS]` jump links straight back to Panopto.
+- **Grade Targets, What-If Simulator, WAM & 4.0 GPA Calculator & Handbook Links**: Switch target bands across **P (50%) / C (60%) / D (70%) / HD (80%)**, drag interactive What-If sliders on upcoming assessments, estimate Monash WAM & 4.0 GPA, and open the matching year's Monash Handbook unit page in one click.
+- **Cmd/Ctrl+K Offline Local Slide Search & AI Study Cockpit**: Full-text search downloaded PDF, PPTX, DOCX and TXT slides offline from the toolbar; plus Rubric Pre-Check, Exam Cram, one-click AI provider presets with local Ollama auto-detection, and local token/cost tracking.
+- **Redesigned UI, Instant Single-RTT Startup & Background SSO Progress**: Glisse UI overhaul with smooth scrolling, cached profile + single-RTT startup session probe (zero flash into Dashboard when signed out), and silent background SSO login with a 6-stage real-time progress bar.
+- **Reliability & CI Fixes**: Fixed truncated course names overwriting semester-tagged titles during incremental sync, fixed cross-semester thesis units prematurely hiding current-term courses during semester breaks, added dismissible error banners and timetable sync toasts, and upgraded GitHub CI workflows to `@v7` with automated test gates.
+
+---
+
 # Muster v0.5.10
 
 ## Download

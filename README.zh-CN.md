@@ -17,7 +17,7 @@
   <a href="https://poetrynan.github.io/Muster/"><img src="https://img.shields.io/badge/官网直达-poetrynan.github.io%2FMuster-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="官方网站"></a>
   <a href="https://github.com/Poetrynan/Muster/stargazers"><img src="https://img.shields.io/github/stars/Poetrynan/Muster?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Stars"></a>
   <a href="https://github.com/Poetrynan/Muster"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a>
-  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.5.10-38bdf8?style=for-the-badge" alt="Version"></a>
+  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.6.0-38bdf8?style=for-the-badge" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-38bdf8?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
@@ -31,56 +31,59 @@
 >
 > Muster 仅供个人非商业学习使用。若违反许可协议与使用条款（包括但不限于私自售卖本软件、违反所在院校政策），由此产生的一切法律责任由使用者自行承担，与原作者无关。
 
-Muster 是一款面向学生的桌面应用，把散落在 Moodle 各处的课程、作业、截止日期、测验、公告与资料聚合到一个清爽的仪表盘里——从此不再错过任何截止。
+Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monash 学生桌面助手，将 Moodle 与 Monash 学生门户聚合到一处——每周 Allocate+ 课表、作业与截止日期、考试安排、成绩与 WAM 试算、公告、本地课件检索与 Panopto 5 分钟补课摘要全部一窗掌控，离线同样可用。
 
 ## ✨ 核心亮点
 
-### 📅 统一截止日历
-把所有课程的作业、测验、考试截止时间汇总到一条时间线，按 **今天 / 未来 7 天 / 本月** 分组展示。再也不用挨个课程翻 Moodle 找截止日期。
-> 举个例子：扫一眼就知道——Quiz 1 还有 3 天，AT3 还有 2 周。
+### 📅 液态玻璃仪表盘与统一截止日历
+全新 Glisse 液态玻璃视觉与分组侧边栏，支持快速验证启动与后台静默 SSO 登录进度条。所有课程的作业、测验、考试截止时间汇总到一条时间线（**今天 / 未来 7 天 / 本月**），并支持一键导出 `.ics` 到 Apple / Google 日历。
+> 举个例子：扫一眼首页就知道——Quiz 3 还有 2 天截止、下节课 25 分钟后开始、期末考还有 10 天。
 
-<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster 仪表盘：截止时间汇总、考试时间表与成绩进度" width="840"></p>
+<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster 液态玻璃仪表盘：截止时间汇总、考试时间表、WAM 计算器与成绩进度" width="840"></p>
 
-### 🎓 考试时间表与成绩拆分
-考试安排直接来自 Monash 学生门户：日期、时间、考场、座位号，还有倒计时，并且自动检查更新。成绩按考核类别拆开，显示已经拿到多少分，以及剩下的考核还需要拿多少才能到 50% 及格。
-> 举个例子：「还差 8.5%：剩余 47.5% 平均需拿到 17.9%」——进度条每种颜色都有图例说明。
+### 🗓️ Allocate+ 专属每周课程表
+内置独立的 **课程表** 视图（支持 **周视图** 与 **日程列表** 切换），自动从 Monash 学生门户同步排课，并支持导入/订阅 Allocate+ `.ics` 链接与文件。配备正在上课 / 下节课实时倒计时卡片、教室位置、撞课提示与一键导出 `.ics`。
+> 举个例子：打开课表即可按颜色查看周一至周五全周排课，点一下直达对应课程资料，或一键导出到手机日历。
 
-<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成绩拆分：按考核类别显示已得分与及格还差多少" width="840"></p>
+<p align="center"><img src="assets/preview/timetable.svg" alt="Muster Allocate+ 每周课程表：彩色周视图网格、下一节课倒计时、教室位置与 .ics 同步" width="840"></p>
 
-### 🔔 智能提醒
-截止前系统通知；新资料同步、新公告发布、成绩发布都会提醒。提前几天提醒由你定（1 / 3 / 7 天）。
-> 举个例子：你在忙别的事，通知弹出"Applied Task AT3 —— 3 天后截止"。
+### 🎓 考试时间表、目标成绩、What-If 模拟与 WAM / GPA 计算器
+考试安排直接来自 Monash 学生门户（日期、时间、考场、座位号与倒计时）并自动检查更新。成绩拆分面板支持自由切换 **P (50%) / C (60%) / D (70%) / HD (80%)** 目标档位、用交互式 **What-If** 滑块试算未出分考核、内置 **Monash WAM 与 4.0 GPA 计算器**，并可一键跳转对应年份的 **Monash Handbook** 官方页面。
+> 举个例子：把目标切到 `D 70`，把期末考滑块拖到 `68%`，即可实时看到 `预计 72.1% (D)`——所有试算都在本地完成，绝不改动 Moodle。
+
+<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成绩拆分：P/C/D/HD 目标切换、What-If 交互模拟、预计等级与 Handbook 直达" width="840"></p>
+
+### 🎬 Panopto 5 分钟录播补课与 AI 学习驾驶舱
+没时间看 2 小时录播？Muster 可在后台静默拉取 Panopto 字幕（同时支持手动上传/粘贴 `.srt` / `.vtt` 兜底），自动关联同周已下载的本地课件，流式生成结构化 **5 分钟补课摘要**，并提供可点击直跳 Panopto 对应时间点的 **`[MM:SS]` 跳转标签**。AI 学习驾驶舱还内置 **每周行动卡片**、**Rubric 作业预审**、**考前速成（Exam Cram）**、精确到页码的课件问答、主流 AI 服务商一键预设 + **本地 Ollama 自动检测**，以及本地 Token/费用统计。
+> 举个例子：点击摘要中的 `[38:05] Secrets Trap` 标签，浏览器直接跳转到 Panopto 录播第 38 分 05 秒开始播放。
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 学习驾驶舱：每周行动卡片、Panopto 5 分钟录播补课跳转、Rubric 预审与考前速成" width="840"></p>
+
+### 🔍 Cmd/Ctrl+K 本地课件全文检索与下载管理器
+课件（PDF / PPTX / 文件夹）单文件或批量下载均自动按 `<课程代码>/Week N/<文件>` 精确分目录存放，具备实时进度圆环、速度显示、增量去重跳过（`skipExisting`）与一键打开文件夹。下载完成后，在任意页面按下 **`Cmd/Ctrl+K`** 即可离线对本地 **PDF、PPTX、DOCX、TXT** 课件正文进行毫秒级全文搜索。
+> 举个例子：按 `Ctrl+K` 输入 `IAM role`，断网状态也能瞬间定位到对应课件和所在周次。
+
+<p align="center"><img src="assets/preview/downloads.svg" alt="Muster 下载管理器与 Ctrl+K 本地课件检索：按周分目录与实时进度" width="680"></p>
 
 ### 📄 作业追踪
-作业按截止日期排序，显示 Moodle 的**真实提交状态**（已提交 / 已评分 / 待处理）。上学期的遗留自动归档到"历史课程"，不再用红色警示打扰你。
+作业按截止日期排序，显示 Moodle 的**真实提交状态**（已提交 / 已评分 / 待处理），并支持一键导出 `.ics` 截止日程。上学期的遗留自动归档到「历史课程」，不再打扰当前学期。
 > 举个例子：进度条只统计真实可追踪的作业，数字是诚实的。
 
-<p align="center"><img src="assets/preview/assignments.svg" alt="Muster 作业列表：来自 Moodle 的真实提交状态" width="840"></p>
+<p align="center"><img src="assets/preview/assignments.svg" alt="Muster 作业列表：来自 Moodle 的真实提交状态与 .ics 导出" width="840"></p>
 
-### 🗂️ 公告智能分类
-公告自动识别类型（作业 / 测验 / 考试 / 资料 / 成绩），按课程分组、未读优先，一键类型筛选。不再面对一堵平铺的消息墙。
-> 举个例子：点一下"考试"，所有课程的通知里和考试相关的全出来了。
+### 🗂️ 公告智能分类与 🔔 智能提醒
+公告自动识别类型（作业 / 测验 / 考试 / 资料 / 成绩），按课程分组、未读优先，一键类型筛选。支持自定义提前 1 / 3 / 7 天桌面通知提醒，新资料、新公告、新成绩发布第一时间知晓。
+> 举个例子：点一下「考试」，所有课程的通知里和考试相关的全出来了。
 
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster 通知中心：公告自动分类并按课程分组" width="840"></p>
 
-### 📥 下载管理器与精确按周分目录
-课件（PDF / 幻灯片 / 文件夹）无论是单文件还是批量，均自动按 `<课程代码>/Week N/<文件>` 精确分目录存放。支持实时下载进度圆环、速度显示、秒级增量跳过（`skipExisting`）与一键打开文件夹。没网也能复习。
-> 举个例子：坐长途飞机前，一键点击「下载本课全部资料」，所有课件自动按 `Week 1`、`Week 2` 分门别类整理妥当。
+### 🧭 校园导航目录
+精选 **19 个 Monash 高频校园网站**——学生门户、WES、Allocate+、Ed、eAssessments、Special Consideration（特批延期）、缴费页面、马来西亚校区服务台、图书馆与社团等，分五大类展示并附带中文/四语简明说明，搜索即达、一键打开。
+> 举个例子：点击「Special Consideration」卡片右上角说明图标，立即看懂病假延期与期末缓考的申请条件和流程。
 
-<p align="center"><img src="assets/preview/downloads.svg" alt="Muster 下载管理器：实时进度与速度" width="640"></p>
-
-### 🔄 应用内自动静默更新
-应用启动时自动检测 GitHub Releases 新版本，后台安全静默下载安装包并支持断点重试，一键无缝完成原地更新。
-
-### 🤖 AI 课程总结
-一键总结本周资料、作业和公告——**流式输出**（文字实时逐段出现）+ 完整 Markdown 渲染。总结语言跟随你的界面语言。
-> 举个例子：打开课程点"生成"，得到结构化总结：课程概览 → 资源要点 → 作业与测验 → 待办建议。
-
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 课程总结：流式输出并完整渲染 Markdown" width="760"></p>
-
-### 🔒 隐私优先
-所有数据只留在本机。认证直接走 Monash Okta SSO——从不存储明文密码，会话 Cookie 由操作系统凭据库保护。
-> 举个例子：卸载应用后，没有任何你的数据残留在服务器上。
+### 🔄 应用内静默更新与 🔒 隐私优先
+启动时自动检查 GitHub Releases 新版本，后台安全下载并一键无缝更新。所有数据仅保存在本机：登录认证直连 Monash Okta SSO（默认后台静默执行并展示实时进度，仅在需要输入密码或 Duo MFA 时弹出官方页面），绝不保存明文密码，会话凭据由操作系统凭据库加密保护。
+> 举个例子：卸载应用后，没有任何你的数据残留在任何服务器上。
 
 
 ## 🚀 快速上手
@@ -88,10 +91,10 @@ Muster 是一款面向学生的桌面应用，把散落在 Moodle 各处的课�
 > **支持平台**：Muster 支持 **Windows 10 / 11 (64位)**、**macOS 12+ (Apple Silicon 与 Intel 芯片)** 以及 **Linux (AppImage, .deb, AUR)**。
 
 1. 在 [Releases](https://github.com/Poetrynan/Muster/releases) 页面或[官方网站](https://poetrynan.github.io/Muster/)下载适合你系统的安装包：
-   - **Windows**：`Muster_0.5.10_x64-setup.exe`（或 `.msi`）
-   - **macOS (Apple Silicon M1/M2/M3/M4)**：`Muster_0.5.10_aarch64.dmg`
-   - **macOS (Intel)**：`Muster_0.5.10_x64.dmg`
-   - **Linux (x86_64)**：`Muster_0.5.10_amd64.AppImage`（或 `Muster_0.5.10_amd64.deb`，Arch 用户可通过 AUR 安装 `muster-bin`）
+   - **Windows**：`Muster_0.6.0_x64-setup.exe`（或 `.msi`）
+   - **macOS (Apple Silicon M1/M2/M3/M4)**：`Muster_0.6.0_aarch64.dmg`
+   - **macOS (Intel)**：`Muster_0.6.0_x64.dmg`
+   - **Linux (x86_64)**：`Muster_0.6.0_amd64.AppImage`（或 `Muster_0.6.0_amd64.deb`，Arch 用户可通过 AUR 安装 `muster-bin`）
 2. 打开客户端，点击登录并使用你的 Monash 学生账号完成认证（Okta SSO）。
 3. 点击 **同步 Moodle 数据** —— 所有课程、作业、课件和通知将自动拉取到本地。
 

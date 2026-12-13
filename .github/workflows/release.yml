@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g., v0.5.10)"
+        description: "Release tag (e.g., v0.6.0)"
         required: true
-        default: "v0.5.10"
+        default: "v0.6.0"
       platform:
         description: "Platforms to build"
         required: true
@@ -40,7 +40,7 @@ jobs:
       source-sha: ${{ steps.release.outputs.source-sha }}
       published: ${{ steps.release.outputs.published }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve the source and find or create the release
         id: release
@@ -186,7 +186,7 @@ jobs:
 
       - name: Checkout repository
         if: ${{ steps.public-assets.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == matrix.id) }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare-release.outputs.source-sha }}
 
@@ -208,7 +208,7 @@ jobs:
 
       - name: Setup Node.js
         if: ${{ steps.public-assets.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == matrix.id) }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: "npm"
@@ -268,7 +268,7 @@ jobs:
     needs: [prepare-release, build-and-release]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Generate and verify latest.json for every supported platform
         env:

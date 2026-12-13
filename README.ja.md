@@ -17,7 +17,7 @@
   <a href="https://poetrynan.github.io/Muster/"><img src="https://img.shields.io/badge/公式サイト-poetrynan.github.io%2FMuster-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="公式サイト"></a>
   <a href="https://github.com/Poetrynan/Muster/stargazers"><img src="https://img.shields.io/github/stars/Poetrynan/Muster?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Stars"></a>
   <a href="https://github.com/Poetrynan/Muster"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a>
-  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.5.10-38bdf8?style=for-the-badge" alt="Version"></a>
+  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.6.0-38bdf8?style=for-the-badge" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-38bdf8?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
@@ -31,56 +31,59 @@
 >
 > Muster は個人・非商用の学習用途でのみ提供されます。ライセンスまたは利用規約に違反した場合（本ソフトウェアの有償販売や所属機関の方針違反を含みますがこれらに限りません）、生じたいかなる法的責任も利用者自身が負うものとし、原作者は一切の責任を負いません。
 
-Muster は学生向けのデスクトップアプリです。Moodle に散らばったコース・課題・締切・小テスト・お知らせ・資料をひとつのダッシュボードに集約し、締切を逃しません。
+Muster は、**Glisse Liquid Glass** デザインを採用した Monash 学生向けネイティブデスクトップアプリです。Moodle と Monash 学生ポータルをひとつに統合し、Allocate+ 週間時間割・締切・試験・成績と WAM・お知らせ・ローカルスライド検索・Panopto 録画 5 分キャッチアップをオフライン対応のウィンドウに集約します。
 
 ## ✨ 主な特長
 
-### 📅 統一締切カレンダー
-全コースの課題・小テスト・試験の締切を一本のタイムラインに統合し、**今日 / 今後7日 / 今月** にグループ化。コースページを一つずつ確認する必要はありません。
-> 例：一目で「Quiz 1 は3日後、AT3 は2週間後」と分かります。
+### 📅 Liquid Glass ダッシュボード＆統一締切カレンダー
+グループ化されたサイドバーと軽快な起動検証、進捗バー付きバックグラウンド SSO ログインを搭載。全コースの課題・小テスト・試験締切を **今日 / 今後 7 日 / 今月** に統合し、ワンクリックで Apple / Google カレンダー（`.ics`）へ書き出せます。
+> 例：一目で「Quiz 3 は 2 日後、次の授業は 25 分後、期末試験は 10 日後」と分かります。
 
-<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster ダッシュボード：締切・試験日程・成績の進捗を表示" width="840"></p>
+<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster Liquid Glass ダッシュボード：締切・試験日程・WAM 計算・成績の進捗を表示" width="840"></p>
 
-### 🎓 試験日程と成績の内訳
-試験日程は Monash の学生ポータルから直接取得：日付・時間・試験会場・座席番号をカウントダウン付きで表示し、自動でチェックします。成績は評価カテゴリごとに分けて、これまでの獲得点と、合格ライン 50% までに残りの課題で必要な点数を表示します。
-> 例：「あと 8.5%：残り 47.5% で平均 17.9% が必要」——バーの色はすべて凡例で説明されます。
+### 🗓️ Allocate+ 週間時間割
+Monash 学生ポータルから自動同期する専用の **時間割** ビュー（週間グリッド / アジェンダ切替対応）。Allocate+ の `.ics` 購読リンクやファイル読み込みにも対応し、次の授業カウントダウン・教室表示・重複アラート・`.ics` エクスポートを備えています。
+> 例：月〜金の色分け時間割からそのままコース資料へ移動したり、1 週間分をスマホのカレンダーへ書き出せます。
 
-<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成績の内訳：評価カテゴリ別の獲得点と合格までに必要な点数" width="840"></p>
+<p align="center"><img src="assets/preview/timetable.svg" alt="Muster Allocate+ 週間時間割：色分けグリッド・次の授業カウントダウン・教室・.ics 同期" width="840"></p>
 
-### 🔔 スマート通知
-締切前のシステム通知に加え、新資料・新お知らせ・成績公開も通知。リマインド時期（1/3/7日前）は自由に設定できます。
-> 例：他の作業中に「Applied Task AT3 — 3日後に締切」と通知が届きます。
+### 🎓 試験日程・目標成績・What-If シミュレーター・WAM / GPA 計算
+試験日程は Monash 学生ポータルから自動取得（日付・時間・会場・座席・カウントダウン）。成績内訳では **P (50%) / C (60%) / D (70%) / HD (80%)** の目標を切り替え、**What-If スライダー**で未採点試験の点数を試算。**Monash WAM・4.0 GPA 計算機**と公式 **Monash Handbook** へのワンクリックリンクも搭載しています。
+> 例：目標を `D 70` に切り替え、Final Exam を `68%` に動かすと即座に `Projected: 72.1% (D)` を算出。Moodle には一切書き込まずローカル完結です。
+
+<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成績内訳：P/C/D/HD 目標切替・What-If スライダー・Handbook リンク" width="840"></p>
+
+### 🎬 Panopto 5 分録画キャッチアップ＆AI 学習コックピット
+2 時間の講義録画をすべて見返す時間がないときも、Muster がバックグラウンドで Panopto 字幕を自動取得（`.srt` / `.vtt` 手動読み込みフォールバック対応）し、該当週のローカルスライドと組み合わせて **`[MM:SS]` クリックジャンプ付き 5 分要約**を生成します。さらに **週間アクションカード**、**ルーブリック事前チェック**、**試験直前まとめ（Exam Cram）**、出典付き Q&A、主要 AI プリセット＋**ローカル Ollama 自動検出**、ローカル使用量トラッカーを備えています。
+> 例：要約内の `[38:05] Secrets Trap` をクリックすると、Panopto の該当箇所から直接再生できます。
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI コックピット：週間アクションカード・Panopto 5 分要約ジャンプ・ルーブリックチェック・試験対策" width="840"></p>
+
+### 🔍 Cmd/Ctrl+K ローカルスライド全文検索＆ダウンロードマネージャー
+講義資料（PDF / スライド / フォルダ）を `<コースコード>/Week N/<ファイル>` へ自動整理してダウンロード（進捗リング・速度表示・重複スキップ `skipExisting` 対応）。保存後は **`Cmd/Ctrl+K`** でローカルの **PDF / PPTX / DOCX / TXT** 本文をオフライン高速検索できます。
+> 例：`Ctrl+K` で `IAM role` と入力するだけで、Wi-Fi なしでも該当スライドを即座に見つけられます。
+
+<p align="center"><img src="assets/preview/downloads.svg" alt="Muster ダウンロードマネージャー＆Ctrl+K ローカルスライド検索" width="680"></p>
 
 ### 📄 課題トラッキング
-締切順に並んだ課題リストに Moodle の**実際の提出状況**（提出済み/採点済み/未対応）を表示。過去学期の課題は自動アーカイブされ、邪魔になりません。
+締切順に並んだ課題リストに Moodle の**実際の提出状況**（提出済み / 採点済み / 未対応）を表示し、`.ics` 書き出しにも対応。過去学期の課題は自動アーカイブされ、邪魔になりません。
 > 例：進捗バーは提出状況が追跡できる課題だけを数えるので、正直な数字です。
 
-<p align="center"><img src="assets/preview/assignments.svg" alt="Muster 課題リスト：Moodle の実際の提出状況を表示" width="840"></p>
+<p align="center"><img src="assets/preview/assignments.svg" alt="Muster 課題リスト：Moodle の実際の提出状況と .ics 書き出し" width="840"></p>
 
-### 🗂️ お知らせの自動分類
-お知らせを自動判別（課題/小テスト/試験/資料/成績）し、コースごとに整理、未読優先、ワンタップのタイプフィルター。
+### 🗂️ お知らせの自動分類＆🔔 スマート通知
+お知らせを自動判別（課題 / 小テスト / 試験 / 資料 / 成績）し、コース別・未読優先で整理。締切リマインド（1 / 3 / 7 日前）や新資料・成績公開のデスクトップ通知も自由に設定できます。
 > 例：「試験」フィルターだけで全コースの試験関連のお知らせを一覧表示。
 
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster 通知センター：お知らせを自動分類しコース別に整理" width="840"></p>
 
-### 📥 ダウンロードマネージャー（Week別自動フォルダ整理）
-コース資料（PDF/スライド/フォルダ）を `<コースコード>/Week N/<ファイル>` の形式でローカルへ自動フォルダ整理。リアルタイム進捗リング・速度表示・重複スキップ（`skipExisting`）・完了後自動オープン対応。
-> 例：長距離フライト前に「全資料ダウンロード」をワンクリック。全講義資料が `Week 1`、`Week 2` ごとに綺麗に整理されます。
+### 🧭 キャンパスリンク集
+学生ポータル、WES、Allocate+、Ed、eAssessments、Special Consideration、マレーシアキャンパス窓口、図書館、学生団体など **19 の Monash 主要サイト**を 5 カテゴリで整理。日・英・中・韓のわかりやすい解説付きで検索・ワンクリック起動できます。
+> 例：「Special Consideration」カードの説明アイコンから、提出延長や追試申請の条件をすぐ確認できます。
 
-<p align="center"><img src="assets/preview/downloads.svg" alt="Muster ダウンロードマネージャー：進捗と速度をリアルタイム表示" width="640"></p>
-
-### 🔄 アプリ内自動アップデート
-起動時に GitHub Releases の新バージョンを自動確認。バックグラウンドで安全にダウンロードし、ワンクリックで最新版へシームレスに更新できます。
-
-### 🤖 AI コース要約
-週間の資料・課題・お知らせをワンクリック要約。**ストリーミング出力**（文字がリアルタイム表示）+ 完全な Markdown レンダリング。要約言語は UI 言語に連動。
-> 例：コースを開いて「生成」をタップすると、概要 → 資料 → 課題・小テスト → 次のステップの構造化サマリーが得られます。
-
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI コース要約：ストリーミング出力と完全な Markdown レンダリング" width="760"></p>
-
-### 🔒 プライバシー最優先
-すべてのデータはローカル保存。認証は Monash Okta SSO を直接使用し、平文パスワードは保存されません。セッション Cookie は OS の資格情報ストアで保護。
-> 例：アプリをアンインストールしても、あなたのデータはサーバーに残りません。
+### 🔄 アプリ内自動アップデート＆🔒 プライバシー最優先
+起動時に GitHub Releases の最新版を自動確認し、ワンクリックで安全に更新。すべてのデータはローカル保存で、認証は Monash Okta SSO を直接使用（バックグラウンドで進捗表示しながら同期し、パスワードや MFA が必要な時のみ公式画面を表示）。平文パスワードは保存せず、セッション Cookie は OS の資格情報ストアで保護されます。
+> 例：アプリをアンインストールしても、あなたのデータはサーバーに一切残りません。
 
 
 ## 🚀 はじめ方
@@ -88,10 +91,10 @@ Muster は学生向けのデスクトップアプリです。Moodle に散らば
 > **対応プラットフォーム**：Muster は **Windows 10 / 11 (64-bit)**、**macOS 12+ (Apple Silicon & Intel)**、および **Linux (AppImage, .deb, AUR)** に対応しています。
 
 1. [Releases](https://github.com/Poetrynan/Muster/releases) ページまたは[公式サイト](https://poetrynan.github.io/Muster/)から対応するインストーラーをダウンロードします：
-   - **Windows**：`Muster_0.5.10_x64-setup.exe`（または `.msi`）
-   - **macOS (Apple Silicon M1/M2/M3/M4)**：`Muster_0.5.10_aarch64.dmg`
-   - **macOS (Intel)**：`Muster_0.5.10_x64.dmg`
-   - **Linux (x86_64)**：`Muster_0.5.10_amd64.AppImage`（または `Muster_0.5.10_amd64.deb`、Arch Linux は AUR の `muster-bin`）
+   - **Windows**：`Muster_0.6.0_x64-setup.exe`（または `.msi`）
+   - **macOS (Apple Silicon M1/M2/M3/M4)**：`Muster_0.6.0_aarch64.dmg`
+   - **macOS (Intel)**：`Muster_0.6.0_x64.dmg`
+   - **Linux (x86_64)**：`Muster_0.6.0_amd64.AppImage`（または `Muster_0.6.0_amd64.deb`、Arch Linux は AUR の `muster-bin`）
 2. アプリを起動し、Monash アカウントでログインします（Okta SSO）。
 3. **Moodleと同期** をクリックすると、コース、課題、資料、お知らせが自動で取得されます。
 

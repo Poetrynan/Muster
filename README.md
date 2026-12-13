@@ -17,7 +17,7 @@
   <a href="https://poetrynan.github.io/Muster/"><img src="https://img.shields.io/badge/Website-poetrynan.github.io%2FMuster-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Official Website"></a>
   <a href="https://github.com/Poetrynan/Muster/stargazers"><img src="https://img.shields.io/github/stars/Poetrynan/Muster?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Stars"></a>
   <a href="https://github.com/Poetrynan/Muster"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repository"></a>
-  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.5.10-38bdf8?style=for-the-badge" alt="Version"></a>
+  <a href="https://github.com/Poetrynan/Muster/releases"><img src="https://img.shields.io/badge/version-0.6.0-38bdf8?style=for-the-badge" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-38bdf8?style=for-the-badge" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
@@ -31,59 +31,58 @@
 >
 > Muster is provided for personal, non-commercial study use only. If you breach the license or the terms of use (including but not limited to selling this software for profit or violating your institution's policies), you bear all resulting legal liability yourself; the original author bears none.
 
-Muster is a desktop app for students. It aggregates everything scattered across Moodle — courses, assignments, deadlines, quizzes, announcements and resources — into one clean dashboard, so you never miss a due date again.
+Muster is a native **Liquid Glass** desktop companion for Monash students. It brings Moodle and the Monash Student Portal together — weekly Allocate+ classes, assignments, deadlines, exams, grades & WAM, announcements, local slides and Panopto lecture catch-ups — into one calm, offline-first window.
 
 ## ✨ Highlights
 
-### 📅 Unified Deadline Calendar
-Every assignment, quiz and exam deadline from all your courses is merged into one timeline, grouped by **today / next 7 days / this month**. No more digging through each course page to find out what is due.
-> For example: one glance tells you — Quiz 1 is due in 3 days, AT3 in 2 weeks.
+### 📅 Liquid Glass Dashboard & Unified Deadline Calendar
+A tactile Glisse Liquid Glass interface with a grouped sidebar, instant verified startup, and silent background SSO login with a live progress bar. Every assignment, quiz and exam deadline across all your courses is merged into one timeline (**today / next 7 days / this month**) and can be exported to Apple or Google Calendar in one click (`.ics`).
+> For example: one glance tells you — Quiz 3 is due in 2 days, your next class starts in 25 min, and your exam is in 10 days.
 
-<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster dashboard with merged deadlines, exam timetable and grade progress" width="840"></p>
+<p align="center"><img src="assets/preview/dashboard.svg" alt="Muster Liquid Glass dashboard with merged deadlines, exam timetable, WAM calculator and grade progress" width="840"></p>
 
-### 🎓 Exam Timetable & Grade Breakdown
-Your official exam schedule comes straight from the Monash student portal — date, time, room and seat, with a countdown — and is checked automatically. Grades are split by assessment category, showing what you have earned so far and what you still need on the remaining work to reach 50%.
-> For example: "Need 8.5% more: average 17.9% on the remaining 47.5%" — with a colour legend for every part of the bar.
+### 🗓️ Allocate+ Weekly Timetable
+A dedicated **Timetable** workspace (`Week view` & `Agenda`) auto-synced from the Monash Student Portal — with full support for Allocate+ `.ics` subscription links and file imports. Includes a live current/next-class countdown card, room locations, clash alerts, and one-click `.ics` export.
+> For example: open Timetable to see your colour-coded Mon–Fri schedule, jump straight into the unit's materials, or export the whole week to your phone calendar.
 
-<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster grade breakdown by assessment category with the mark still needed to pass" width="840"></p>
+<p align="center"><img src="assets/preview/timetable.svg" alt="Muster Allocate+ weekly timetable with colour-coded blocks, live next-class countdown, rooms and .ics sync" width="840"></p>
 
-### 🔔 Smart Reminders
-System notifications fire before a deadline, when new materials are synced, when a course posts a new announcement, and when grades are released. You pick how early to be reminded (1 / 3 / 7 days).
-> For example: you get a notification "Applied Task AT3 — due in 3 days" while working on something else.
+### 🎓 Exam Timetable, Grade Targets, What-If & WAM / GPA Calculator
+Your official exam schedule comes straight from the Monash Student Portal — date, time, room and seat, with a countdown — and checks for updates automatically. Inside every unit, switch target bands between **P (50%) / C (60%) / D (70%) / HD (80%)**, drag interactive **What-If** sliders on upcoming assessments, calculate your **Monash WAM & 4.0 GPA**, and jump straight to the official **Monash Handbook** unit page.
+> For example: switch target to `D 70`, drag Final Exam to `68%`, and immediately see `Projected: 72.1% (D)` — all calculated locally without touching Moodle.
+
+<p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster grade breakdown with P/C/D/HD target switcher, interactive What-If slider, projected band and Handbook link" width="840"></p>
+
+### 🎬 Panopto 5-Minute Lecture Catch-Up & AI Study Cockpit
+Missed a 2-hour lecture? Muster fetches Panopto captions silently in the background (with manual `.srt` / `.vtt` upload fallback), automatically pairs them with your downloaded slides for that week, and streams a structured **5-minute catch-up brief** complete with clickable **`[MM:SS]` Panopto timestamp jump chips**. The AI Study Cockpit also includes **Weekly Action Cards**, **Rubric Pre-Check**, **Exam Cram** cheat-sheets, cited slide Q&A, one-click provider presets + **local Ollama** auto-detection, and local token/cost tracking.
+> For example: click `[38:05] Secrets Trap` in the catch-up summary to jump straight to that exact moment in Panopto.
+
+<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI study cockpit with weekly action cards, Panopto 5-minute lecture catch-up timestamps, Rubric Pre-Check and Exam Cram" width="840"></p>
+
+### 🔍 Cmd/Ctrl+K Local Slide Search & Download Manager
+Batch-download or single-download course materials (PDFs, slides, folders) neatly sorted into `<CourseCode>/Week N/<file>` subfolders with live progress rings, speed indicators, deduplicated fast skips (`skipExisting`), and one-click folder reveal. Once saved, press **`Cmd/Ctrl+K`** anywhere to run instant, offline **full-text search across downloaded PDF, PPTX, DOCX and TXT slides**.
+> For example: hit `Ctrl+K`, type `IAM role`, and jump straight to the exact local lecture slide matching that term — even without Wi-Fi.
+
+<p align="center"><img src="assets/preview/downloads.svg" alt="Muster download manager and Ctrl+K local slide search with Week N folders and live progress" width="680"></p>
 
 ### 📄 Assignment Tracking
-Assignments are sorted by due date with the **real submission status** from Moodle (submitted / graded / pending). Past-semester items are automatically archived into a quiet "past courses" section — they never nag you again.
-> For example: the progress bar only counts assignments that actually have a submission status, so it is honest.
+Assignments are sorted by due date with the **real submission status** from Moodle (submitted / graded / pending), plus one-click `.ics` deadline export. Past-semester items are automatically archived into a quiet "past courses" section — they never nag you again.
+> For example: the progress bar only counts assignments that actually have a submission status, so the numbers are honest.
 
-<p align="center"><img src="assets/preview/assignments.svg" alt="Muster assignment list with real Moodle submission status" width="840"></p>
+<p align="center"><img src="assets/preview/assignments.svg" alt="Muster assignment list with real Moodle submission status and .ics export" width="840"></p>
 
-### 🗂️ Announcement Intelligence
-Announcements are auto-classified (assignment / quiz / exam / material / grade), grouped by course, sorted unread-first, with a one-tap type filter. No more scrolling a flat wall of posts.
-> For example: filter to "exam" and instantly see every exam-related notice across all courses.
+### 🗂️ Announcement Intelligence & 🔔 Smart Reminders
+Announcements are auto-classified (assignment / quiz / exam / material / grade), grouped by course, sorted unread-first, with a one-tap type filter. Customizable desktop notifications remind you before deadlines (1 / 3 / 7 days) and alert you when new materials, announcements or grades arrive.
+> For example: filter to "Exams" to see every exam-related notice across all units in one tap.
 
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster notification centre with auto-classified announcements" width="840"></p>
 
-### 📥 Download Manager with Week N Folders
-Batch-download or single-download course materials (PDFs, slides, folders) automatically structured into clean `<CourseCode>/Week N/<file>` subfolders. Features real-time download progress rings, speed indicators, deduplicated fast skips (`skipExisting`), and one-click folder reveal. Study offline, anywhere.
-> For example: click "Download All" before a long flight, and all materials are neatly sorted into `Week 1`, `Week 2` folders ready to read.
-
-<p align="center"><img src="assets/preview/downloads.svg" alt="Muster download manager with live progress and speed" width="640"></p>
-
-### 🔄 In-App Auto Updater
-Muster automatically checks for new GitHub Releases on startup. Updates download in the background with automatic retries and install seamlessly in one click.
-
-### 🤖 AI Course Summaries
-One click summarizes the week's materials, assignments and announcements — with **streaming output** (text types in live) and full Markdown rendering. The summary language follows your interface language.
-> For example: open a course, tap "generate", and get a structured summary: overview → key resources → assignments & quizzes → next steps.
-
-<p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI course summary streaming in live with Markdown rendering" width="760"></p>
-
 ### 🧭 Campus Links Directory
-A curated directory of **19 essential Monash websites** — the Student Portal, WES, Allocate+, Ed, eAssessments, Special Consideration, fees and payment pages, Malaysia campus helpdesks, libraries and student societies — grouped into five categories with real site icons. Search across all of them, read a short explainer for each site, and open any of them in your browser with one click. Fully localised in English, 简体中文, 日本語 and 한국어.
+A curated directory of **19 essential Monash websites** — the Student Portal, WES, Allocate+, Ed, eAssessments, Special Consideration, fees and payment pages, Malaysia campus helpdesks, libraries and student societies — grouped into five categories with real site icons. Search across all of them, read a plain-language explainer for each site, and open any of them with one click. Fully localised in English, 简体中文, 日本語 and 한국어.
 > For example: the info icon on the "Special Consideration" card explains exactly when and how to apply for an extension or a deferred exam — in your language.
 
-### 🔒 Privacy-First
-All data stays on your machine. Authentication goes through Monash Okta SSO directly — no plain-text password is ever stored, and session cookies are protected by the OS credential store.
+### 🔄 In-App Auto Updater & 🔒 Privacy-First
+Muster automatically checks for new GitHub Releases on startup and installs updates seamlessly in one click. All data stays strictly on your machine: authentication goes directly through Monash Okta SSO (silently in the background with a real-time progress bar, prompting only when Monash asks for your password or MFA) — no plain-text password is ever stored, and session cookies live in your OS credential store.
 > For example: uninstall the app and nothing of yours is left on any server.
 
 
@@ -92,10 +91,10 @@ All data stays on your machine. Authentication goes through Monash Okta SSO dire
 > **Platforms**: Muster supports **Windows 10 / 11 (64-bit)**, **macOS 12+ (Apple Silicon & Intel)**, and **Linux (AppImage, .deb, AUR)**.
 
 1. Download the latest installer from the [Releases](https://github.com/Poetrynan/Muster/releases) page or [Official Site](https://poetrynan.github.io/Muster/):
-   - **Windows**: `Muster_0.5.10_x64-setup.exe` (or `.msi`)
-   - **macOS (Apple Silicon M1/M2/M3/M4)**: `Muster_0.5.10_aarch64.dmg`
-   - **macOS (Intel)**: `Muster_0.5.10_x64.dmg`
-   - **Linux (x86_64)**: `Muster_0.5.10_amd64.AppImage` (or `Muster_0.5.10_amd64.deb`, `muster-bin` on AUR)
+   - **Windows**: `Muster_0.6.0_x64-setup.exe` (or `.msi`)
+   - **macOS (Apple Silicon M1/M2/M3/M4)**: `Muster_0.6.0_aarch64.dmg`
+   - **macOS (Intel)**: `Muster_0.6.0_x64.dmg`
+   - **Linux (x86_64)**: `Muster_0.6.0_amd64.AppImage` (or `Muster_0.6.0_amd64.deb`, `muster-bin` on AUR)
 2. Launch the app and sign in with your Monash account (Okta SSO).
 3. Click **Sync with Moodle** — courses, assignments, resources and announcements will be fetched automatically.
 
