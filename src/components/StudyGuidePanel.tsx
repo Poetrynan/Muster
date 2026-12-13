@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CalendarClock, ChevronLeft, ChevronRight, ClipboardList, ExternalLink, FileText, Loader2, Megaphone, MessageSquareText, RefreshCw, Sparkles } from 'lucide-react';
-import { fetchCourseGradebook, type Assignment, type Course, type GradeEntry } from '../services/api';
+import { Checkbox, Input as GlisseInput, Select as GlisseSelect } from 'glisse';
+import { CalendarClock, Check, ChevronLeft, ChevronRight, ClipboardList, Copy, ExternalLink, FileCheck2, FileText, GraduationCap, Loader2, Megaphone, MessageSquareText, RefreshCw, Sparkles, Upload } from 'lucide-react';
+import { extractLocalFileText, fetchCourseGradebook, generateSummaryStream, listLocalCourseFiles, type Assignment, type Course, type GradeEntry, type LocalCourseFile } from '../services/api';
 import { useAppStore } from '../stores/useAppStore';
 import { buildAiUrl, splitAiUrl } from '../services/aiUrl';
 import { generateGuide, type GuideAttempt } from '../services/studyGuide';
 import { runQuickAnswer } from '../services/quickAnswer';
+import { buildExamCramPrompt, buildRubricCheckPrompt } from '../services/localAiTools';
+import { extractUnitCode } from '../lib/wamCalculator';
 import { accountScope, fingerprint, guideKey, localDay, selectGuideSources, shiftDate, weekStart } from '../lib/studyGuide/sources';
 import { buildGuideContext, buildGuideFacts } from '../lib/studyGuide/facts';
 import type { GuideCard as CardData, GuideScope, SourceRecord } from '../lib/studyGuide/types';
-import { quickKey, selectQuickEvidence, type AiPreset, type QuickAnswer, type QuickPreset } from '../lib/studyGuide/quick';
+import { quickKey, selectQuickEvidence, unitExams, type AiPreset, type QuickAnswer, type QuickPreset } from '../lib/studyGuide/quick';
 import { guideCopy } from '../lib/studyGuide/copy';
 import { quickCopy } from '../lib/studyGuide/quickCopy';
 import { humanizeAiError } from '../lib/aiError';
@@ -20,11 +23,15 @@ import { GuideSources } from './GuideSources';
 import { Button } from './ui/button';
 import { MarkdownRenderer } from './ui/MarkdownRenderer';
 
-const QUICK_ACTIONS: { id: QuickPreset; icon: typeof Sparkles }[] = [
+type PanelQuickTab = QuickPreset | 'rubricCheck' | 'cram';
+
+const QUICK_ACTIONS: { id: PanelQuickTab; icon: typeof Sparkles }[] = [
     { id: 'plan', icon: Sparkles },
     { id: 'announcements', icon: Megaphone },
     { id: 'brief', icon: ClipboardList },
     { id: 'feedback', icon: MessageSquareText },
+    { id: 'rubricCheck', icon: FileCheck2 },
+    { id: 'cram', icon: GraduationCap },
 ];
 
 /** Open a source the same way the rest of the app does (Monash pages in the signed-in window). */
@@ -60,7 +67,8 @@ export function StudyGuidePanel({ course }: {
     const selection = useMemo(() => selectGuideSources({ resources, assignments: state.assignments, announcements: state.announcements, events: state.calendarEvents, unitInfo: state.unitInfos[course.id], schedule: state.schedules[course.id], syncedAt: state.syncStatus.lastSync }, scope), [resources, state.assignments, state.announcements, state.calendarEvents, state.unitInfos, state.schedules, state.syncStatus.lastSync, course.id, scope.accountScope, weekId, effectiveWeek, localDate, timezone, settings.language, settings.aiModel, settings.aiBaseUrl, settings.aiFormat, settings.aiCompatType, hours]);
     const facts = buildGuideFacts(selection.included, scope), context = buildGuideContext(selection, facts, scope), key = guideKey(scope), artifact = state.studyGuides[key], progress = state.guideProgress[key] ?? {};
     const allSources = useMemo(() => [...selection.included, ...selection.excluded], [selection]);
-    const hasKey = !!settings.aiApiKey && !!settings.aiBaseUrl;
+    const isLocalAi = /127\.0\.0\.1|localhost/i.test(settings.aiBaseUrl || '');
+    const hasKey = !!settings.aiBaseUrl && (!!settings.aiApiKey || isLocalAi);
     const apiUrl = settings.aiBaseUrl ? buildAiUrl(settings.aiBaseUrl, settings.aiFormat ?? splitAiUrl(settings.aiBaseUrl).format) : '';
     const dateText = (value: string | number) => Number.isFinite(new Date(value).getTime()) ? new Intl.DateTimeFormat(settings.language, { timeZone: timezone, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : c.unknown;
     /** A calendar day (YYYY-MM-DD) as "26 Nov" / "11月26日", without shifting it through a timezone. */
@@ -112,7 +120,7 @@ export function StudyGuidePanel({ course }: {
     const retired = Object.entries(progress).filter(([id, p]) => p.card && (p.done || p.text) && !facts.actions.some(a => a.id === id) && !artifact?.cards.some(card => card.kind === 'plan' && card.id === id));
 
     // ---- Quick actions ----
-    const [active, setActive] = useState<QuickPreset>('plan');
+    const [active, setActive] = useState<PanelQuickTab>('plan');
     // Assessments of this unit a targeted action can be about (category summary rows excluded).
     const unitAssessments = useMemo(() => state.assignments
         .filter(a => a.courseId === course.id && !a.isCategory)
@@ -157,6 +165,332 @@ export function StudyGuidePanel({ course }: {
     }
     const tone = { danger: 'border-red-500/30 bg-red-500/[0.06]', warning: 'border-amber-500/30 bg-amber-500/[0.06]', muted: 'border-border bg-card' };
     const badge = { danger: 'bg-red-500/10 text-red-700 dark:text-red-300', warning: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', muted: 'bg-muted text-muted-foreground' };
+
+    // ---- Local AI tools: Rubric pre-check & Exam cram ----
+    const [draftName, setDraftName] = useState('');
+    const [draftPages, setDraftPages] = useState<number | null>(null);
+    const [draftText, setDraftText] = useState('');
+    const [rubricBusy, setRubricBusy] = useState(false);
+    const [rubricOut, setRubricOut] = useState('');
+    const [rubricErr, setRubricErr] = useState<string | null>(null);
+    const [rubricCopied, setRubricCopied] = useState(false);
+    const rubricCtrl = useRef<AbortController | null>(null);
+
+    const [localFiles, setLocalFiles] = useState<LocalCourseFile[]>([]);
+    const [selectedFilePaths, setSelectedFilePaths] = useState<string[]>([]);
+    const [cramTopic, setCramTopic] = useState('');
+    const [cramScanning, setCramScanning] = useState(false);
+    const [cramBusy, setCramBusy] = useState(false);
+    const [cramOut, setCramOut] = useState('');
+    const [cramErr, setCramErr] = useState<string | null>(null);
+    const [cramCopied, setCramCopied] = useState(false);
+    const cramCtrl = useRef<AbortController | null>(null);
+
+    useEffect(() => () => { rubricCtrl.current?.abort(); cramCtrl.current?.abort(); }, []);
+
+    const scanCourseFiles = async () => {
+        setCramScanning(true);
+        try {
+            const code = extractUnitCode(course.shortName || course.fullName) || undefined;
+            const list = await listLocalCourseFiles(settings.downloadPath || '', code);
+            setLocalFiles(list);
+            setSelectedFilePaths(prev => prev.length > 0 ? prev : list.slice(0, 5).map(f => f.filePath));
+        } catch {
+            setLocalFiles([]);
+        } finally {
+            setCramScanning(false);
+        }
+    };
+
+    useEffect(() => {
+        if (active === 'cram' && localFiles.length === 0 && !cramScanning) {
+            void scanCourseFiles();
+        }
+    }, [active, course.id]);
+
+    const pickDraftFile = async () => {
+        try {
+            const { open } = await import('@tauri-apps/plugin-dialog');
+            const selected = await open({
+                multiple: false,
+                filters: [{ name: 'Documents', extensions: ['pdf', 'docx', 'md', 'txt', 'ipynb', 'csv'] }],
+            });
+            if (!selected || Array.isArray(selected)) return;
+            const doc = await extractLocalFileText(selected, 32_000);
+            setDraftName(doc.fileName);
+            setDraftPages(doc.pageCount);
+            setDraftText(doc.text);
+            setRubricErr(null);
+        } catch (err) {
+            setRubricErr(err instanceof Error ? err.message : String(err));
+        }
+    };
+
+    const addCramFiles = async () => {
+        try {
+            const { open } = await import('@tauri-apps/plugin-dialog');
+            const picked = await open({
+                multiple: true,
+                filters: [{ name: 'Course materials', extensions: ['pdf', 'pptx', 'docx', 'md', 'txt', 'ipynb', 'csv'] }],
+            });
+            if (!picked) return;
+            const paths = Array.isArray(picked) ? picked : [picked];
+            const added: LocalCourseFile[] = paths.map(p => ({
+                filePath: p,
+                fileName: p.split(/[\\/]/).pop() || p,
+                ext: p.split('.').pop()?.toLowerCase() || '',
+                sizeBytes: 0,
+                modifiedTs: 0,
+            }));
+            setLocalFiles(prev => {
+                const seen = new Set(prev.map(f => f.filePath));
+                return [...prev, ...added.filter(a => !seen.has(a.filePath))];
+            });
+            setSelectedFilePaths(prev => [...new Set([...prev, ...paths])]);
+        } catch (err) {
+            setCramErr(err instanceof Error ? err.message : String(err));
+        }
+    };
+
+    const runRubricPreCheck = async () => {
+        if (!hasKey || rubricBusy || !target) return;
+        if (!draftText.trim()) {
+            setRubricErr(q.rubricCheckUi.needDraft);
+            return;
+        }
+        const ctrl = new AbortController();
+        rubricCtrl.current = ctrl;
+        setRubricBusy(true);
+        setRubricOut('');
+        setRubricErr(null);
+        let text = '';
+        const prompt = buildRubricCheckPrompt({
+            courseName: course.fullName || course.shortName,
+            assignment: target,
+            draftName: draftName || undefined,
+            draftText,
+            language: settings.language,
+        });
+        try {
+            await generateSummaryStream(prompt, settings.aiApiKey || '', apiUrl, settings.aiModel, 'rubric_check', {
+                signal: ctrl.signal,
+                onChunk: (chunk, thinking) => {
+                    if (!thinking) {
+                        text += chunk;
+                        setRubricOut(text);
+                    }
+                },
+                onDone: () => setRubricBusy(false),
+                onError: (msg) => {
+                    setRubricErr(humanizeAiError(msg, t).headline);
+                    setRubricBusy(false);
+                },
+            });
+        } catch (err) {
+            if (!ctrl.signal.aborted) {
+                setRubricErr(humanizeAiError(err instanceof Error ? err.message : String(err), t).headline);
+            }
+            setRubricBusy(false);
+        }
+    };
+
+    const runExamCram = async () => {
+        if (!hasKey || cramBusy) return;
+        if (selectedFilePaths.length === 0) {
+            setCramErr(q.cramUi.needFiles);
+            return;
+        }
+        const ctrl = new AbortController();
+        cramCtrl.current = ctrl;
+        setCramBusy(true);
+        setCramOut('');
+        setCramErr(null);
+        try {
+            const perFileChars = Math.max(3000, Math.floor(36_000 / selectedFilePaths.length));
+            const docs = await Promise.all(
+                selectedFilePaths.map(async p => {
+                    const meta = localFiles.find(f => f.filePath === p);
+                    const extracted = await extractLocalFileText(p, perFileChars);
+                    return {
+                        fileName: extracted.fileName,
+                        weekLabel: meta?.weekLabel,
+                        text: extracted.text,
+                    };
+                }),
+            );
+            if (ctrl.signal.aborted) return;
+            const prompt = buildExamCramPrompt({
+                courseName: course.fullName || course.shortName,
+                exams: unitExams(state.exams, course.id, course.shortName || course.fullName || ''),
+                unitInfo: state.unitInfos[course.id],
+                docs,
+                focusTopic: cramTopic,
+                language: settings.language,
+            });
+            let text = '';
+            await generateSummaryStream(prompt, settings.aiApiKey || '', apiUrl, settings.aiModel, 'cram', {
+                signal: ctrl.signal,
+                onChunk: (chunk, thinking) => {
+                    if (!thinking) {
+                        text += chunk;
+                        setCramOut(text);
+                    }
+                },
+                onDone: () => setCramBusy(false),
+                onError: (msg) => {
+                    setCramErr(humanizeAiError(msg, t).headline);
+                    setCramBusy(false);
+                },
+            });
+        } catch (err) {
+            if (!ctrl.signal.aborted) {
+                setCramErr(humanizeAiError(err instanceof Error ? err.message : String(err), t).headline);
+            }
+            setCramBusy(false);
+        }
+    };
+
+    const copyText = async (val: string, setter: (b: boolean) => void) => {
+        try {
+            await navigator.clipboard.writeText(val);
+            setter(true);
+            window.setTimeout(() => setter(false), 1800);
+        } catch { /* silent */ }
+    };
+
+    const renderRubricCheck = () => {
+        if (!target) return <p className="text-sm text-muted-foreground">{q.pickBrief}</p>;
+        const hasRubric = !!(target.rubric && target.rubric.some(cr => cr.levels.length > 0));
+        return <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${hasRubric ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground'}`}>
+              {hasRubric ? q.rubricCheckUi.hasRubric : q.rubricCheckUi.noRubric}
+            </span>
+            <Button type="button" variant="outline" size="sm" className="h-8 text-xs gap-1.5" onClick={() => void pickDraftFile()}>
+              <Upload className="h-3.5 w-3.5" />
+              {q.rubricCheckUi.pickFile}
+            </Button>
+            {draftName && draftPages != null && (
+              <span className="text-xs text-muted-foreground">{q.rubricCheckUi.loadedFile(draftName, draftPages)}</span>
+            )}
+          </div>
+          <label className="block text-xs text-muted-foreground">
+            {q.rubricCheckUi.orPaste}
+            <textarea
+              rows={5}
+              value={draftText}
+              onChange={e => setDraftText(e.target.value)}
+              placeholder={q.rubricCheckUi.pastePlaceholder}
+              className="mt-1 block w-full rounded-xl border border-border bg-background p-2.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" disabled={!hasKey || rubricBusy} onClick={() => void runRubricPreCheck()} className="gap-1.5">
+              {rubricBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileCheck2 className="h-4 w-4" />}
+              {q.rubricCheckUi.run}
+            </Button>
+            {rubricBusy && (
+              <Button size="sm" variant="outline" onClick={() => { rubricCtrl.current?.abort(); setRubricBusy(false); }}>
+                {q.rubricCheckUi.stop}
+              </Button>
+            )}
+            {rubricOut && (
+              <Button size="sm" variant="ghost" className="ml-auto gap-1.5 text-xs" onClick={() => void copyText(rubricOut, setRubricCopied)}>
+                {rubricCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {rubricCopied ? q.rubricCheckUi.copied : q.rubricCheckUi.copy}
+              </Button>
+            )}
+          </div>
+          {!hasKey && <p className="text-sm text-muted-foreground">{q.noKey}</p>}
+          {rubricErr && <p role="status" className="rounded-lg bg-muted p-3 text-sm text-destructive">{rubricErr}</p>}
+          {rubricOut && (
+            <div className="max-h-[45dvh] overflow-y-auto rounded-xl border border-border bg-muted/25 p-4 text-sm">
+              <MarkdownRenderer allowLinks={false} content={rubricOut} />
+            </div>
+          )}
+        </div>;
+    };
+
+    const renderCram = () => (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-muted-foreground">{q.cramUi.selectSlides}</span>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs gap-1" onClick={() => void scanCourseFiles()} disabled={cramScanning}>
+              <RefreshCw className={`h-3 w-3 ${cramScanning ? 'animate-spin' : ''}`} />
+              {q.cramUi.refreshFiles}
+            </Button>
+            <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs gap-1" onClick={() => void addCramFiles()}>
+              <Upload className="h-3 w-3" />
+              {q.cramUi.addFile}
+            </Button>
+          </div>
+        </div>
+        {localFiles.length === 0 ? (
+          <p className="rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">{q.cramUi.noFiles}</p>
+        ) : (
+          <ul className="max-h-40 overflow-y-auto space-y-1.5 rounded-xl border border-border p-2.5">
+            {localFiles.map(f => {
+              const checked = selectedFilePaths.includes(f.filePath);
+              return (
+                <li key={f.filePath}>
+                  <label className="flex items-center gap-2 text-xs cursor-pointer hover:bg-muted/40 rounded-lg px-2 py-1">
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={isChecked => {
+                        setSelectedFilePaths(prev =>
+                          isChecked ? [...prev, f.filePath] : prev.filter(p => p !== f.filePath)
+                        );
+                      }}
+                      className="shrink-0"
+                    />
+                    {f.weekLabel && <span className="rounded bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground shrink-0">{f.weekLabel}</span>}
+                    <span className="truncate flex-1" title={f.filePath}>{f.fileName}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground shrink-0">{f.ext}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <label className="block text-xs text-muted-foreground">
+          {q.cramUi.topicLabel}
+          <GlisseInput
+            size="sm"
+            aria-label={q.cramUi.topicLabel}
+            value={cramTopic}
+            onValueChange={setCramTopic}
+            placeholder={q.cramUi.topicPlaceholder}
+            className="mt-1"
+            style={{ width: '100%', maxWidth: 'none' }}
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={!hasKey || cramBusy || selectedFilePaths.length === 0} onClick={() => void runExamCram()} className="gap-1.5">
+            {cramBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}
+            {q.cramUi.run}
+          </Button>
+          {cramBusy && (
+            <Button size="sm" variant="outline" onClick={() => { cramCtrl.current?.abort(); setCramBusy(false); }}>
+              {q.cramUi.stop}
+            </Button>
+          )}
+          {cramOut && (
+            <Button size="sm" variant="ghost" className="ml-auto gap-1.5 text-xs" onClick={() => void copyText(cramOut, setCramCopied)}>
+              {cramCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {cramCopied ? q.cramUi.copied : q.cramUi.copy}
+            </Button>
+          )}
+        </div>
+        {!hasKey && <p className="text-sm text-muted-foreground">{q.noKey}</p>}
+        {cramErr && <p role="status" className="rounded-lg bg-muted p-3 text-sm text-destructive">{cramErr}</p>}
+        {cramOut && (
+          <div className="max-h-[45dvh] overflow-y-auto rounded-xl border border-border bg-muted/25 p-4 text-sm">
+            <MarkdownRenderer allowLinks={false} content={cramOut} />
+          </div>
+        )}
+      </div>
+    );
 
     const renderAnswer = (preset: AiPreset): ReactNode => {
         if (preset === 'brief' && !target) return <p className="text-sm text-muted-foreground">{q.pickBrief}</p>;
@@ -212,7 +546,7 @@ export function StudyGuidePanel({ course }: {
           if (!cr.levels.length) return null;
           const top = cr.levels[cr.levels.length - 1], done = rubricProgress[`c${i}`]?.done ?? false;
           return <li key={i} className={`rounded-xl border p-3 text-sm ${done ? 'border-emerald-500/30 bg-emerald-500/[0.05]' : 'border-border'}`}>
-            <label className="flex cursor-pointer items-start gap-2.5"><input type="checkbox" checked={done} onChange={e => state.setGuideProgress(rubricKey, `c${i}`, { done: e.target.checked })} className="mt-0.5 h-4 w-4 shrink-0 accent-primary"/><span className="min-w-0"><span className="block font-medium">{cr.criterion}</span><span className="mt-1 block text-xs text-muted-foreground"><span className="font-medium text-foreground/80">{q.topLevel}{top.score ? ` · ${top.score}` : ''}: </span>{top.definition}</span></span></label>
+            <label className="flex cursor-pointer items-start gap-2.5"><Checkbox checked={done} onCheckedChange={isChecked => state.setGuideProgress(rubricKey, `c${i}`, { done: isChecked })} className="mt-0.5 shrink-0"/><span className="min-w-0"><span className="block font-medium">{cr.criterion}</span><span className="mt-1 block text-xs text-muted-foreground"><span className="font-medium text-foreground/80">{q.topLevel}{top.score ? ` · ${top.score}` : ''}: </span>{top.definition}</span></span></label>
             {cr.levels.length > 1 && <details className="mt-2 pl-6 text-xs text-muted-foreground"><summary className="cursor-pointer">{q.otherLevels}</summary><ul className="mt-1 space-y-1">{cr.levels.slice(0, -1).reverse().map((l, j) => <li key={j}>{l.score ? <b className="font-medium">{l.score}: </b> : null}{l.definition}</li>)}</ul></details>}
           </li>;
       })}</ul>
@@ -221,7 +555,21 @@ export function StudyGuidePanel({ course }: {
     };
 
     // Picker for the actions that are about one assessment.
-    const renderPicker = () => <label className="mb-3 block text-xs text-muted-foreground">{q.pickAssessment}<select value={target?.id ?? ''} onChange={e => setTargetId(Number(e.target.value))} className="mt-1 block w-full min-w-0 rounded-lg border border-border bg-background px-2.5 py-2 text-sm text-foreground">{unitAssessments.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>;
+    const renderPicker = () => (
+      <label className="mb-3 block text-xs text-muted-foreground">
+        {q.pickAssessment}
+        <div className="mt-1">
+          <GlisseSelect
+            size="sm"
+            aria-label={q.pickAssessment}
+            value={target?.id != null ? String(target.id) : ''}
+            onValueChange={v => setTargetId(Number(v))}
+            items={unitAssessments.map(a => ({ value: String(a.id), label: a.name }))}
+            style={{ width: '100%' }}
+          />
+        </div>
+      </label>
+    );
     const legacy = state.summaries[course.id], legacyPlan = state.aiInsights.plans[course.id];
 
 
@@ -240,14 +588,14 @@ export function StudyGuidePanel({ course }: {
 
     <div className="grid min-w-0 gap-4 lg:grid-cols-2">
       {/* Left: this week's to-dos */}
-      <section aria-labelledby="guide-todo" className="min-w-0 rounded-2xl border border-border bg-card p-4">
+      <div style={{ borderRadius: 22 }} className="glass-surface min-w-0 p-[18px]">
         <div className="mb-3 flex items-center justify-between gap-2"><h2 id="guide-todo" className="flex items-center gap-2 font-semibold"><CalendarClock className="h-4 w-4 text-primary"/>{q.todo}</h2>{todo.length > 0 && <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary">{q.items(todo.length)}</span>}</div>
         {todo.length ? <ul className="space-y-2">{todo.map(({ card, assignment, due }) => {
             const done = progress[card.id]?.done ?? false, cd = done ? { label: q.done, tone: 'muted' as const } : countdown(due);
             const tip = !stale && artifact?.cards.find(s => s.kind === 'action' && s.sourceIds.includes(card.sourceIds[0]));
-            return <li key={card.id} className={`rounded-xl border p-3 ${tone[cd.tone]}`}>
+            return <li key={card.id} className={`rounded-2xl border p-3 glass-surface ${tone[cd.tone]}`}>
               <div className="flex items-start gap-2.5">
-                <input type="checkbox" checked={done} onChange={e => state.setGuideProgress(key, card.id, { done: e.target.checked, card })} aria-label={`${q.markDone}: ${card.title}`} className="mt-0.5 h-4 w-4 shrink-0 accent-primary"/>
+                <Checkbox checked={done} onCheckedChange={checked => state.setGuideProgress(key, card.id, { done: checked, card })} aria-label={`${q.markDone}: ${card.title}`} className="mt-0.5 shrink-0"/>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2"><p className={`text-sm font-medium leading-snug ${done ? 'text-muted-foreground line-through' : ''}`}>{progress[card.id]?.text || card.title}</p><span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${badge[cd.tone]}`}>{cd.label}</span></div>
                   <p className="mt-1 text-xs text-muted-foreground">{[assignment ? (assignment.weight != null ? q.weight(assignment.weight) : q.noWeight) : null, due && Number.isFinite(Date.parse(due)) ? `${q.due} ${dateText(due)}` : null].filter(Boolean).join(' · ')}</p>
@@ -261,26 +609,32 @@ export function StudyGuidePanel({ course }: {
             </li>;
         })}</ul> : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">{q.noTodo}</p>}
         {retired.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer text-muted-foreground">{q.saved} · {retired.length}</summary><div className="mt-2 space-y-2">{retired.map(([id, p]) => <GuideCard key={id} card={p.card as CardData} sources={artifactSources((p.card as CardData).sourceIds)} language={settings.language} progress={p} onProgress={next => state.setGuideProgress(key, id, { ...next, card: p.card })}/>)}</div></details>}
-      </section>
+      </div>
 
       {/* Right: quick actions */}
-      <section aria-labelledby="guide-quick" className="min-w-0 rounded-2xl border border-border bg-card p-4">
+      <div style={{ borderRadius: 22 }} className="glass-surface min-w-0 p-[18px]">
         <h2 id="guide-quick" className="flex items-center gap-2 font-semibold"><Sparkles className="h-4 w-4 text-primary"/>{q.quick}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{q.quickHint}</p>
         <div role="tablist" aria-label={q.quick} className="mt-3 grid grid-cols-2 gap-2">
           {QUICK_ACTIONS.map(({ id, icon: Icon }) => {
             const [label, hint] = q.presets[id], selected = active === id;
-            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setActive(id)} className={`flex min-w-0 items-start gap-2 rounded-xl border p-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'border-primary/40 bg-primary/[0.06]' : 'border-border hover:bg-muted/50'}`}>
+            return <button key={id} type="button" role="tab" aria-selected={selected} onClick={() => setActive(id)} className={`flex min-w-0 items-start gap-2 rounded-2xl border p-2.5 text-left transition-all focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'border-primary/50 bg-primary/12 shadow-xs' : 'glass-surface border-border/50 hover:bg-muted/40'}`}>
               <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${selected ? 'text-primary' : 'text-muted-foreground'}`} aria-hidden="true"/>
               <span className="min-w-0"><span className="block text-sm font-medium leading-snug">{label}</span><span className="block text-[11px] leading-snug text-muted-foreground">{hint}</span></span>
             </button>;
           })}
         </div>
-        <div role="tabpanel" className="mt-4 border-t border-border pt-4">
-          {active === 'brief' && unitAssessments.length > 0 && renderPicker()}
-          {active === 'plan' ? renderPlan() : renderAnswer(active)}
+        <div role="tabpanel" className="mt-4 border-t border-border/60 pt-4">
+          {(active === 'brief' || active === 'rubricCheck') && unitAssessments.length > 0 && renderPicker()}
+          {active === 'plan'
+            ? renderPlan()
+            : active === 'rubricCheck'
+              ? renderRubricCheck()
+              : active === 'cram'
+                ? renderCram()
+                : renderAnswer(active)}
         </div>
-      </section>
+      </div>
     </div>
 
     {/* More: materials and old summaries, on demand */}

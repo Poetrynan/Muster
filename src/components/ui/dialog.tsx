@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Modal } from "glisse";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
@@ -9,49 +9,48 @@ interface DialogProps {
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  ariaLabel?: string;
 }
 
-export function Dialog({ open, onClose, children, className }: DialogProps) {
-  // Escape closes the dialog, like any modal.
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+/**
+ * Glisse sizes `.lg-modal-card.lg-glass` with
+ * `width: min(100% - 32px, var(--lg-modal-width, 520px))`. That rule is not in a
+ * @layer, so Tailwind's `max-w-*` utilities (which live in @layer utilities)
+ * never win. Map the familiar width classes onto Glisse's CSS variables so
+ * `className="max-w-3xl"` actually widens the card instead of being ignored.
+ */
+const MODAL_WIDTHS: Record<string, string> = {
+  "max-w-4xl": "920px",
+  "max-w-3xl": "860px",
+  "max-w-2xl": "680px",
+  "max-w-xl": "600px",
+  "max-w-lg": "540px",
+  "max-w-md": "460px",
+};
+
+export function Dialog({ open, onClose, children, className, ariaLabel }: DialogProps) {
+  if (!open) return null;
+
+  const widthClass = className?.split(/\s+/).find((c) => c in MODAL_WIDTHS);
+  const resolvedWidth = widthClass ? MODAL_WIDTHS[widthClass] : undefined;
+  const style: React.CSSProperties = {
+    ...(resolvedWidth ? { "--lg-modal-width": resolvedWidth } : {}),
+    "--lg-modal-height": "88vh",
+  } as React.CSSProperties;
+
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
-            style={{ pointerEvents: open ? "auto" : "none" }}
-            onClick={onClose}
-          />
-          {/* Dialog */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className={cn(
-              "fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-background p-6 shadow-2xl",
-              className
-            )}
-            style={{ pointerEvents: open ? "auto" : "none" }}
-            role="dialog"
-            aria-modal="true"
-          >
-            {children}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    <Modal
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      closeButton={false}
+      aria-label={ariaLabel ?? "Dialog"}
+      className={cn("w-full", className)}
+      style={style}
+    >
+      <div className="p-5 sm:p-6">{children}</div>
+    </Modal>
   );
 }
 
@@ -64,10 +63,10 @@ interface DialogHeaderProps {
 export function DialogHeader({ title, description, onClose }: DialogHeaderProps) {
   return (
     <div className="mb-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold leading-snug">{title}</h2>
         {onClose && (
-          <Button variant="ghost" size="icon" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onClose} aria-label="Close">
             <X className="w-4 h-4" />
           </Button>
         )}
@@ -79,10 +78,10 @@ export function DialogHeader({ title, description, onClose }: DialogHeaderProps)
   );
 }
 
-export function DialogContent({ children }: { children: React.ReactNode }) {
-  return <div className="py-2">{children}</div>;
+export function DialogContent({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("py-1", className)}>{children}</div>;
 }
 
 export function DialogFooter({ children }: { children: React.ReactNode }) {
-  return <div className="mt-4 flex justify-end gap-2">{children}</div>;
+  return <div className="mt-5 flex justify-end gap-2">{children}</div>;
 }

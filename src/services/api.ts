@@ -607,8 +607,87 @@ export async function fetchUnitDashboard(courseId: number): Promise<UnitDashboar
   return invoke<UnitDashboard>("fetch_course_unit_dashboard", { courseId });
 }
 
+export interface LocalCourseFile {
+  filePath: string;
+  fileName: string;
+  ext: string;
+  courseCode?: string | null;
+  weekLabel?: string | null;
+  sizeBytes: number;
+  modifiedTs: number;
+}
+
+export interface LocalDocHit {
+  filePath: string;
+  fileName: string;
+  courseCode?: string | null;
+  weekLabel?: string | null;
+  page: number;
+  snippet: string;
+  score: number;
+}
+
+export interface ExtractedLocalDoc {
+  filePath: string;
+  fileName: string;
+  ext: string;
+  pageCount: number;
+  truncated: boolean;
+  text: string;
+}
+
 export async function fetchAcademicCalendar(): Promise<AcademicTerm[]> {
   return getInvoke()?.<AcademicTerm[]>("fetch_academic_calendar") ?? [];
+}
+
+export async function listLocalCourseFiles(
+  downloadPath: string,
+  courseCode?: string,
+): Promise<LocalCourseFile[]> {
+  return getInvoke()?.<LocalCourseFile[]>("list_local_course_files", {
+    downloadPath,
+    courseCode: courseCode ?? null,
+  }) ?? [];
+}
+
+export async function searchLocalDocs(
+  downloadPath: string,
+  query: string,
+  courseCode?: string,
+  limit = 8,
+): Promise<LocalDocHit[]> {
+  return getInvoke()?.<LocalDocHit[]>("search_local_docs", {
+    downloadPath,
+    query,
+    courseCode: courseCode ?? null,
+    limit,
+  }) ?? [];
+}
+
+export async function extractLocalFileText(
+  filePath: string,
+  maxChars?: number,
+): Promise<ExtractedLocalDoc> {
+  const invoke = getInvoke();
+  if (!invoke) {
+    throw new Error("Local file extraction is only available in the desktop app.");
+  }
+  return invoke<ExtractedLocalDoc>("extract_local_file_text", {
+    filePath,
+    maxChars: maxChars ?? null,
+  });
+}
+
+export async function writeIcsFile(path: string, content: string): Promise<void> {
+  const invoke = getInvoke();
+  if (!invoke) throw new Error("Not running in desktop app");
+  await invoke("write_ics_file", { path, content });
+}
+
+export async function detectOllamaModels(baseUrl?: string): Promise<string[]> {
+  return getInvoke()?.<string[]>("detect_ollama_models", {
+    baseUrl: baseUrl ?? null,
+  }) ?? [];
 }
 
 /// Fetch exam schedule from the authenticated Monash student portal.
@@ -911,6 +990,13 @@ export interface SummaryStreamEvent {
   thinking?: boolean;
 }
 
+type AiUsageReporter = (inputText: string, outputText: string) => void;
+let aiUsageReporter: AiUsageReporter | null = null;
+
+export function registerAiUsageReporter(reporter: AiUsageReporter | null): void {
+  aiUsageReporter = reporter;
+}
+
 /// Streaming AI summary: the frontend generates a streamId and registers the event listener first,
 /// then the Rust side pushes incremental text through the `summary-{streamId}` event as it arrives.
 export async function generateSummaryStream(
@@ -965,6 +1051,7 @@ export async function generateSummaryStream(
   let closed = false;
   let receivedDone = false;
   let hasAnswer = false;
+  let accumulatedOutput = "";
   let stop!: () => void;
   const stopped = new Promise<void>((resolve) => { stop = resolve; });
   const abort = () => {
@@ -987,6 +1074,7 @@ export async function generateSummaryStream(
       if (closed) return;
       if (p?.type === "chunk" && typeof p.text === "string" && p.text) {
         if (!p.thinking && p.text.trim()) hasAnswer = true;
+        accumulatedOutput += p.text;
         callbacks.onChunk(p.text, p.thinking);
       } else if (p?.type === "done") {
         closed = true;
@@ -1009,7 +1097,12 @@ export async function generateSummaryStream(
     if (settled) return;
     if (!receivedDone) fail("Stream ended without a completion event. Please try again.");
     else if (!hasAnswer) fail("The AI provider returned no readable answer. Please try again.");
-    else { completed = true; settled = true; callbacks.onDone(); }
+    else {
+      completed = true;
+      settled = true;
+      try { aiUsageReporter?.(content, accumulatedOutput); } catch { /* silent */ }
+      callbacks.onDone();
+    }
   } catch (err) {
     fail(err instanceof Error ? err.message : String(err));
   } finally {

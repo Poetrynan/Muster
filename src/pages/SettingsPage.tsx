@@ -25,8 +25,28 @@ import {
   Sun,
   User,
   Wifi,
+  Cpu,
+  RotateCcw,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  Button as GlisseButton,
+  Checkbox,
+  ScrollArea,
+  SegmentedControl,
+  Select as GlisseSelect,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  Switch,
+} from "glisse";
 import { Avatar } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
@@ -37,9 +57,11 @@ import { useAppStore } from "../stores/useAppStore";
 import { startBackgroundSync, isSyncCancelled } from "../services/backgroundSync";
 import { useTranslation } from "../i18n/useTranslation";
 import type { TranslationKey } from "../i18n/translations";
-import { saveAiConfig, logout, testAiConnection } from "../services/api";
+import { saveAiConfig, logout, testAiConnection, detectOllamaModels } from "../services/api";
 import { showToast } from "../components/ui/toast";
 import { buildAiUrl, splitAiUrl } from "../services/aiUrl";
+import { AI_PROVIDER_PRESETS, currentUsageMonth, estimateUsageCostUsd, isLocalAiUrl, type AiProviderPreset } from "../lib/aiPresets";
+import { phase2Copy } from "../lib/phase2Copy";
 import { requestNotificationPermission, clearReminded } from "../services/reminders";
 import { checkForAppUpdates, getCurrentAppVersion, installUpdateInApp, relaunchApp, type UpdateCheckResult } from "../services/updater";
 import { ACCENT_COLORS, type AccentColor } from "../types";
@@ -91,8 +113,9 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
   const [activeSection, setActiveSection] = useState<SettingsSection>(
     (initialSection as SettingsSection) || "account"
   );
-  const { user, settings, updateSettings, syncStatus, courses, unhideCourse } = useAppStore();
-  const { t } = useTranslation();
+  const { user, settings, updateSettings, syncStatus, courses, unhideCourse, aiUsage, resetAiUsage } = useAppStore();
+  const { t, lang } = useTranslation();
+  const p2 = phase2Copy(lang);
 
   // GitHub Release update check state
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -229,12 +252,6 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
     };
   }, []);
 
-  // Free-API recommendations: fill the AI config with a provider's Base URL + model.
-  const fillFreeProvider = (base: string, model: string) => {
-    updateSettings({ aiFormat: "openai", aiCompatType: "openai", aiBaseUrl: base, aiModel: model });
-    showToast(t("settings.ai.freeFilled"));
-  };
-
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
     setUpdateResult(null);
@@ -321,17 +338,55 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
     status: "idle",
   });
   const [showApiKey, setShowApiKey] = useState(false);
+  const [ollamaDetecting, setOllamaDetecting] = useState(false);
+  const [ollamaModels, setOllamaModels] = useState<string[] | null>(null);
+  const [ollamaError, setOllamaError] = useState<string | null>(null);
+
+  const applyPreset = (preset: AiProviderPreset) => {
+    const patch: Partial<typeof settings> = {
+      aiFormat: preset.format,
+      aiCompatType: preset.format,
+      aiBaseUrl: preset.baseUrl,
+      aiModel: preset.defaultModel,
+    };
+    if (preset.defaultKey && !settings.aiApiKey?.trim()) {
+      patch.aiApiKey = preset.defaultKey;
+    }
+    updateSettings(patch);
+    showToast(t("settings.ai.freeFilled"));
+  };
+
+  const handleDetectOllama = async () => {
+    if (ollamaDetecting) return;
+    setOllamaDetecting(true);
+    setOllamaError(null);
+    try {
+      const targetBase = isLocalAiUrl(settings.aiBaseUrl) ? settings.aiBaseUrl : undefined;
+      const models = await detectOllamaModels(targetBase);
+      setOllamaModels(models);
+      if (models.length === 0) {
+        setOllamaError(p2.aiSetup.noOllamaFound);
+      }
+    } catch {
+      setOllamaModels([]);
+      setOllamaError(p2.aiSetup.noOllamaFound);
+    } finally {
+      setOllamaDetecting(false);
+    }
+  };
 
   const handleTestAiConnection = async () => {
     if (aiTest.status === "testing") return;
-    if (!settings.aiApiKey?.trim() || !settings.aiBaseUrl?.trim()) {
+    const isLocal = isLocalAiUrl(settings.aiBaseUrl);
+    if (!settings.aiBaseUrl?.trim() || (!isLocal && !settings.aiApiKey?.trim())) {
       setAiTest({ status: "error", message: t("settings.ai.testMissing") });
       return;
     }
     setAiTest({ status: "testing" });
     try {
       const fullUrl = buildAiUrl(settings.aiBaseUrl || "", effectiveAiFormat);
-      const res = await testAiConnection(settings.aiApiKey, fullUrl, settings.aiModel || "");
+      const effectiveKey = settings.aiApiKey?.trim() || (isLocal ? "ollama" : "");
+      const res = await testAiConnection(effectiveKey, fullUrl, settings.aiModel || "");
             const mapped = res.ok
         ? { status: "ok" as const, message: res.message, raw: undefined }
         : { status: "error" as const, ...formatAiError(res.message, res.status, t), raw: res.message };
@@ -347,13 +402,13 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
     switch (activeSection) {
       case "account":
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.account.title")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.account.title")}</h2>
               <p className="text-muted-foreground">{t("settings.account.subtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>{t("settings.account.profile")}</CardTitle>
@@ -435,51 +490,53 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
 
       case "appearance":
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.appearance.title")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.appearance.title")}</h2>
               <p className="text-muted-foreground">{t("settings.appearance.subtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>{t("settings.theme")}</CardTitle>
                   <CardDescription>{t("settings.themeDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-3 gap-4">
-                    {(["light", "dark", "system"] as const).map((theme) => (
-                      <button
-                        key={theme}
-                        onClick={() => updateSettings({ darkMode: theme })}
-                        className={`p-4 rounded-xl border-2 transition-all ${
-                          settings.darkMode === theme
-                            ? "border-primary bg-primary/5"
-                            : "border-border hover:border-primary/50"
-                        }`}
-                      >
-                        <div className="flex flex-col items-center gap-2">
-                          {theme === "light" ? (
-                            <Sun className="w-6 h-6" />
-                          ) : theme === "dark" ? (
-                            <Moon className="w-6 h-6" />
-                          ) : (
-                            <MonitorSmartphone className="w-6 h-6" />
-                          )}
-                          <span className="text-sm font-medium">
-                            {theme === "light"
-                              ? t("settings.themeLight")
-                              : theme === "dark"
-                              ? t("settings.themeDark")
-                              : t("settings.themeSystem")}
+                  <SegmentedControl
+                    aria-label={t("settings.theme")}
+                    value={settings.darkMode}
+                    onValueChange={(v) => updateSettings({ darkMode: v as "light" | "dark" | "system" })}
+                    items={[
+                      {
+                        value: "light",
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Sun className="w-3.5 h-3.5" />
+                            {t("settings.themeLight")}
                           </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-
-
+                        ),
+                      },
+                      {
+                        value: "dark",
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Moon className="w-3.5 h-3.5" />
+                            {t("settings.themeDark")}
+                          </span>
+                        ),
+                      },
+                      {
+                        value: "system",
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <MonitorSmartphone className="w-3.5 h-3.5" />
+                            {t("settings.themeSystem")}
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
                 </CardContent>
               </Card>
 
@@ -552,21 +609,16 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                   <CardDescription>{t("settings.trayDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center justify-between py-2">
+                  <label className="flex items-center justify-between gap-4 py-1 cursor-pointer">
                     <div>
                       <p className="font-medium">{t("settings.minimizeToTray")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.minimizeToTrayDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settings.minimizeToTray}
-                        onChange={(e) => updateSettings({ minimizeToTray: e.target.checked })}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
+                    <Switch
+                      checked={settings.minimizeToTray}
+                      onCheckedChange={(checked) => updateSettings({ minimizeToTray: checked })}
+                    />
+                  </label>
                 </CardContent>
               </Card>
 
@@ -576,24 +628,15 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                   <CardDescription>{t("settings.courseSortDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 gap-2">
-                    {([
-                      { v: "term" as const, label: t("settings.courseSortTerm") },
-                      { v: "name" as const, label: t("settings.courseSortName") },
-                    ]).map((opt) => (
-                      <button
-                        key={opt.v}
-                        onClick={() => updateSettings({ courseSortBy: opt.v })}
-                        className={`p-3 rounded-lg border-2 text-sm transition-all ${
-                          settings.courseSortBy === opt.v
-                            ? "border-primary bg-primary/5"
-                            : "border-border hover:border-primary/50"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
+                  <SegmentedControl
+                    aria-label={t("settings.courseSort")}
+                    value={settings.courseSortBy ?? "term"}
+                    onValueChange={(v) => updateSettings({ courseSortBy: v as "term" | "name" })}
+                    items={[
+                      { value: "term", label: t("settings.courseSortTerm") },
+                      { value: "name", label: t("settings.courseSortName") },
+                    ]}
+                  />
                 </CardContent>
               </Card>
 
@@ -652,91 +695,71 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
 
       case "notifications":
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.notifications.pageTitle")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.notifications.pageTitle")}</h2>
               <p className="text-muted-foreground">{t("settings.notifications.pageSubtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>{t("settings.notifications.dueTitle")}</CardTitle>
                   <CardDescription>{t("settings.notifications.dueDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="flex items-center justify-between py-2">
+                  <label className="flex items-center justify-between gap-4 py-1 cursor-pointer">
                     <div>
                       <p className="font-medium">{t("settings.notifications.dueReminder")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.notifications.dueReminderDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settings.notifyDueReminder}
-                        onChange={(e) => {
-                          updateSettings({ notifyDueReminder: e.target.checked });
-                          if (e.target.checked) requestNotificationPermission();
-                        }}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
+                    <Switch
+                      checked={settings.notifyDueReminder}
+                      onCheckedChange={(checked) => {
+                        updateSettings({ notifyDueReminder: checked });
+                        if (checked) requestNotificationPermission();
+                      }}
+                    />
+                  </label>
                   <div>
-                    <label className="text-sm font-medium mb-1 block">{t("settings.notifications.remindDays")}</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[1, 3, 7].map((d) => (
-                        <button
-                          key={d}
-                          onClick={() => updateSettings({ dueReminderDays: d })}
-                          className={`p-2 rounded-lg border-2 text-sm transition-all ${
-                            settings.dueReminderDays === d
-                              ? "border-primary bg-primary/5"
-                              : "border-border hover:border-primary/50"
-                          }`}
-                        >
-                          {t(d === 1 ? "settings.notifications.remindDays1" : d === 3 ? "settings.notifications.remindDays3" : "settings.notifications.remindDays7")}
-                        </button>
-                      ))}
-                    </div>
+                    <p className="text-sm font-medium mb-2">{t("settings.notifications.remindDays")}</p>
+                    <SegmentedControl
+                      aria-label={t("settings.notifications.remindDays")}
+                      value={String(settings.dueReminderDays ?? 3)}
+                      onValueChange={(v) => updateSettings({ dueReminderDays: Number(v) })}
+                      items={[
+                        { value: "1", label: t("settings.notifications.remindDays1") },
+                        { value: "3", label: t("settings.notifications.remindDays3") },
+                        { value: "7", label: t("settings.notifications.remindDays7") },
+                      ]}
+                    />
                   </div>
-                  <div className="flex items-center justify-between py-2">
+                  <label className="flex items-center justify-between gap-4 py-1 cursor-pointer">
                     <div>
                       <p className="font-medium">{t("settings.notifications.newAnnouncement")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.notifications.newAnnouncementDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settings.notifyNewAnnouncement}
-                        onChange={(e) => {
-                          updateSettings({ notifyNewAnnouncement: e.target.checked });
-                          if (e.target.checked) requestNotificationPermission();
-                        }}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
+                    <Switch
+                      checked={settings.notifyNewAnnouncement}
+                      onCheckedChange={(checked) => {
+                        updateSettings({ notifyNewAnnouncement: checked });
+                        if (checked) requestNotificationPermission();
+                      }}
+                    />
+                  </label>
+                  <label className="flex items-center justify-between gap-4 py-1 cursor-pointer">
                     <div>
                       <p className="font-medium">{t("settings.notifications.newResource")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.notifications.newResourceDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settings.notifyNewResource}
-                        onChange={(e) => {
-                          updateSettings({ notifyNewResource: e.target.checked });
-                          if (e.target.checked) requestNotificationPermission();
-                        }}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
+                    <Switch
+                      checked={settings.notifyNewResource}
+                      onCheckedChange={(checked) => {
+                        updateSettings({ notifyNewResource: checked });
+                        if (checked) requestNotificationPermission();
+                      }}
+                    />
+                  </label>
                   <p className="text-xs text-muted-foreground leading-relaxed pt-2 border-t border-border/60">
                     {t("settings.notifications.systemNote")}
                   </p>
@@ -748,46 +771,116 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
 
       case "ai": {
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.ai.pageTitle")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.ai.pageTitle")}</h2>
               <p className="text-muted-foreground">{t("settings.ai.pageSubtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>{t("settings.ai.title")}</CardTitle>
                   <CardDescription>{t("settings.ai.subtitle")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Free-API recommendations: lowers the barrier for trying AI features */}
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                      <b className="text-sm text-foreground">{t("settings.ai.freeRecoTitle")}</b>
-                      <span className="text-xs text-muted-foreground">{t("settings.ai.freeRecoDesc")}</span>
+                  {/* Quick provider presets (Z.ai, DeepSeek, OpenAI, Gemini, Claude, Local Ollama) */}
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+                    <div>
+                      <b className="text-sm text-foreground">{p2.aiSetup.presetsTitle}</b>
+                      <p className="text-xs text-muted-foreground mt-0.5">{p2.aiSetup.presetsDesc}</p>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 mt-3">
-                      {/* Z.ai (Zhipu international) */}
-                      <div className="rounded-xl border border-border bg-card p-4 flex flex-col">
-                        <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shrink-0">Z</span>
-                          <b className="text-sm text-foreground">{t("settings.ai.freeZaiTitle")}</b>
-                          <span className="ml-auto text-[10px] font-semibold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">
-                            {t("settings.ai.freeTag")}
-                          </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {AI_PROVIDER_PRESETS.map((preset) => {
+                        const selected =
+                          splitAiUrl(settings.aiBaseUrl || "").base.replace(/\/+$/, "") === preset.baseUrl;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => applyPreset(preset)}
+                            className={`rounded-xl border p-2.5 text-left transition-all ${
+                              selected
+                                ? "border-primary bg-background shadow-xs"
+                                : "border-border bg-card hover:border-primary/40"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="text-xs font-semibold text-foreground truncate">{preset.name}</span>
+                              {preset.badge === "free" && (
+                                <span className="shrink-0 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                                  {p2.aiSetup.freeTag}
+                                </span>
+                              )}
+                              {preset.badge === "local" && (
+                                <span className="shrink-0 rounded-full bg-sky-500/10 border border-sky-500/20 px-1.5 py-0.5 text-[10px] font-medium text-sky-600 dark:text-sky-400">
+                                  {p2.aiSetup.localTag}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] font-mono text-muted-foreground truncate mt-1">
+                              {preset.defaultModel}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Local Ollama auto-detection */}
+                    <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Cpu className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-foreground">{p2.aiSetup.ollamaTitle}</p>
+                            <p className="text-[11px] text-muted-foreground">{p2.aiSetup.ollamaDesc}</p>
+                          </div>
                         </div>
-                        <p className="text-xs text-foreground mt-2 leading-relaxed">{t("settings.ai.freeZaiDesc")}</p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">{t("settings.ai.freeZaiModels")}</p>
-                        <div className="flex gap-2 mt-auto pt-3">
-                          <Button variant="outline" className="flex-1 h-8 text-xs" onClick={() => openExternal("https://z.ai/model-api")}>
-                            {t("settings.ai.freeGetKey")}
-                          </Button>
-                          <Button className="flex-1 h-8 text-xs" onClick={() => fillFreeProvider("https://api.z.ai/api/paas/v4", "glm-4.7-flash")}>
-                            {t("settings.ai.freeFill")}
-                          </Button>
-                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2.5 text-xs gap-1.5 shrink-0"
+                          onClick={() => void handleDetectOllama()}
+                          disabled={ollamaDetecting}
+                        >
+                          {ollamaDetecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                          {ollamaDetecting ? p2.aiSetup.detecting : p2.aiSetup.detectModels}
+                        </Button>
                       </div>
+                      {ollamaError && (
+                        <p className="text-xs text-muted-foreground">{ollamaError}</p>
+                      )}
+                      {ollamaModels && ollamaModels.length > 0 && (
+                        <div className="space-y-1.5">
+                          <p className="text-[11px] text-muted-foreground">{p2.aiSetup.modelsFound(ollamaModels.length)}</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {ollamaModels.map((modelName) => (
+                              <button
+                                key={modelName}
+                                type="button"
+                                onClick={() => {
+                                  updateSettings({
+                                    aiFormat: "openai",
+                                    aiCompatType: "openai",
+                                    aiBaseUrl: "http://127.0.0.1:11434/v1",
+                                    aiApiKey: settings.aiApiKey?.trim() || "ollama",
+                                    aiModel: modelName,
+                                  });
+                                  showToast(p2.aiSetup.ollamaFilled(modelName));
+                                }}
+                                className={`rounded-lg border px-2 py-1 text-xs font-mono transition-colors ${
+                                  settings.aiModel === modelName && isLocalAiUrl(settings.aiBaseUrl)
+                                    ? "border-primary bg-primary/10 text-primary font-semibold"
+                                    : "border-border bg-secondary/40 hover:border-primary/50"
+                                }`}
+                              >
+                                {modelName}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -931,7 +1024,8 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
 
                   <Button
                     onClick={async () => {
-                      if (!settings.aiApiKey?.trim() || !settings.aiBaseUrl?.trim()) {
+                      const isLocal = isLocalAiUrl(settings.aiBaseUrl);
+                      if (!settings.aiBaseUrl?.trim() || (!isLocal && !settings.aiApiKey?.trim())) {
                         showToast(t("settings.ai.testMissing"));
                         return;
                       }
@@ -941,7 +1035,7 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                         : "gpt-4o-mini";
                       try {
                         await saveAiConfig(
-                          settings.aiApiKey || "",
+                          settings.aiApiKey?.trim() || (isLocal ? "ollama" : ""),
                           fullUrl,
                           settings.aiModel || defaultModel
                         );
@@ -958,6 +1052,55 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                 </CardContent>
               </Card>
 
+              {/* Local AI Usage tracker */}
+              {(() => {
+                const monthKey = currentUsageMonth();
+                const bucket = aiUsage?.monthly?.[monthKey] ?? { calls: 0, inputTokens: 0, outputTokens: 0 };
+                const totalTokens = bucket.inputTokens + bucket.outputTokens;
+                const cost = estimateUsageCostUsd(
+                  settings.aiModel || "",
+                  bucket.inputTokens,
+                  bucket.outputTokens,
+                  settings.aiBaseUrl,
+                );
+                return (
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between gap-3">
+                      <div>
+                        <CardTitle className="text-base">{p2.aiSetup.usageTitle}</CardTitle>
+                        <CardDescription>{p2.aiSetup.usageDesc}</CardDescription>
+                      </div>
+                      {aiUsage?.totalCalls > 0 && (
+                        <Button type="button" variant="ghost" size="sm" className="h-8 text-xs gap-1" onClick={resetAiUsage}>
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          {p2.aiSetup.usageReset}
+                        </Button>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="rounded-xl border border-border bg-secondary/25 p-3">
+                          <p className="text-xs text-muted-foreground">{p2.aiSetup.usageCalls}</p>
+                          <p className="mt-1 text-lg font-bold font-mono tabular-nums">{bucket.calls}</p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-secondary/25 p-3">
+                          <p className="text-xs text-muted-foreground">{p2.aiSetup.usageTokens}</p>
+                          <p className="mt-1 text-lg font-bold font-mono tabular-nums">
+                            {totalTokens.toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-border bg-secondary/25 p-3">
+                          <p className="text-xs text-muted-foreground">{p2.aiSetup.usageCost}</p>
+                          <p className="mt-1 text-lg font-bold font-mono tabular-nums">
+                            {cost === 0 ? p2.aiSetup.usageFreeLocal : `$${cost.toFixed(4)}`}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })()}
+
               
 
               
@@ -968,13 +1111,13 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
 
       case "sync":
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.sync.pageTitle")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.sync.pageTitle")}</h2>
               <p className="text-muted-foreground">{t("settings.sync.pageSubtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle>{t("settings.sync.autoTitle")}</CardTitle>
@@ -982,38 +1125,33 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium mb-1 block">{t("settings.sync.frequency")}</label>
-                    <select
-                      className="w-full h-10 rounded-xl border border-input bg-background text-foreground px-4 py-2"
+                    <p className="text-sm font-medium mb-1.5">{t("settings.sync.frequency")}</p>
+                    <GlisseSelect
+                      aria-label={t("settings.sync.frequency")}
                       value={String(settings.autoSyncIntervalDays ?? 7)}
-                      onChange={(e) =>
-                        updateSettings({ autoSyncIntervalDays: Number(e.target.value) })
-                      }
-                    >
-                      <option value="0">{t("settings.sync.freqOff")}</option>
-                      <option value="3">{t("settings.sync.freq3d")}</option>
-                      <option value="7">{t("settings.sync.freqWeekly")}</option>
-                    </select>
-                    <p className="text-xs text-muted-foreground mt-1">
+                      onValueChange={(v) => updateSettings({ autoSyncIntervalDays: Number(v) })}
+                      items={[
+                        { value: "0", label: t("settings.sync.freqOff") },
+                        { value: "3", label: t("settings.sync.freq3d") },
+                        { value: "7", label: t("settings.sync.freqWeekly") },
+                      ]}
+                      style={{ width: "100%" }}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1.5">
                       {t("settings.sync.frequencyDesc")}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between py-2 mt-3 border-t border-border/60">
+                  <label className="flex items-center justify-between gap-4 py-2 mt-3 border-t border-border/60 cursor-pointer">
                     <div>
                       <p className="font-medium">{t("settings.sync.onLaunch")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.sync.onLaunchDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={settings.syncOnLaunch}
-                        onChange={(e) => updateSettings({ syncOnLaunch: e.target.checked })}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
+                    <Switch
+                      checked={settings.syncOnLaunch}
+                      onCheckedChange={(checked) => updateSettings({ syncOnLaunch: checked })}
+                    />
+                  </label>
                   
                 </CardContent>
               </Card>
@@ -1058,21 +1196,16 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between py-3 mt-3 border-t border-border/60">
+                  <label className="flex items-center justify-between gap-4 py-3 mt-3 border-t border-border/60 cursor-pointer">
                     <div className="pr-4">
                       <p className="font-medium">{t("settings.download.groupByCourse")}</p>
                       <p className="text-sm text-muted-foreground">{t("settings.download.groupByCourseDesc")}</p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={settings.groupDownloadsByCourse}
-                        onChange={(e) => updateSettings({ groupDownloadsByCourse: e.target.checked })}
-                        className="sr-only peer"
-                      />
-                      <div className="w-11 h-6 bg-secondary peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                    </label>
-                  </div>
+                    <Switch
+                      checked={settings.groupDownloadsByCourse}
+                      onCheckedChange={(checked) => updateSettings({ groupDownloadsByCourse: checked })}
+                    />
+                  </label>
                 </CardContent>
               </Card>
 
@@ -1101,17 +1234,21 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
         );
 
       case "feedback":
-        return <FeedbackPanel />;
+        return (
+          <div className="max-w-3xl mx-auto">
+            <FeedbackPanel />
+          </div>
+        );
 
       case "about":
         return (
-          <div className="space-y-6">
+          <div className="max-w-3xl mx-auto space-y-6">
             <div>
-              <h2 className="text-2xl font-bold mb-2">{t("settings.about.pageTitle")}</h2>
+              <h2 className="text-2xl font-bold mb-1">{t("settings.about.pageTitle")}</h2>
               <p className="text-muted-foreground">{t("settings.about.pageSubtitle")}</p>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div className="space-y-6">
               <Card>
                 <CardContent className="pt-6">
                   <div className="flex flex-col items-center text-center">
@@ -1327,59 +1464,61 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
   };
 
   return (
-    // h-screen + overflow-hidden (same pattern as Dashboard): locks the page inside the
-    // viewport so only <main> scrolls. With the previous min-h-screen, a section taller
-    // than the viewport stretched the whole flex container and the page scrolled in #root,
-    // dragging the sidebar (and the selected tab highlight) along with the content.
-    <div className="h-screen overflow-hidden bg-background flex">
-      {/* Sidebar */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-        className="w-64 glass border-r flex flex-col"
-      >
-        <div className="p-4 border-b">
-          <Button variant="ghost" onClick={onBack} className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.back")}
-          </Button>
-        </div>
-        <nav className="flex-1 p-4 space-y-1">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setActiveSection(item.key)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-                activeSection === item.key
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <item.icon className="w-5 h-5" />
-              <span className="font-medium">{t(item.labelKey)}</span>
-            </button>
-          ))}
-        </nav>
-      </motion.aside>
-
-      {/* Main content area — the only scroller on this page now. scrollbar-gutter reserves
-          the scrollbar track so switching between sections of different heights doesn't
-          shift the column horizontally when the scrollbar appears/disappears. */}
-      <main className="flex-1 overflow-auto p-8 [scrollbar-gutter:stable]">
-        <motion.div
-          key={activeSection}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="max-w-4xl w-full"
+    <div className="h-screen overflow-hidden flex" style={{ "--lg-sidebar-width": "260px" } as React.CSSProperties}>
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar
+          aria-label={t("nav.settings")}
+          value={activeSection}
+          onValueChange={(next) => {
+            if (next) setActiveSection(next as SettingsSection);
+          }}
         >
-          {renderContent()}
-        </motion.div>
-      </main>
+          <SidebarHeader>
+            <div className="px-1 py-1">
+              <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
+                {t("common.back")}
+              </GlisseButton>
+            </div>
+          </SidebarHeader>
+          <ScrollArea bar={64}>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {sidebarItems.map((item) => (
+                      <SidebarMenuItem key={item.key}>
+                        <SidebarMenuButton value={item.key}>
+                          <item.icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+                          <span>{t(item.labelKey)}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+          </ScrollArea>
+        </Sidebar>
+
+        <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
+          <div className="flex-1 min-h-0 overflow-y-auto">
+            <main className="p-8 pb-12">
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22 }}
+                className="w-full"
+              >
+                {renderContent()}
+              </motion.div>
+            </main>
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
 
       {/* Clear-data modal: explicit choices instead of one-click wipe-all */}
-      <Dialog open={clearOpen} onClose={() => setClearOpen(false)}>
+      <Dialog open={clearOpen} onClose={() => setClearOpen(false)} ariaLabel={t("settings.clearModal.title")}>
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <span className="p-2 rounded-xl bg-destructive/10 text-destructive shrink-0">
@@ -1400,17 +1539,16 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
             ]).map((opt) => (
               <label
                 key={opt.key}
-                className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
                   clearSelection[opt.key]
-                    ? "border-destructive/50 bg-destructive/5"
-                    : "border-border hover:border-primary/40"
+                    ? "border-destructive/50 bg-destructive/8"
+                    : "glass-surface border-border/60 hover:border-primary/40"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  className="mt-0.5 w-4 h-4 accent-destructive"
+                <Checkbox
+                  className="mt-0.5 shrink-0"
                   checked={clearSelection[opt.key]}
-                  onChange={() => toggleClearOption(opt.key)}
+                  onCheckedChange={() => toggleClearOption(opt.key)}
                 />
                 <span>
                   <span className="block text-sm font-medium">{opt.label}</span>
@@ -1438,7 +1576,7 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
       </Dialog>
 
       {/* Delete-resources modal: explicit checkboxes instead of one-click wipe */}
-      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)} ariaLabel={t("settings.deleteModal.title")}>
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <span className="p-2 rounded-xl bg-destructive/10 text-destructive shrink-0">
@@ -1459,17 +1597,16 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
             ]).map((opt) => (
               <label
                 key={opt.key}
-                className={`flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
                   deleteSelection[opt.key]
-                    ? "border-destructive/50 bg-destructive/5"
-                    : "border-border hover:border-primary/40"
+                    ? "border-destructive/50 bg-destructive/8"
+                    : "glass-surface border-border/60 hover:border-primary/40"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  className="mt-0.5 w-4 h-4 accent-destructive"
+                <Checkbox
+                  className="mt-0.5 shrink-0"
                   checked={deleteSelection[opt.key]}
-                  onChange={() => toggleDeleteOption(opt.key)}
+                  onCheckedChange={() => toggleDeleteOption(opt.key)}
                 />
                 <span>
                   <span className="block text-sm font-medium">{opt.label}</span>

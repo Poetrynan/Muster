@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button as GlisseButton, Glass, Progress as GlisseProgress } from "glisse";
 import { AlertCircle, CheckCircle2, Download, FolderOpen, X } from "lucide-react";
 import { useAppStore } from "../stores/useAppStore";
 import { useTranslation } from "../i18n/useTranslation";
 import { Button } from "./ui/button";
-import { Card, CardContent } from "./ui/card";
 import { Dialog } from "./ui/dialog";
 import type { DownloadItem } from "../services/api";
 
 const openDownloadFolder = async (filePath: string) => {
-  // Preferred: open the containing folder directly (opener:allow-open-path is in
-  // the new builds' capabilities). Fallback: revealItemInDir opens the folder and
-  // selects the file — its permission is in the default set, so it works even on
-  // builds without the extra capability. Either way the folder opens.
   try {
     const { openPath } = await import("@tauri-apps/plugin-opener");
     const dir = filePath.replace(/\\[^\\/]+$/, "").replace(/\/[^/]+$/, "");
@@ -33,10 +29,8 @@ interface DownloadCenterProps {
 }
 
 /**
- * Shared download center — the exact same toolbar button + dropdown panel +
- * "view all" dialog as the Dashboard, so every page that offers downloads
- * (course detail, assignments, ...) gets the identical download manager entry
- * point and users never have to go back to the home page to check progress.
+ * Shared download center — Liquid Glass toolbar button, floating Glass dropdown
+ * panel, and "view all" modal.
  */
 export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
   const { t } = useTranslation();
@@ -47,15 +41,31 @@ export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
   const [dlOpen, setDlOpen] = useState(false);
   const [dlModalOpen, setDlModalOpen] = useState(false);
   const dlPanelRef = useRef<HTMLDivElement>(null);
+  const dlBtnRef = useRef<HTMLDivElement>(null);
+  const [dlAnchor, setDlAnchor] = useState<{ top: number; right: number } | null>(null);
+
+  // Fixed-layer positioning: measure the toolbar button, then render the panel
+  // as a viewport-fixed layer. Keeping the 320px panel out of the Toolbar's
+  // flex flow is what stops the surrounding toolbar items from being shoved.
+  useLayoutEffect(() => {
+    if (!dlOpen) { setDlAnchor(null); return; }
+    const place = () => {
+      const el = dlBtnRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setDlAnchor({ top: r.bottom + 8, right: window.innerWidth - r.right });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [dlOpen]);
 
   const activeDownloadCount = downloads.filter((x) => x.status === "downloading").length;
 
-  // Close the panel when the page/tab changes.
   useEffect(() => {
     setDlOpen(false);
   }, [autoCloseKey]);
 
-  // Outside click / Esc closes the dropdown.
   useEffect(() => {
     if (!dlOpen) return;
     const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
@@ -97,25 +107,23 @@ export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
     );
 
   const renderItem = (dl: DownloadItem, showRemoveAlways: boolean) => (
-    <div key={dl.key} className={`border rounded-lg p-2 ${showRemoveAlways ? "bg-card" : ""}`}>
+    <div key={dl.key} className={`glass-surface rounded-xl p-2.5 ${showRemoveAlways ? "" : ""}`}>
       <div className="flex items-center gap-2">
         {statusIcon(dl)}
         <p className="text-xs font-medium truncate flex-1">{dl.name}</p>
         {(showRemoveAlways || dl.status !== "downloading") && (
-          <Button variant="ghost" size="sm" className="h-6 px-2" onClick={() => removeDownload(dl.key)}>
+          <Button variant="ghost" size="sm" className="h-6 px-2" onClick={() => removeDownload(dl.key)} aria-label={t("common.close")}>
             <X className="w-3 h-3" />
           </Button>
         )}
       </div>
       {dl.status === "downloading" && (
-        <>
-          <div className="h-1.5 w-full bg-muted rounded-full mt-2 overflow-hidden">
-            <div className="h-full bg-primary transition-all" style={{ width: `${pctOf(dl)}%` }} />
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+        <div className="mt-2 space-y-1">
+          <GlisseProgress aria-label={dl.name} value={pctOf(dl)} max={100} />
+          <p className="text-[11px] text-muted-foreground tabular-nums">
             {pctOf(dl)}% {sizeTextOf(dl) && `· ${sizeTextOf(dl)}`} {speedTextOf(dl) && `· ${speedTextOf(dl)}`}
           </p>
-        </>
+        </div>
       )}
       {dl.status === "done" && (
         <div className="flex items-center justify-between mt-1">
@@ -139,24 +147,28 @@ export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
   return (
     <>
       <div className="relative" ref={dlPanelRef}>
-        <button
-          type="button"
-          onClick={() => setDlOpen((v) => !v)}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-xl text-foreground hover:bg-muted/50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 relative"
-          aria-label={t("downloads.openPanel")}
-          title={t("downloads.title")}
-        >
-          <Download className="w-5 h-5" />
+        <div className="relative inline-flex" ref={dlBtnRef}>
+          <GlisseButton
+            icon={<Download />}
+            onClick={() => setDlOpen((v) => !v)}
+            aria-label={t("downloads.openPanel")}
+            title={t("downloads.title")}
+          />
           {activeDownloadCount > 0 && (
-            <span className="absolute top-1 right-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-primary text-primary-foreground text-[10px]">
+            <span className="pointer-events-none absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold tabular-nums shadow">
               {activeDownloadCount}
             </span>
           )}
-        </button>
-        {dlOpen && (
-          <Card className="absolute right-0 top-full mt-2 w-80 shadow-2xl z-50">
-            <CardContent className="p-3 space-y-2 max-h-80 overflow-y-auto">
-              <div className="flex items-center justify-between mb-1">
+        </div>
+        {dlOpen && dlAnchor && (
+          <div style={{ position: "fixed", top: dlAnchor.top, right: dlAnchor.right, zIndex: 9998 }}>
+          <Glass
+            variant="regular"
+            style={{ borderRadius: 20, padding: 12 }}
+            className="w-80 shadow-2xl"
+          >
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              <div className="flex items-center justify-between mb-1 px-0.5">
                 <span className="text-sm font-semibold">{t("downloads.title")}</span>
                 {downloads.length > 0 && (
                   <Button variant="ghost" size="sm" onClick={clearDownloads}>
@@ -173,17 +185,17 @@ export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
                   {t("dashboard.downloadsViewAll", { count: downloads.length })}
                 </Button>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </Glass>
+          </div>
         )}
       </div>
 
-      {/* Download history modal: view all download tasks (including completed/failed) */}
-      <Dialog open={dlModalOpen} onClose={() => setDlModalOpen(false)} className="w-[560px] max-w-[92vw]">
-        <div className="p-5">
+      <Dialog open={dlModalOpen} onClose={() => setDlModalOpen(false)} ariaLabel={t("downloads.title")} className="w-[560px] max-w-[92vw]">
+        <div>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-foreground">{t("downloads.title")}</h3>
-            <span className="text-xs text-muted-foreground">{downloads.length}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">{downloads.length}</span>
           </div>
           {downloads.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">{t("downloads.empty")}</p>
@@ -192,7 +204,7 @@ export function DownloadCenter({ autoCloseKey }: DownloadCenterProps) {
               {downloads.map((dl) => renderItem(dl, true))}
             </div>
           )}
-          <div className="flex justify-between mt-4 pt-3 border-t">
+          <div className="flex justify-between mt-4 pt-3 border-t border-border/60">
             <Button variant="outline" size="sm" onClick={clearDownloads}>
               {t("downloads.clearAll")}
             </Button>

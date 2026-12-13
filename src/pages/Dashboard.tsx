@@ -1,7 +1,10 @@
 import { refreshExamSchedule, examErrorKey } from "../services/examSchedule";
-import { buildCourseGrade } from "../lib/gradeBreakdown";
+import { buildCourseGrade, GRADE_BAND_MARKS, type GradeBand } from "../lib/gradeBreakdown";
 import { CourseGradeRow, GradeLegend } from "../components/GradeBreakdown";
+import { WamCalculatorDialog } from "../components/WamCalculatorDialog";
 import { LogoutDialog } from "../components/LogoutDialog";
+import { buildMusterIcs, exportCalendarIcs, type IcsExportEvent } from "../lib/icsExport";
+import { phase1Copy } from "../lib/phase1Copy";
 import { setFeedbackContext } from "../lib/feedbackDraft";
 import {
   BookOpen,
@@ -11,7 +14,6 @@ import {
   Settings,
   User,
   Bell,
-  Search,
   GraduationCap,
   FileText,
   ChevronRight,
@@ -36,17 +38,44 @@ import {
   Pin,
   PinOff,
   ExternalLink,
+  Calculator,
+  CalendarPlus,
 } from "lucide-react";
 import { useEffect, useState, lazy, Suspense, useCallback, useMemo, useRef } from "react";
+import {
+  Button as GlisseButton,
+  Glass,
+  Menu as GlisseMenu,
+  ScrollArea,
+  SearchField,
+  SegmentedControl,
+  Select as GlisseSelect,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  Toolbar,
+} from "glisse";
 import { parseSemester, inferActiveSemesterKey, getSemesterTabs, isCourseInSemester } from "../lib/courseHelpers";
+import { getUnitGradient } from "../lib/unitPalette";
+import { monashHandbookUnitUrl, openLink } from "../lib/monashLinks";
 import { useAcademicCalendar } from "../lib/academicCalendar";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { EmptyBox } from "../components/ui/empty-box";
 import { GradeEmptyIllustration } from "../components/ui/grade-empty-illustration";
 import { Skeleton } from "../components/ui/skeleton";
-import { Input } from "../components/ui/input";
 import { useAppStore } from "../stores/useAppStore";
 import { startBackgroundSync, isSyncCancelled } from "../services/backgroundSync";
 import { StudyGuideOverview } from '../components/StudyGuideOverview';
@@ -55,7 +84,8 @@ import { DownloadCenter } from "../components/DownloadCenter";
 import { DownloadProgressRing } from "../components/ui/download-progress-ring";
 import { showToast } from "../components/ui/toast";
 import { LanguageSelect } from "../components/LanguageSelect";
-import { downloadFile, onDownloadProgress, fetchCalendarEvents, fetchGradeOverview, onSyncProgress } from "../services/api";
+import { downloadFile, onDownloadProgress, fetchCalendarEvents, fetchGradeOverview, onSyncProgress, searchLocalDocs, type LocalDocHit } from "../services/api";
+import { phase2Copy } from "../lib/phase2Copy";
 import { ExamCard } from "../components/ExamCard";
 import { batchDownload } from "../services/batchDownload";
 // Reopening the app within this window after the last auto sync renders from local
@@ -153,23 +183,25 @@ const LinksPage = lazy(() => import("./LinksPage").then(m => ({ default: m.Links
 // layout (sidebar + header + tabs + content list) instead of a spinner.
 function PageLoading() {
   return (
-    <div className="min-h-screen bg-background flex" aria-busy="true" aria-label="Loading">
-      {/* Sidebar skeleton: back button + course color block + title + stats */}
-      <aside className="w-72 glass border-r flex flex-col shrink-0">
-        <div className="p-4 border-b">
-          <Skeleton className="h-9 w-20" />
+    <div className="min-h-screen bg-transparent flex" aria-busy="true" aria-label="Loading">
+      {/* Sidebar skeleton */}
+      <aside className="w-64 glass border-r border-border/50 flex flex-col shrink-0">
+        <div className="p-4 border-b border-border/40">
+          <Skeleton className="h-9 w-24 rounded-full" />
         </div>
-        <div className="p-6 border-b space-y-3">
+        <div className="p-6 border-b border-border/40 space-y-3">
           <Skeleton className="h-24 w-full rounded-2xl" />
           <Skeleton className="h-5 w-3/4" />
           <Skeleton className="h-3 w-1/2" />
         </div>
       </aside>
-      {/* Main content skeleton: header + tabs + resource rows */}
+      {/* Main content skeleton */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 border-b glass flex items-center px-6 gap-4">
-          <Skeleton className="h-5 w-5 rounded" />
-          <Skeleton className="h-4 w-24" />
+        <header className="h-16 px-6 pt-3 flex items-center">
+          <div className="w-full h-11 rounded-full glass-surface px-4 flex items-center gap-3">
+            <Skeleton className="h-5 w-5 rounded-full" />
+            <Skeleton className="h-4 w-32" />
+          </div>
         </header>
         <div className="flex-1 overflow-auto p-6">
           <div className="flex gap-2 mb-6">
@@ -179,7 +211,7 @@ function PageLoading() {
           </div>
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border bg-card p-4 flex items-start gap-3">
+              <div key={i} className="rounded-[22px] glass-surface p-4 flex items-start gap-3">
                 <Skeleton className="h-10 w-10 rounded-xl shrink-0" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-2/3" />
@@ -195,17 +227,39 @@ function PageLoading() {
   );
 }
 
-// Navigation items with proper icon + text labels (UX: nav-label-icon)
-const sidebarItems: { icon: any; labelKey: TranslationKey; id: string }[] = [
-  { icon: Home, labelKey: "nav.home", id: "home" },
-  { icon: BookOpen, labelKey: "nav.courses", id: "courses" },
-  { icon: Calendar, labelKey: "nav.assignments", id: "assignments" },
-  { icon: FileText, labelKey: "nav.resources", id: "resources" },
-  { icon: CalendarDays, labelKey: "nav.calendar", id: "calendar" },
-  { icon: Bell, labelKey: "nav.notifications", id: "notifications" },
-  { icon: Sparkles, labelKey: "nav.ai", id: "ai" },
-  { icon: ExternalLink, labelKey: "nav.links", id: "links" },
-  { icon: Settings, labelKey: "nav.settings", id: "settings" },
+const SIDEBAR_GROUP_LABELS = {
+  study: { en: "Study", zh: "学习", ja: "学習", ko: "학습" },
+  workspace: { en: "Workspace", zh: "工作台", ja: "ワークスペース", ko: "워크스페이스" },
+  system: { en: "System", zh: "系统", ja: "システム", ko: "시스템" },
+} as const;
+
+// Grouped navigation items for Glisse Sidebar
+const SIDEBAR_GROUPS: {
+  groupId: keyof typeof SIDEBAR_GROUP_LABELS;
+  items: { icon: any; labelKey: TranslationKey; id: string }[];
+}[] = [
+  {
+    groupId: "study",
+    items: [
+      { icon: Home, labelKey: "nav.home", id: "home" },
+      { icon: BookOpen, labelKey: "nav.courses", id: "courses" },
+      { icon: Calendar, labelKey: "nav.assignments", id: "assignments" },
+      { icon: FileText, labelKey: "nav.resources", id: "resources" },
+      { icon: CalendarDays, labelKey: "nav.calendar", id: "calendar" },
+    ],
+  },
+  {
+    groupId: "workspace",
+    items: [
+      { icon: Bell, labelKey: "nav.notifications", id: "notifications" },
+      { icon: Sparkles, labelKey: "nav.ai", id: "ai" },
+      { icon: ExternalLink, labelKey: "nav.links", id: "links" },
+    ],
+  },
+  {
+    groupId: "system",
+    items: [{ icon: Settings, labelKey: "nav.settings", id: "settings" }],
+  },
 ];
 
 // Minimum interval between manual syncs (rate limit for the refresh button).
@@ -214,6 +268,8 @@ const MANUAL_SYNC_COOLDOWN_MS = 60_000;
 export function Dashboard() {
   const [activeTab, setActiveTab] = useState("home");
   const [calFilter, setCalFilter] = useState("all");
+  const [homeGradeBand, setHomeGradeBand] = useState<GradeBand>("P");
+  const [wamOpen, setWamOpen] = useState(false);
   const [notifTypeFilter, setNotifTypeFilter] = useState("all");
   const [notifCourseFilter, setNotifCourseFilter] = useState<number | null>(null);
   const [notifHistoryOpen, setNotifHistoryOpen] = useState(false);
@@ -338,21 +394,17 @@ export function Dashboard() {
   const pinnedCourseIds = useMemo(() => settings.pinnedCourseIds || [], [settings.pinnedCourseIds]);
 
   const [selectedSemesterTab, setSelectedSemesterTab] = useState<string>("current");
-  const [activeActionMenuCourseId, setActiveActionMenuCourseId] = useState<number | null>(null);
+  const searchWrapRef = useRef<HTMLDivElement | null>(null);
 
-  // Close card action menu when clicking outside
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (activeActionMenuCourseId != null) {
-        const target = e.target as HTMLElement;
-        if (!target.closest(".course-action-menu")) {
-          setActiveActionMenuCourseId(null);
-        }
+    const onPointerDown = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setGlobalSearchOpen(false);
       }
     };
-    window.addEventListener("click", handleClickOutside);
-    return () => window.removeEventListener("click", handleClickOutside);
-  }, [activeActionMenuCourseId]);
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, []);
 
   const openCourseInBrowser = async (courseId: number, courseTitle?: string) => {
     const url = `https://learning.monash.edu/course/view.php?id=${courseId}`;
@@ -383,9 +435,54 @@ export function Dashboard() {
   const resources = Array.isArray(rawResources) ? rawResources : [];
   const assignments = Array.isArray(rawAssignments) ? rawAssignments : [];
   const announcements = Array.isArray(rawAnnouncements) ? rawAnnouncements : [];
-  // ---- Global search (top bar): courses / assignments / resources / announcements ----
+  // ---- Global search (top bar): courses / assignments / resources / announcements + local downloaded docs ----
   const [globalQuery, setGlobalQuery] = useState("");
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
+  const [localDocHits, setLocalDocHits] = useState<LocalDocHit[]>([]);
+  const [localDocSearching, setLocalDocSearching] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const localSearchReqRef = useRef(0);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        setGlobalSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const q = globalQuery.trim();
+    if (q.length < 2) {
+      setLocalDocHits([]);
+      setLocalDocSearching(false);
+      return;
+    }
+    const reqId = ++localSearchReqRef.current;
+    setLocalDocSearching(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const hits = await searchLocalDocs(settings.downloadPath || "", q, undefined, 8);
+        if (localSearchReqRef.current === reqId) {
+          setLocalDocHits(hits);
+        }
+      } catch {
+        if (localSearchReqRef.current === reqId) {
+          setLocalDocHits([]);
+        }
+      } finally {
+        if (localSearchReqRef.current === reqId) {
+          setLocalDocSearching(false);
+        }
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [globalQuery, settings.downloadPath]);
+
   const globalResults = useMemo(() => {
     const q = globalQuery.trim().toLowerCase();
     if (!q) return null;
@@ -398,12 +495,12 @@ export function Dashboard() {
       announcements: announcements.filter((a) => hit(a.title, a.content)).slice(0, 5),
     };
   }, [globalQuery, courses, assignments, resources, announcements]);
-  const globalResultCount = globalResults
+  const globalResultCount = (globalResults
     ? globalResults.courses.length +
       globalResults.assignments.length +
       globalResults.resources.length +
       globalResults.announcements.length
-    : 0;
+    : 0) + localDocHits.length;
   const closeGlobalSearch = () => {
     setGlobalSearchOpen(false);
     setGlobalQuery("");
@@ -1324,11 +1421,11 @@ export function Dashboard() {
 
   // Stats are computed from active non-hidden data.
   const quickStats = [
-    { label: t("dashboard.statDueSoon"), value: dueSoonCount, icon: CalendarDays, color: "text-amber-500" },
-    { label: t("dashboard.statTotalCourses"), value: activeRealCourses.length, icon: BookOpen, color: "text-primary" },
-    { label: t("dashboard.statPending"), value: pendingAssignmentsCount, icon: Calendar, color: "text-accent" },
-    { label: t("dashboard.statNewNotices"), value: (announcements || []).length, icon: Bell, color: "text-info" },
-    { label: t("dashboard.statCompleted"), value: completedAssignmentsCount, icon: GraduationCap, color: "text-success" },
+    { id: "dueSoon", tab: "calendar", label: t("dashboard.statDueSoon"), value: dueSoonCount, icon: CalendarDays, color: "text-amber-500", bg: "bg-amber-500/12" },
+    { id: "courses", tab: "courses", label: t("dashboard.statTotalCourses"), value: activeRealCourses.length, icon: BookOpen, color: "text-primary", bg: "bg-primary/12" },
+    { id: "pending", tab: "assignments", label: t("dashboard.statPending"), value: pendingAssignmentsCount, icon: Calendar, color: "text-orange-500", bg: "bg-orange-500/12" },
+    { id: "notices", tab: "notifications", label: t("dashboard.statNewNotices"), value: (announcements || []).length, icon: Bell, color: "text-sky-500", bg: "bg-sky-500/12" },
+    { id: "completed", tab: "assignments", label: t("dashboard.statCompleted"), value: completedAssignmentsCount, icon: GraduationCap, color: "text-emerald-500", bg: "bg-emerald-500/12" },
   ];
 
   // Get effective dark mode (resolve "system" to actual theme)
@@ -1415,137 +1512,98 @@ export function Dashboard() {
         role="list"
         aria-label={t("dashboard.coursesAria")}
       >
-        {displayCourses.map((course, index) => (
+        {displayCourses.map((course, index) => {
+          const gradient = getUnitGradient(course.code || course.name, course.id);
+          const semYear = parseSemester(course.name).year ?? parseSemester(course.term || "").year;
+          const handbookUrl = !course.isPortal && course.code
+            ? monashHandbookUnitUrl(course.code, semYear)
+            : null;
+          return (
           <div
             key={course.id}
             className="stagger-item h-full"
             style={{ animationDelay: `${index * 40 + 160}ms` }}
             role="listitem"
           >
-            {/* h-full + flex-col make each card fill the grid row height, keeping equal heights regardless of course name length */}
+            {/* h-full + flex-col make each card fill the grid row height; avoid overflow-hidden on card so Glisse Menu never clips */}
             <Card
-              className={`card-hover-scale cursor-pointer overflow-hidden touch-manipulation h-full flex flex-col relative transition-all duration-200 ${
-                course.isHidden ? "opacity-75 border-dashed border-amber-500/40 bg-card/60" : ""
+              className={`card-hover-scale cursor-pointer touch-manipulation h-full flex flex-col relative transition-all duration-200 ${
+                course.isHidden ? "opacity-75 border-dashed border-amber-500/40" : ""
               }`}
               onClick={() => setSelectedCourseId(course.id)}
             >
               <div
-                className="h-24 shrink-0 bg-sky-400 flex items-center justify-center relative px-3"
+                className="h-24 shrink-0 rounded-t-[21px] flex items-center justify-center relative px-4"
+                style={{ background: gradient.background }}
                 aria-hidden="true"
               >
                 {course.code ? (
-                  /* Smaller font + allow wrapping so long course codes (e.g. FIT4005-FIT5125) show in full without being clipped */
-                  <span className="text-xl font-bold text-white/95 font-mono text-center leading-tight break-words line-clamp-2">
+                  <span className="text-xl font-bold text-white font-mono text-center leading-tight break-words line-clamp-2 drop-shadow-sm">
                     {course.code}
                   </span>
                 ) : (
-                  /* No code to show (portal pages, thesis units). An icon keeps the banner
-                     from repeating the title that sits right underneath it. */
-                  <BookOpen className="w-8 h-8 text-white/90" />
+                  <BookOpen className="w-8 h-8 text-white/95 drop-shadow-sm" />
                 )}
 
-                {/* Top-right Actions & Badges */}
+                {/* Top-right Pinned Badge & Glisse Menu */}
                 <div
-                  className="absolute top-2 right-2 flex items-center gap-1.5 z-10"
+                  className="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {course.isPinned && (
                     <span
-                      className="px-1.5 py-0.5 rounded-md bg-black/40 text-amber-300 text-[10px] font-bold flex items-center gap-1 backdrop-blur-sm shadow-sm"
+                      className="px-2 py-0.5 rounded-full bg-black/35 text-amber-300 text-[10px] font-bold flex items-center gap-1 backdrop-blur-md shadow-sm"
                       title={t("courses.pinnedBadge")}
                     >
                       <Pin className="w-2.5 h-2.5 fill-current" />
                     </span>
                   )}
 
-                  <div className="relative course-action-menu">
-                    <button
-                      type="button"
-                      className="w-7 h-7 rounded-lg bg-black/30 hover:bg-black/50 text-white/90 flex items-center justify-center backdrop-blur-sm transition-colors"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveActionMenuCourseId(activeActionMenuCourseId === course.id ? null : course.id);
-                      }}
-                      aria-label="Course actions"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-
-                    {activeActionMenuCourseId === course.id && (
-                      <div
-                        className="absolute right-0 top-8 w-44 rounded-xl border bg-popover/95 backdrop-blur-md p-1.5 shadow-xl text-popover-foreground z-50 animate-in fade-in zoom-in-95 duration-100"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-lg hover:bg-secondary transition-colors text-left"
-                          onClick={() => {
-                            togglePinCourse(course.id);
-                            setActiveActionMenuCourseId(null);
-                          }}
-                        >
-                          {course.isPinned ? (
-                            <>
-                              <PinOff className="w-3.5 h-3.5 text-muted-foreground" />
-                              <span>{t("courses.actionUnpin")}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Pin className="w-3.5 h-3.5 text-amber-500" />
-                              <span>{t("courses.actionPin")}</span>
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-lg hover:bg-secondary transition-colors text-left"
-                          onClick={() => {
-                            if (course.isHidden) {
-                              unhideCourse(course.id);
-                              showToast(t("courses.toastRestored"));
-                            } else {
-                              hideCourse(course.id);
-                              showToast(t("courses.toastHidden"));
-                            }
-                            setActiveActionMenuCourseId(null);
-                          }}
-                        >
-                          {course.isHidden ? (
-                            <>
-                              <Eye className="w-3.5 h-3.5 text-success" />
-                              <span>{t("courses.actionUnhide")}</span>
-                            </>
-                          ) : (
-                            <>
-                              <EyeOff className="w-3.5 h-3.5 text-destructive" />
-                              <span>{t("courses.actionHide")}</span>
-                            </>
-                          )}
-                        </button>
-
-                        <div className="h-px bg-border my-1" />
-
-                        <button
-                          type="button"
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs rounded-lg hover:bg-secondary transition-colors text-left"
-                          onClick={() => {
-                            openCourseInBrowser(course.id, course.name || course.code || undefined);
-                            setActiveActionMenuCourseId(null);
-                          }}
-                        >
-                          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-                          <span>{t("courses.actionOpenInBrowser")}</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  <GlisseMenu
+                    aria-label="Course actions"
+                    icon={<MoreVertical />}
+                    align="end"
+                    items={[
+                      {
+                        label: course.isPinned ? t("courses.actionUnpin") : t("courses.actionPin"),
+                        icon: course.isPinned ? <PinOff /> : <Pin />,
+                        onSelect: () => togglePinCourse(course.id),
+                      },
+                      {
+                        label: course.isHidden ? t("courses.actionUnhide") : t("courses.actionHide"),
+                        icon: course.isHidden ? <Eye /> : <EyeOff />,
+                        onSelect: () => {
+                          if (course.isHidden) {
+                            unhideCourse(course.id);
+                            showToast(t("courses.toastRestored"));
+                          } else {
+                            hideCourse(course.id);
+                            showToast(t("courses.toastHidden"));
+                          }
+                        },
+                      },
+                      "separator",
+                      ...(handbookUrl
+                        ? [
+                            {
+                              label: phase1Copy(lang).grades.handbook(semYear),
+                              icon: <GraduationCap />,
+                              onSelect: () => void openLink(handbookUrl, `${course.code || "Unit"} Handbook`),
+                            },
+                          ]
+                        : []),
+                      {
+                        label: t("courses.actionOpenInBrowser"),
+                        icon: <ExternalLink />,
+                        onSelect: () => openCourseInBrowser(course.id, course.name || course.code || undefined),
+                      },
+                    ]}
+                  />
                 </div>
               </div>
               <CardContent className="p-4 flex-1 flex flex-col">
-                {/* min-h reserves two lines of height so a card with a one-line title isn't shorter than a two-line one */}
                 {course.isPortal && (
-                  <Badge variant="secondary" className="text-xs mb-1">{t("dashboard.portalBadge")}</Badge>
+                  <Badge variant="secondary" className="text-xs mb-1.5 self-start">{t("dashboard.portalBadge")}</Badge>
                 )}
                 <h4 className="font-semibold mb-1 text-foreground line-clamp-2 min-h-[2.75rem]">
                   {course.name}
@@ -1558,7 +1616,7 @@ export function Dashboard() {
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="h-6 text-[11px] px-2 ml-auto gap-1"
+                      className="h-6 text-[11px] px-2.5 ml-auto gap-1"
                       onClick={(e) => {
                         e.stopPropagation();
                         unhideCourse(course.id);
@@ -1573,7 +1631,8 @@ export function Dashboard() {
               </CardContent>
             </Card>
           </div>
-        ))}
+          );
+        })}
       </div>
     );
   };
@@ -1637,297 +1696,357 @@ export function Dashboard() {
     );
   }
 
-  // Dashboard view (home, courses, resources, notifications)
+  const unreadNotificationsCount = (announcements || []).filter(
+    (a: any) => !readAnnouncementIds.includes(a.id)
+  ).length;
+
+  // Dashboard view (home, courses, resources, calendar, notifications)
   return (
-    // h-screen + overflow-hidden: lock the whole page inside the viewport so document-level scrolling doesn't drag the sidebar along.
-    // The actual content scrolling is handled by the inner <div className="flex-1 overflow-auto ...">.
-    <div className="h-screen overflow-hidden bg-background flex">
+    <div className="h-screen overflow-hidden flex">
       {/* Skip to main content link (Accessibility) */}
       <a href="#main-content" className="skip-link">
         {t("dashboard.skipToMain")}
       </a>
 
-      {/* Sidebar - fully static, no animation. h-full + shrink-0 ensure the main content can't stretch it taller.
-          The inner nav uses overflow-y-auto to handle overflow of the nav items themselves (only needed in extreme cases). */}
-      <aside 
-        className="w-72 shrink-0 h-full glass border-r flex flex-col"
-        role="navigation"
-        aria-label={t("dashboard.mainNav")}
-      >
-        {/* Logo area */}
-        <div className="p-5 border-b shrink-0">
-          <div className="flex items-center gap-3">
-            <img
-              src={appIcon}
-              alt="Muster App Icon"
-              className="w-10 h-10 rounded-xl shadow-md ring-1 ring-border/30 object-cover flex-shrink-0"
-            />
-            <div>
-              <h1 className="font-bold text-lg text-foreground">{t("app.name")}</h1>
-              <p className="text-xs text-muted-foreground">{t("app.tagline")}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Navigation menu */}
-        <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1" role="menu">
-          {sidebarItems.map((item) => {
-            // Notification badge: count only unread announcements so the badge clears once everything is read
-            const badgeCount =
-              item.id === "notifications"
-                ? (announcements || []).filter(
-                    (a: any) => !readAnnouncementIds.includes(a.id)
-                  ).length
-                : undefined;
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`nav-item touch-target touch-manipulation w-full flex items-center gap-3 px-4 py-3 rounded-xl ${
-                  activeTab === item.id
-                    ? "nav-active"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                role="menuitem"
-                aria-current={activeTab === item.id ? "page" : undefined}
-                aria-label={t(item.labelKey)}
-              >
-                <item.icon className="w-5 h-5 flex-shrink-0" />
-                <span className="font-medium flex-1 text-left">{t(item.labelKey)}</span>
-                {/* Dynamic Badge for notifications */}
-                {badgeCount !== undefined && badgeCount > 0 && (
-                  <span 
-                    className="min-w-[20px] h-5 px-1.5 rounded-full bg-accent text-accent-foreground text-xs font-medium flex items-center justify-center"
-                    aria-label={t("dashboard.unread", { count: badgeCount })}
-                  >
-                    {badgeCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* User info area —— pinned to the bottom of the sidebar, does not scroll with content */}
-        <div className="p-3 border-t shrink-0">
-          <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-secondary/50">
-            <div 
-              className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center flex-shrink-0"
-              aria-hidden="true"
-            >
-              <User className="w-5 h-5 text-white" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm truncate text-foreground">
-                {user?.fullName ?? "Student"}
-              </p>
-              <p className="text-xs text-muted-foreground truncate">
-                {user?.email ?? "student@monash.edu"}
-              </p>
-            </div>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={handleLogout}
-              className="hover:bg-secondary touch-target"
-              aria-label={t("dashboard.logout")}
-              title={t("dashboard.logout")}
-            >
-              <LogOut className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </aside>
-      <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} />
-
-      {/* Main content area */}
-      <main 
-        id="main-content"
-        className="flex-1 flex flex-col overflow-hidden"
-        role="main"
-      >
-        {/* Top bar */}
-        <header className="h-16 border-b glass flex items-center justify-between px-6">
-          <div className="flex items-center gap-4 flex-1 max-w-xl">
-            {/* Search with proper accessibility */}
-            <div className="relative flex-1">
-              <Search 
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={globalQuery}
-                placeholder={t("dashboard.searchPlaceholder")}
-                onChange={(e) => {
-                  setGlobalQuery(e.target.value);
-                  setGlobalSearchOpen(true);
-                }}
-                onFocus={() => setGlobalSearchOpen(true)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") closeGlobalSearch();
-                }}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-secondary/50 border-0 text-foreground placeholder:text-muted-foreground transition-shadow duration-150 focus:outline-none focus:ring-2 focus:ring-ring"
-                aria-label={t("dashboard.search")}
-              />
-            </div>
-
-            {/* Global search results dropdown */}
-            {globalSearchOpen && globalQuery.trim() !== "" && (
-              <div className="absolute left-0 right-0 top-full mt-2 z-50">
-                <div className="rounded-xl border border-border bg-card shadow-2xl overflow-hidden">
-                  {globalResultCount === 0 ? (
-                    <p className="px-4 py-4 text-center text-sm text-muted-foreground">
-                      {t("dashboard.searchNoResults", { query: globalQuery.trim() })}
-                    </p>
-                  ) : (
-                    <div className="max-h-[60vh] overflow-y-auto py-1">
-                      {globalResults!.courses.length > 0 && (
-                        <div>
-                          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {t("nav.courses")} ({globalResults!.courses.length})
-                          </p>
-                          {globalResults!.courses.map((c) => (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={() =>
-                                goGlobalResult(() => setSelectedCourseId(c.id))
-                              }
-                              className="w-full text-left px-4 py-2 hover:bg-muted/50 flex items-baseline gap-2"
-                            >
-                              <BookOpen className="w-4 h-4 text-primary shrink-0 self-center" />
-                              <span className="text-sm truncate">{c.fullName || c.shortName}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {globalResults!.assignments.length > 0 && (
-                        <div>
-                          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {t("nav.assignments")} ({globalResults!.assignments.length})
-                          </p>
-                          {globalResults!.assignments.map((a) => (
-                            <button
-                              key={`${a.courseId}-${a.id}`}
-                              type="button"
-                              onClick={() => goGlobalResult(() => setActiveTab("assignments"))}
-                              className="w-full text-left px-4 py-2 hover:bg-muted/50 flex items-baseline gap-2"
-                            >
-                              <ClipboardList className="w-4 h-4 text-primary shrink-0 self-center" />
-                              <span className="text-sm truncate">{a.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {globalResults!.resources.length > 0 && (
-                        <div>
-                          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {t("nav.resources")} ({globalResults!.resources.length})
-                          </p>
-                          {globalResults!.resources.map((r) => (
-                            <button
-                              key={r.url}
-                              type="button"
-                              onClick={() =>
-                                goGlobalResult(() => {
-                                  setActiveTab("resources");
-                                  setSelectedResourceCourseId(r.courseId);
-                                })
-                              }
-                              className="w-full text-left px-4 py-2 hover:bg-muted/50 flex items-baseline gap-2"
-                            >
-                              <FileText className="w-4 h-4 text-primary shrink-0 self-center" />
-                              <span className="text-sm truncate">{r.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {globalResults!.announcements.length > 0 && (
-                        <div>
-                          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                            {t("nav.notifications")} ({globalResults!.announcements.length})
-                          </p>
-                          {globalResults!.announcements.map((an) => (
-                            <button
-                              key={an.id}
-                              type="button"
-                              onClick={() => goGlobalResult(() => setActiveTab("notifications"))}
-                              className="w-full text-left px-4 py-2 hover:bg-muted/50 flex items-baseline gap-2"
-                            >
-                              <Bell className="w-4 h-4 text-primary shrink-0 self-center" />
-                              <span className="text-sm truncate">{an.title}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar
+          collapsible="icon"
+          aria-label={t("dashboard.mainNav")}
+          value={activeTab}
+          onValueChange={(next) => {
+            if (next) setActiveTab(next);
+          }}
+        >
+          <SidebarHeader>
+            <div className="flex items-center justify-between gap-2 px-1 py-1">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src={appIcon}
+                  alt="Muster App Icon"
+                  className="w-8 h-8 rounded-xl shadow-sm ring-1 ring-white/25 object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="font-bold text-sm leading-tight text-foreground truncate">{t("app.name")}</h1>
+                  <p className="text-[11px] text-muted-foreground truncate">{t("app.tagline")}</p>
                 </div>
               </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <DownloadCenter autoCloseKey={activeTab} />
+              <SidebarTrigger aria-label="Toggle sidebar" />
+            </div>
+          </SidebarHeader>
 
+          <ScrollArea bar={64} foot={76}>
+            <SidebarContent>
+              {SIDEBAR_GROUPS.map((group) => (
+                <SidebarGroup key={group.groupId}>
+                  <SidebarGroupLabel>
+                    {SIDEBAR_GROUP_LABELS[group.groupId][lang as keyof typeof SIDEBAR_GROUP_LABELS.study] ?? SIDEBAR_GROUP_LABELS[group.groupId].en}
+                  </SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {group.items.map((item) => {
+                        const badgeCount =
+                          item.id === "notifications" ? unreadNotificationsCount : undefined;
+                        return (
+                          <SidebarMenuItem key={item.id}>
+                            <SidebarMenuButton value={item.id} tooltip={t(item.labelKey)}>
+                              <item.icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+                              <span>{t(item.labelKey)}</span>
+                            </SidebarMenuButton>
+                            {badgeCount !== undefined && badgeCount > 0 && (
+                              <SidebarMenuBadge>{badgeCount}</SidebarMenuBadge>
+                            )}
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              ))}
+            </SidebarContent>
+          </ScrollArea>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              // NOTE: `disabled` would apply pointer-events-none (button.tsx) and swallow the
-              // native title tooltip — use aria-disabled + visual dimming instead; the click
-              // guard lives inside handleManualSync.
-              className={
-                "hover:bg-secondary touch-target relative" +
-                (syncStatus.isRunning || manualSyncCooldown ? " opacity-50 cursor-not-allowed" : "")
-              }
-              aria-label={t("dashboard.refresh")}
-              title={
-                syncStatus.isRunning
-                  ? t("dashboard.syncing")
-                  : manualSyncCooldown
-                    ? t("dashboard.refreshCooldown")
-                    : t("dashboard.refresh")
-              }
-              onClick={handleManualSync}
-              aria-disabled={syncStatus.isRunning || manualSyncCooldown}
-            >
-              {syncStatus.isRunning ? (
-                <Loader2 className="w-5 h-5 animate-spin text-primary" />
-              ) : (
-                <CloudDownload className="w-5 h-5 text-foreground" />
-              )}
-            </Button>
-            <LanguageSelect variant="ghost" />
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl text-foreground hover:bg-muted/50 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              aria-label={t("dashboard.themeToggleAria", { mode: getThemeLabel() })}
-              title={getThemeLabel()}
-            >
-              {getThemeIcon()}
-            </button>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="hover:bg-secondary touch-target relative"
-              aria-label={t("nav.notifications")}
-              onClick={() => setActiveTab("notifications")}
-            >
-              <Bell className="w-5 h-5" />
-              {/* Show the dot only when there are unread announcements; it disappears once all are read */}
-              {(announcements || []).some((a: any) => !readAnnouncementIds.includes(a.id)) && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-              )}
-            </Button>
-          </div>
-        </header>
+          <SidebarFooter>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <div className="flex items-center gap-2.5 px-1.5 py-1.5 rounded-2xl glass-surface">
+                  <div
+                    className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primary-light flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <User className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-xs truncate text-foreground">
+                      {user?.fullName ?? "Student"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      {user?.email ?? "student@monash.edu"}
+                    </p>
+                  </div>
+                  <GlisseButton
+                    size="sm"
+                    icon={<LogOut />}
+                    onClick={handleLogout}
+                    aria-label={t("dashboard.logout")}
+                    title={t("dashboard.logout")}
+                  />
+                </div>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
 
-        {/* Content area */}
-        <div className="flex-1 overflow-auto p-6 fade-in">
+        <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} />
+        <WamCalculatorDialog open={wamOpen} onClose={() => setWamOpen(false)} />
+
+        {/* Main content area */}
+        <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
+          <main
+            id="main-content"
+            className="relative flex-1 flex flex-col overflow-hidden"
+            role="main"
+          >
+            {/* Floating Glisse Toolbar */}
+            <div
+              className="pointer-events-none"
+              style={{ position: "absolute", inset: "12px 16px auto", zIndex: 25 }}
+            >
+              <Toolbar
+                aria-label={t("dashboard.mainNav")}
+                className="pointer-events-auto w-full"
+                items={[
+                  <div key="search" ref={searchWrapRef} className="relative w-[320px] md:w-[380px] lg:w-[440px] shrink-0">
+                    <SearchField
+                      ref={searchInputRef}
+                      aria-label={t("dashboard.search")}
+                      placeholder={t("dashboard.searchPlaceholder")}
+                      value={globalQuery}
+                      clearable
+                      onValueChange={(val) => {
+                        setGlobalQuery(val);
+                        setGlobalSearchOpen(true);
+                      }}
+                      onFocus={() => setGlobalSearchOpen(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") closeGlobalSearch();
+                      }}
+                      trailing={
+                        globalQuery === "" ? (
+                          <kbd>{phase2Copy(lang).search.shortcutHint}</kbd>
+                        ) : undefined
+                      }
+                      style={{ width: "100%", maxWidth: "none" }}
+                    />
+
+                    {/* Global search results dropdown */}
+                    {globalSearchOpen && globalQuery.trim() !== "" && (
+                      <div className="absolute left-0 right-0 top-full mt-2 z-50">
+                        <Glass
+                          variant="regular"
+                          style={{ borderRadius: 20, padding: 4 }}
+                          className="shadow-2xl overflow-hidden"
+                        >
+                          {globalResultCount === 0 && !localDocSearching ? (
+                            <p className="px-4 py-4 text-center text-sm text-muted-foreground">
+                              {t("dashboard.searchNoResults", { query: globalQuery.trim() })}
+                            </p>
+                          ) : (
+                            <div className="max-h-[60vh] overflow-y-auto py-1">
+                              {localDocSearching && localDocHits.length === 0 && (
+                                <p className="px-4 py-2 text-xs text-muted-foreground flex items-center gap-2">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  {phase2Copy(lang).search.searchingLocal}
+                                </p>
+                              )}
+                              {localDocHits.length > 0 && (
+                                <div>
+                                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {phase2Copy(lang).search.localDocsTitle(localDocHits.length)}
+                                  </p>
+                                  {localDocHits.map((hit) => (
+                                    <div
+                                      key={`${hit.filePath}:${hit.page}`}
+                                      className="px-3 py-2 hover:bg-secondary/60 rounded-xl flex items-start gap-2"
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          goGlobalResult(async () => {
+                                            try {
+                                              const { openPath } = await import("@tauri-apps/plugin-opener");
+                                              await openPath(hit.filePath);
+                                            } catch (err) {
+                                              showToast(err instanceof Error ? err.message : String(err));
+                                            }
+                                          })
+                                        }
+                                        className="flex-1 min-w-0 text-left space-y-1"
+                                      >
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                          {hit.courseCode && (
+                                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{hit.courseCode}</Badge>
+                                          )}
+                                          {hit.weekLabel && (
+                                            <Badge variant="outline" className="text-[10px] px-1.5 py-0">{hit.weekLabel}</Badge>
+                                          )}
+                                          <span className="text-sm font-medium truncate">{hit.fileName}</span>
+                                          <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-primary shrink-0">
+                                            {phase2Copy(lang).search.pageBadge(hit.page)}
+                                          </span>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground line-clamp-2">{hit.snippet}</p>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        title={phase2Copy(lang).search.revealFolder}
+                                        aria-label={phase2Copy(lang).search.revealFolder}
+                                        onClick={async (e) => {
+                                          e.stopPropagation();
+                                          try {
+                                            const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
+                                            await revealItemInDir(hit.filePath);
+                                          } catch { /* silent */ }
+                                        }}
+                                        className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary shrink-0"
+                                      >
+                                        <FolderOpen className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {globalResults!.courses.length > 0 && (
+                                <div>
+                                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {t("nav.courses")} ({globalResults!.courses.length})
+                                  </p>
+                                  {globalResults!.courses.map((c) => (
+                                    <button
+                                      key={c.id}
+                                      type="button"
+                                      onClick={() =>
+                                        goGlobalResult(() => setSelectedCourseId(c.id))
+                                      }
+                                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 rounded-xl flex items-baseline gap-2"
+                                    >
+                                      <BookOpen className="w-4 h-4 text-primary shrink-0 self-center" />
+                                      <span className="text-sm truncate">{c.fullName || c.shortName}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {globalResults!.assignments.length > 0 && (
+                                <div>
+                                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {t("nav.assignments")} ({globalResults!.assignments.length})
+                                  </p>
+                                  {globalResults!.assignments.map((a) => (
+                                    <button
+                                      key={`${a.courseId}-${a.id}`}
+                                      type="button"
+                                      onClick={() => goGlobalResult(() => setActiveTab("assignments"))}
+                                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 rounded-xl flex items-baseline gap-2"
+                                    >
+                                      <ClipboardList className="w-4 h-4 text-primary shrink-0 self-center" />
+                                      <span className="text-sm truncate">{a.name}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {globalResults!.resources.length > 0 && (
+                                <div>
+                                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {t("nav.resources")} ({globalResults!.resources.length})
+                                  </p>
+                                  {globalResults!.resources.map((r) => (
+                                    <button
+                                      key={r.url}
+                                      type="button"
+                                      onClick={() =>
+                                        goGlobalResult(() => {
+                                          setActiveTab("resources");
+                                          setSelectedResourceCourseId(r.courseId);
+                                        })
+                                      }
+                                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 rounded-xl flex items-baseline gap-2"
+                                    >
+                                      <FileText className="w-4 h-4 text-primary shrink-0 self-center" />
+                                      <span className="text-sm truncate">{r.name}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {globalResults!.announcements.length > 0 && (
+                                <div>
+                                  <p className="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                    {t("nav.notifications")} ({globalResults!.announcements.length})
+                                  </p>
+                                  {globalResults!.announcements.map((an) => (
+                                    <button
+                                      key={an.id}
+                                      type="button"
+                                      onClick={() => goGlobalResult(() => setActiveTab("notifications"))}
+                                      className="w-full text-left px-3 py-2 hover:bg-secondary/60 rounded-xl flex items-baseline gap-2"
+                                    >
+                                      <Bell className="w-4 h-4 text-primary shrink-0 self-center" />
+                                      <span className="text-sm truncate">{an.title}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </Glass>
+                      </div>
+                    )}
+                  </div>,
+                  "spacer",
+                  <div key="actions" className="flex items-center gap-2">
+                    <DownloadCenter autoCloseKey={activeTab} />
+                    <GlisseButton
+                      icon={<CloudDownload />}
+                      loading={syncStatus.isRunning}
+                      aria-label={t("dashboard.refresh")}
+                      title={
+                        syncStatus.isRunning
+                          ? t("dashboard.syncing")
+                          : manualSyncCooldown
+                            ? t("dashboard.refreshCooldown")
+                            : t("dashboard.refresh")
+                      }
+                      aria-disabled={syncStatus.isRunning || manualSyncCooldown}
+                      className={manualSyncCooldown && !syncStatus.isRunning ? "opacity-60" : undefined}
+                      onClick={handleManualSync}
+                    />
+                    <LanguageSelect variant="ghost" />
+                    <GlisseButton
+                      icon={getThemeIcon()}
+                      onClick={toggleTheme}
+                      aria-label={t("dashboard.themeToggleAria", { mode: getThemeLabel() })}
+                      title={getThemeLabel()}
+                    />
+                    <div className="relative inline-flex">
+                      <GlisseButton
+                        icon={<Bell />}
+                        aria-label={t("nav.notifications")}
+                        onClick={() => setActiveTab("notifications")}
+                      />
+                      {unreadNotificationsCount > 0 && (
+                        <span
+                          className="pointer-events-none absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-accent ring-2 ring-background"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                  </div>,
+                ]}
+              />
+            </div>
+
+            {/* Content area: native overflow scrolling under the floating Toolbar.
+                A plain div avoids Glisse's Chromium mask/filter soften on every wheel tick. */}
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className="px-6 pt-20 pb-10 max-w-6xl mx-auto w-full fade-in">
           {/* Update available banner — shown only inside the real app (after login),
               when a newer GitHub release was found by the silent launch check. */}
           {updateBanner && (
@@ -2056,7 +2175,7 @@ export function Dashboard() {
 
 
               <StudyGuideOverview />
-              {/* Stat cards - with proper hierarchy */}
+              {/* Stat cards - interactive Liquid Glass shortcuts */}
               <div
                 className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8"
                 role="list"
@@ -2064,36 +2183,48 @@ export function Dashboard() {
               >
                 {quickStats.map((stat, index) => (
                   <div
-                    key={stat.label}
+                    key={stat.id}
                     className="stagger-item"
                     style={{ animationDelay: `${index * 40}ms` }}
                     role="listitem"
                   >
-                    <Card className="card-hover hover-lift">
-                      <CardHeader className="flex flex-row items-center justify-between pb-2">
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setActiveTab(stat.tab)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setActiveTab(stat.tab);
+                        }
+                      }}
+                      style={{ borderRadius: 22 }}
+                      className="glass-surface cursor-pointer h-full flex flex-col justify-between gap-3 p-[18px]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
                         {isLoadingCourses && courses.length === 0 ? (
                           <Skeleton className="h-4 w-20" />
                         ) : (
-                          <CardTitle className="text-sm font-medium text-muted-foreground">
+                          <span className="text-sm font-medium text-muted-foreground">
                             {stat.label}
-                          </CardTitle>
+                          </span>
                         )}
                         {isLoadingCourses && courses.length === 0 ? (
-                          <Skeleton className="h-4 w-4 rounded-full" />
+                          <Skeleton className="h-7 w-7 rounded-full" />
                         ) : (
-                          <stat.icon className={`w-4 h-4 ${stat.color}`} aria-hidden="true" />
+                          <span className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${stat.bg}`}>
+                            <stat.icon className={`w-4 h-4 ${stat.color}`} aria-hidden="true" />
+                          </span>
                         )}
-                      </CardHeader>
-                      <CardContent>
-                        {isLoadingCourses && courses.length === 0 ? (
-                          <Skeleton className="h-8 w-14" />
-                        ) : (
-                          <div className="text-3xl font-bold text-foreground font-mono">
-                            {stat.value}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                      {isLoadingCourses && courses.length === 0 ? (
+                        <Skeleton className="h-8 w-14" />
+                      ) : (
+                        <div className="text-3xl font-bold text-foreground tabular-nums tracking-tight">
+                          {stat.value}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -2139,12 +2270,71 @@ export function Dashboard() {
               )}
 
               {/* Exam timetable */}
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-foreground">{t("dashboard.examsTitle")}</h3>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-muted-foreground">{t("dashboard.examsSubtitle")}</span>
-                  <span className="text-xs text-muted-foreground">{t("dashboard.examsAutomatic")}</span>
+              <div className="mb-3 flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">{t("dashboard.examsTitle")}</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>{t("dashboard.examsSubtitle")}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{t("dashboard.examsAutomatic")}</span>
+                    {(examsCheckedAt || examsFetchedAt) && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{t("dashboard.examsCheckedAt")}: {new Date(examsCheckedAt || examsFetchedAt!).toLocaleString(lang)}</span>
+                      </>
+                    )}
+                  </p>
                 </div>
+                {exams.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-8 px-3 text-xs gap-1.5 shrink-0"
+                    onClick={async () => {
+                      const p1 = phase1Copy(lang);
+                      const icsEvents: IcsExportEvent[] = exams
+                        .map((exam) => {
+                          const startMs = new Date(exam.startAt || exam.date).getTime();
+                          const endMs = exam.endAt
+                            ? new Date(exam.endAt).getTime()
+                            : exam.durationMinutes
+                              ? startMs + exam.durationMinutes * 60_000
+                              : startMs + 120 * 60_000;
+                          const location = [exam.location, exam.seatNumber ? `Seat ${exam.seatNumber}` : ""]
+                            .filter(Boolean)
+                            .join(" · ");
+                          return {
+                            key: `exam-${exam.id}`,
+                            summary: `${exam.courseCode} ${exam.examType}`,
+                            startMs,
+                            endMs,
+                            location: location || undefined,
+                            description: exam.instructions || exam.courseName,
+                            url: exam.url,
+                            category: "EXAM",
+                          };
+                        })
+                        .filter((e) => Number.isFinite(e.startMs) && e.startMs > 0);
+                      if (icsEvents.length === 0) {
+                        showToast(p1.ics.nothingToExport);
+                        return;
+                      }
+                      try {
+                        const ok = await exportCalendarIcs(
+                          "monash-exams.ics",
+                          buildMusterIcs(icsEvents, { calendarName: "Monash Exams (Muster)" }),
+                        );
+                        if (ok) showToast(p1.ics.exported(icsEvents.length));
+                      } catch (err) {
+                        showToast(err instanceof Error ? err.message : String(err));
+                      }
+                    }}
+                  >
+                    <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    {phase1Copy(lang).ics.exportExams}
+                  </Button>
+                )}
               </div>
               {examLoadStatus === "error" && (
                 <p role="alert" className="mb-3 text-sm text-destructive">
@@ -2154,15 +2344,17 @@ export function Dashboard() {
                   </button>
                 </p>
               )}
-              {(examsCheckedAt || examsFetchedAt) && <p className="mb-3 text-xs text-muted-foreground">{t("dashboard.examsCheckedAt")}: {new Date(examsCheckedAt || examsFetchedAt!).toLocaleString(lang)}</p>}
               {exams.length === 0 ? (
-                <div className="mb-6 p-6 rounded-2xl bg-card border border-border text-center">
+                <div style={{ borderRadius: 20 }} className="glass-surface mb-8 flex items-center gap-3 p-[14px] px-[18px]">
+                  <span className="w-8 h-8 rounded-full bg-secondary/80 flex items-center justify-center shrink-0">
+                    <CalendarDays className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                  </span>
                   <p className="text-sm text-muted-foreground">
                     {examLoadStatus === "loading" ? t("dashboard.examsLoading") : examsFetched && examLoadStatus !== "error" ? t("dashboard.examsEmpty") : t("dashboard.examsNotLoaded")}
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6" role="list" aria-label={t("dashboard.examsTitle")}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8" role="list" aria-label={t("dashboard.examsTitle")}>
                   {exams.map((exam) => (
                     <ExamCard key={exam.id} exam={exam} />
                   ))}
@@ -2170,42 +2362,74 @@ export function Dashboard() {
               )}
 
               {/* Grades progress */}
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-foreground">{t("dashboard.gradesProgress")}</h3>
-              </div>
-              {courseGrades.length > 0 && <GradeLegend className="mb-3" />}
-              {courseGrades.length === 0 && (isLoadingCourses || syncStatus.isRunning) ? (
-                <div className="mb-8 p-2 rounded-2xl bg-card border border-border divide-y divide-border" aria-busy="true" aria-label={t("dashboard.syncingData")}>
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="px-4 py-3 space-y-2">
-                      <div className="flex justify-between gap-4"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3 w-24" /></div>
-                      <Skeleton className="h-2 w-full rounded-full" />
-                      <Skeleton className="h-3 w-1/2" />
+              {(() => {
+                const p1 = phase1Copy(lang);
+                const homeTargetMark = GRADE_BAND_MARKS[homeGradeBand];
+                return (
+                  <>
+                    <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
+                      <h3 className="text-lg font-semibold text-foreground">{t("dashboard.gradesProgress")}</h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {courseGrades.length > 0 && (
+                          <SegmentedControl
+                            size="sm"
+                            aria-label={p1.grades.targetLabel}
+                            value={homeGradeBand}
+                            onValueChange={(v) => setHomeGradeBand(v as GradeBand)}
+                            items={(["P", "C", "D", "HD"] as GradeBand[]).map((band) => ({
+                              value: band,
+                              label: p1.grades.bandLabel(band, GRADE_BAND_MARKS[band]),
+                            }))}
+                          />
+                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-3 text-xs gap-1.5"
+                          onClick={() => setWamOpen(true)}
+                        >
+                          <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+                          {p1.wam.openButton}
+                        </Button>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              ) : courseGrades.length === 0 ? (
-                <div className="mb-8 p-6 rounded-2xl bg-card border border-border text-center">
-                  <GradeEmptyIllustration className="w-28 h-28 mx-auto mb-3" />
-                  <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                    {t("dashboard.gradesNoData")}
-                  </p>
-                </div>
-              ) : (
-                <div className="mb-8 p-2 rounded-2xl bg-card border border-border divide-y divide-border" role="list" aria-label={t("dashboard.gradesProgress")}>
-                  {courseGrades.map(({ course, grade }) => (
-                    <div key={course.id} role="listitem">
-                      <CourseGradeRow
-                        code={course.code}
-                        // Two thesis enrolments share a name; the term tells them apart.
-                        name={course.term && courseGrades.filter((x) => x.course.name === course.name).length > 1 ? `${course.name} (${course.term})` : course.name}
-                        grade={grade}
-                        onOpen={() => { setSelectedCourseTab("assignments"); setSelectedCourseId(course.id); }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+                    {courseGrades.length > 0 && <GradeLegend className="mb-3" targetMark={homeTargetMark} />}
+                    {courseGrades.length === 0 && (isLoadingCourses || syncStatus.isRunning) ? (
+                      <div style={{ borderRadius: 22 }} className="glass-surface mb-8 divide-y divide-border/60 p-2" aria-busy="true" aria-label={t("dashboard.syncingData")}>
+                        {[0, 1, 2].map((i) => (
+                          <div key={i} className="px-4 py-3 space-y-2">
+                            <div className="flex justify-between gap-4"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-3 w-24" /></div>
+                            <Skeleton className="h-2 w-full rounded-full" />
+                            <Skeleton className="h-3 w-1/2" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : courseGrades.length === 0 ? (
+                      <div style={{ borderRadius: 22 }} className="glass-surface mb-8 p-6 text-center">
+                        <GradeEmptyIllustration className="w-28 h-28 mx-auto mb-3" />
+                        <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+                          {t("dashboard.gradesNoData")}
+                        </p>
+                      </div>
+                    ) : (
+                      <div style={{ borderRadius: 22 }} className="glass-surface mb-8 divide-y divide-border/60 p-2" role="list" aria-label={t("dashboard.gradesProgress")}>
+                        {courseGrades.map(({ course, grade }) => (
+                          <div key={course.id} role="listitem">
+                            <CourseGradeRow
+                              code={course.code}
+                              name={course.term && courseGrades.filter((x) => x.course.name === course.name).length > 1 ? `${course.name} (${course.term})` : course.name}
+                              grade={grade}
+                              targetMark={homeTargetMark}
+                              onOpen={() => { setSelectedCourseTab("assignments"); setSelectedCourseId(course.id); }}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               {/* Course grid */}
               <div className="mb-4 flex items-center justify-between">
@@ -2239,28 +2463,83 @@ export function Dashboard() {
           {/* ============================================================ */}
           {activeTab === "calendar" && (
             <>
-              <div className="mb-8 flex items-start justify-between gap-4">
+              <div className="mb-8 flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   <h2 className="text-2xl font-bold mb-2 text-foreground">{t("dashboard.calendarTitle")}</h2>
                   <p className="text-muted-foreground line-length">
                     {t("dashboard.calendarSubtitle")}
                   </p>
                 </div>
-                <select
-                  className="h-10 rounded-xl border border-input bg-background text-foreground px-4 py-2 text-sm shrink-0"
-                  value={calFilter}
-                  onChange={(e) => setCalFilter(e.target.value)}
-                  aria-label={t("dashboard.allCourses")}
-                >
-                  <option value="all">{t("dashboard.allCourses")}</option>
-                  {(courses || [])
-                    .filter((cc) => deadlineItems.some((d) => d.courseId === cc.id))
-                    .map((cc) => (
-                      <option key={cc.id} value={cc.id}>
-                        {cc.shortName || cc.fullName}
-                      </option>
-                    ))}
-                </select>
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-10 px-3 text-xs gap-1.5"
+                    onClick={async () => {
+                      const p1 = phase1Copy(lang);
+                      const scoped = calFilter === "all"
+                        ? deadlineItems
+                        : deadlineItems.filter((d) => String(d.courseId) === calFilter);
+                      const icsEvents: IcsExportEvent[] = scoped.map((d) => {
+                        const course = courses.find((cc) => cc.id === d.courseId);
+                        const courseTag = course?.shortName || course?.fullName || "";
+                        const examMatch = d.kind === "exam"
+                          ? exams.find((ex) => `exam:${ex.id}` === d.key)
+                          : undefined;
+                        const endMs = examMatch?.endAt
+                          ? new Date(examMatch.endAt).getTime()
+                          : examMatch?.durationMinutes
+                            ? d.ts + examMatch.durationMinutes * 60_000
+                            : undefined;
+                        const location = examMatch
+                          ? [examMatch.location, examMatch.seatNumber ? `Seat ${examMatch.seatNumber}` : ""]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : undefined;
+                        return {
+                          key: d.key,
+                          summary: courseTag ? `[${courseTag}] ${d.title}` : d.title,
+                          startMs: d.ts,
+                          endMs,
+                          location: location || undefined,
+                          description: course?.fullName || undefined,
+                          category: d.kind.toUpperCase(),
+                        };
+                      });
+                      if (icsEvents.length === 0) {
+                        showToast(p1.ics.nothingToExport);
+                        return;
+                      }
+                      try {
+                        const ok = await exportCalendarIcs(
+                          "monash-deadlines.ics",
+                          buildMusterIcs(icsEvents, { calendarName: "Monash Deadlines (Muster)" }),
+                        );
+                        if (ok) showToast(p1.ics.exported(icsEvents.length));
+                      } catch (err) {
+                        showToast(err instanceof Error ? err.message : String(err));
+                      }
+                    }}
+                  >
+                    <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                    {phase1Copy(lang).ics.exportCalendar}
+                  </Button>
+                  <GlisseSelect
+                    aria-label={t("dashboard.allCourses")}
+                    value={calFilter}
+                    onValueChange={setCalFilter}
+                    items={[
+                      { value: "all", label: t("dashboard.allCourses") },
+                      ...(courses || [])
+                        .filter((cc) => deadlineItems.some((d) => d.courseId === cc.id))
+                        .map((cc) => ({
+                          value: String(cc.id),
+                          label: cc.shortName || cc.fullName,
+                        })),
+                    ]}
+                  />
+                </div>
               </div>
 
               {deadlineItems.length === 0 ? (
@@ -2446,15 +2725,14 @@ export function Dashboard() {
                 </Button>
               </div>
 
-              <div className="relative mb-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  type="text"
-                  value={resourceQuery}
-                  onChange={(e) => setResourceQuery(e.target.value)}
-                  placeholder={t("dashboard.resourcesSearchPlaceholder")}
-                  className="pl-9"
+              <div className="mb-3 max-w-md">
+                <SearchField
                   aria-label={t("dashboard.resourcesSearchPlaceholder")}
+                  placeholder={t("dashboard.resourcesSearchPlaceholder")}
+                  value={resourceQuery}
+                  onValueChange={setResourceQuery}
+                  clearable
+                  style={{ width: "100%", maxWidth: "none" }}
                 />
               </div>
 
@@ -2487,24 +2765,18 @@ export function Dashboard() {
 
               {/* Type filter (secondary): all / files / links / folders, applied to the current Unit */}
               <div className="flex items-center gap-2 mb-5 flex-wrap">
-                {(
-                  [
-                    ["all", t("dashboard.resourcesFilterAll")],
-                    ["file", t("dashboard.resourcesFilterFiles")],
-                    ["link", t("dashboard.resourcesFilterLinks")],
-                    ["folder", t("dashboard.resourcesFilterFolders")],
-                  ] as const
-                ).map(([key, label]) => (
-                  <Button
-                    key={key}
-                    variant={resourceTypeFilter === key ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setResourceTypeFilter(key)}
-                    aria-pressed={resourceTypeFilter === key}
-                  >
-                    {label}
-                  </Button>
-                ))}
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t("dashboard.resourcesFilterAll")}
+                  value={resourceTypeFilter}
+                  onValueChange={(v) => setResourceTypeFilter(v as "all" | "file" | "link" | "folder")}
+                  items={[
+                    { value: "all", label: t("dashboard.resourcesFilterAll") },
+                    { value: "file", label: t("dashboard.resourcesFilterFiles") },
+                    { value: "link", label: t("dashboard.resourcesFilterLinks") },
+                    { value: "folder", label: t("dashboard.resourcesFilterFolders") },
+                  ]}
+                />
                 {filteredDownloadable.length > 0 && (
                   <Button
                     variant="outline"
@@ -2519,7 +2791,7 @@ export function Dashboard() {
 
               {/* Batch-download action bar: appears once at least one resource is selected */}
               {selectedResourceUrls.size > 0 && (
-                <div className="flex items-center gap-3 mb-4 rounded-lg border border-border bg-card px-4 py-2 shadow-sm">
+                <div style={{ borderRadius: 16 }} className="glass-surface flex items-center gap-3 mb-4 p-2.5 px-4">
                   <span className="text-sm font-medium">{t("dashboard.selectedCount", { count: selectedResourceUrls.size })}</span>
                   <div className="ml-auto flex items-center gap-2">
                     <Button size="sm" variant="outline" onClick={() => setSelectedResourceUrls(new Set())} disabled={batchDownloading}>
@@ -2881,8 +3153,11 @@ export function Dashboard() {
               })()}
             </>
           )}
-        </div>
-      </main>
+          </div>
+            </div>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
     </div>
   );
 }

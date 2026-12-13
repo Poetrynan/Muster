@@ -43,6 +43,9 @@ dirs = "5.0"
 scraper = "0.20"
 futures-util = "0.3"
 keyring = "2.1"
+pdf-extract = "0.7"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+quick-xml = "0.37"
 
 # WebView2 cookie extraction for SSO login (Windows).
 # webview2-com is already in the dependency tree via tauri; pinning it here lets

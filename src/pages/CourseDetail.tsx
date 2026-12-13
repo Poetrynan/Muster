@@ -14,12 +14,23 @@ import {
   FileText,
   MessageSquare,
   Video,
-  X,
   Loader2,
   ChevronsUp,
   ChevronsDown,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Button as GlisseButton,
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarProvider,
+  Toolbar,
+  ToolbarTitle,
+} from "glisse";
+import { getUnitGradient } from "../lib/unitPalette";
+import { Dialog } from "../components/ui/dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Avatar } from "../components/ui/avatar";
@@ -62,6 +73,8 @@ import { useAcademicCalendar } from "../lib/academicCalendar";
 import { getLearningWeekNumber, resolveTeachingWeek } from "../lib/unitTeachingWeek";
 import { GradeBreakdownPanel } from "../components/GradeBreakdown";
 import { getEffectiveAssignmentStatus, buildCourseDownloadDir , buildSectionDownloadDir } from "../lib/utils";
+import { monashHandbookUnitUrl, openLink } from "../lib/monashLinks";
+import { phase1Copy } from "../lib/phase1Copy";
 
 interface CourseDetailProps {
   courseId: number;
@@ -611,75 +624,134 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
     el.scrollTo({ top: to === "top" ? 0 : el.scrollHeight, behavior: "smooth" });
   };
 
+  const unitGradient = getUnitGradient(course?.shortName || course?.fullName, courseId);
+  const handbookSemYear = parseSemester(course?.fullName || course?.shortName || "").year;
+  const handbookUrl = !course?.isPortal
+    ? monashHandbookUnitUrl(course?.shortName || course?.fullName, handbookSemYear)
+    : null;
+  const isCurrentActiveCourse = !course?.isPortal
+    && parseSemester(course?.fullName || "").key !== "other"
+    && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses, academicCalendar));
+
   return (
-    <div className="min-h-screen bg-background flex">
-      {/* Sidebar - course navigation */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-        className="w-72 glass border-r flex flex-col"
-      >
-        <div className="p-4 border-b">
-          <Button variant="ghost" onClick={onBack} className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.back")}
-          </Button>
-        </div>
+    <div className="h-screen overflow-hidden flex" style={{ "--lg-sidebar-width": "276px" } as React.CSSProperties}>
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar aria-label={course?.shortName || t("course.details")}>
+          <SidebarHeader>
+            <div className="px-1 py-1">
+              <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
+                {t("common.back")}
+              </GlisseButton>
+            </div>
+          </SidebarHeader>
 
-        <div className="p-6 border-b">
-          {/* The sidebar is only w-72 wide (about 240px after p-6), far narrower than the cards in the home course grid,
-              so the font size drops one step below the text-xl used there; combined with break-words + line-clamp-2
-              to keep long course names (e.g. "FIT5201 Machine learning - S2 2026") from bursting the h-24 color block */}
-          <div className="h-24 rounded-2xl bg-sky-400 flex items-center justify-center mb-4 px-3 overflow-hidden">
-            <span className="text-base font-bold text-white/90 text-center leading-tight break-words line-clamp-3">
-              {course?.shortName || t("course.courseNumber", { id: courseId })}
-            </span>
-          </div>
-          <h2 className="font-bold text-lg mb-1">
-            {course?.fullName || t("course.details")}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t("course.stats", {
-              resources: displayedResources.length,
-              assignments: courseAssignments.length,
-              announcements: courseAnnouncements.length,
-            })}
-          </p>
-          {!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses, academicCalendar)) && <Button variant="outline" className="mt-4 w-full gap-2 sm:hidden" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}
-        </div>
+          <SidebarContent>
+            <div className="px-3 py-2 space-y-4">
+              <div
+                className="h-24 rounded-2xl flex items-center justify-center px-3 overflow-hidden shadow-md"
+                style={{ background: unitGradient.background }}
+              >
+                <span className="text-base font-bold text-white text-center leading-tight break-words line-clamp-3 drop-shadow-sm">
+                  {course?.shortName || t("course.courseNumber", { id: courseId })}
+                </span>
+              </div>
+              <div className="px-1">
+                <h2 className="font-bold text-base leading-snug mb-1.5">
+                  {course?.fullName || t("course.details")}
+                </h2>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t("course.stats", {
+                    resources: displayedResources.length,
+                    assignments: courseAssignments.length,
+                    announcements: courseAnnouncements.length,
+                  })}
+                </p>
+              </div>
+              {isCurrentActiveCourse && (
+                <GlisseButton
+                  style={{ width: "100%" }}
+                  icon={<BookOpen />}
+                  onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}
+                >
+                  {guideCopy(useAppStore.getState().settings.language).title}
+                </GlisseButton>
+              )}
+              {handbookUrl && (
+                <GlisseButton
+                  style={{ width: "100%" }}
+                  icon={<ExternalLink />}
+                  onClick={() => void openLink(handbookUrl, `${course?.shortName || "Unit"} Handbook`)}
+                >
+                  {phase1Copy(useAppStore.getState().settings.language).grades.handbook(handbookSemYear)}
+                </GlisseButton>
+              )}
+            </div>
+          </SidebarContent>
+        </Sidebar>
 
-      </motion.aside>
+        {/* Main content area */}
+        <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
+          <main className="flex-1 flex flex-col overflow-hidden relative">
+            <div
+              className="pointer-events-none"
+              style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
+            >
+              <Toolbar
+                aria-label={course?.shortName || t("course.details")}
+                className="pointer-events-auto w-full"
+                items={[
+                  <ToolbarTitle
+                    key="title"
+                    title={course?.shortName || t("course.courseNumber", { id: courseId })}
+                    style={{
+                      opacity: scrollState.canUp ? 0 : 1,
+                      transition: "opacity 200ms ease",
+                    }}
+                  />,
+                  "spacer",
+                  <div key="actions" className="flex items-center gap-2">
+                    {handbookUrl && (
+                      <GlisseButton
+                        size="sm"
+                        icon={<ExternalLink />}
+                        className="hidden sm:inline-flex"
+                        onClick={() => void openLink(handbookUrl, `${course?.shortName || "Unit"} Handbook`)}
+                      >
+                        {phase1Copy(useAppStore.getState().settings.language).grades.handbook(handbookSemYear)}
+                      </GlisseButton>
+                    )}
+                    {isCurrentActiveCourse && (
+                      <GlisseButton
+                        size="sm"
+                        icon={<BookOpen />}
+                        className="hidden sm:inline-flex"
+                        onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}
+                      >
+                        {guideCopy(useAppStore.getState().settings.language).title}
+                      </GlisseButton>
+                    )}
+                    <DownloadCenter autoCloseKey={courseId} />
+                  </div>,
+                ]}
+              />
+            </div>
 
-      {/* Main content area */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
-        <header className="h-16 border-b glass flex items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <BookOpen className="w-5 h-5 text-primary" />
-            <h1 className="font-semibold">
-              {course?.shortName || t("course.courseNumber", { id: courseId })}
-            </h1>
-          </div>
-          {/* Same download manager as the Dashboard — users don't have to go back
-              to the home page to check download progress. */}
-          <div className="flex items-center gap-2">{!course?.isPortal && parseSemester(course?.fullName || "").key !== "other" && isCourseInSemester(parseSemester(course?.fullName || ""), inferActiveSemesterKey(courses, academicCalendar)) && <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => window.dispatchEvent(new CustomEvent("muster:open-study-guide", { detail: courseId }))}><BookOpen className="mr-2 h-4 w-4" />{guideCopy(useAppStore.getState().settings.language).title}</Button>}<DownloadCenter autoCloseKey={courseId} /></div>
-        </header>
-
-        <div ref={scrollRef} className="flex-1 overflow-auto p-6 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Tabs
-              tabs={tabs.map((tab) => tab.label)}
-              activeTab={tabs.find((tab) => tab.id === activeTab)?.label || ""}
-              onChange={(label) => {
-                const found = tabs.find((tab) => tab.label === label);
-                if (found) setActiveTab(found.id);
-              }}
-              className="mb-6"
-            />
+            <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
+              <div className="px-6 pt-20 pb-12 max-w-5xl mx-auto w-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <Tabs
+                    tabs={tabs.map((tab) => tab.label)}
+                    activeTab={tabs.find((tab) => tab.id === activeTab)?.label || ""}
+                    onChange={(label) => {
+                      const found = tabs.find((tab) => tab.label === label);
+                      if (found) setActiveTab(found.id);
+                    }}
+                    className="mb-6"
+                  />
 
             {/* Materials tab */}
             {activeTab === "materials" && (
@@ -741,7 +813,8 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
                   let globalIdx = 0;
                   return orderedKeys.map((key) => (
                     <div key={key} className="space-y-2">
-                      <h3 className="text-sm font-semibold text-muted-foreground px-1 pt-2 sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+                      <h3 className="inline-flex items-center gap-2 rounded-lg bg-muted/60 px-2.5 py-1 text-xs font-semibold text-foreground/80">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary/60" aria-hidden="true" />
                         {key === NO_SECTION ? t("course.materials.ungrouped") : key}
                       </h3>
                       {groups.get(key)!.map((resource) => {
@@ -882,7 +955,11 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
                   }
                   return (
                     <>
-                    <GradeBreakdownPanel grade={grade} />
+                    <GradeBreakdownPanel
+                      grade={grade}
+                      courseCode={course?.shortName || course?.fullName}
+                      courseYear={parseSemester(course?.fullName || course?.shortName || "").year}
+                    />
                     {displayed.map((assignment, index) => (
                     <motion.div
                       key={assignment.id}
@@ -1437,130 +1514,106 @@ export function CourseDetail({ courseId, onBack, initialTab }: CourseDetailProps
             )}
 
             {/* AI summary tab */}
-          </motion.div>
-        </div>
-
-        {/* Jump to top / jump to bottom —— only appear when the content is long enough.
-            Positioned absolute against <main> (rather than inside the scroll container) so they don't
-            scroll away with the content; fixed isn't used either, to avoid mis-centering over the sidebar. */}
-        {scrollState.canUp && (
-          <button
-            type="button"
-            onClick={() => scrollToEdge("top")}
-            title={t("course.scroll.toTop")}
-            aria-label={t("course.scroll.toTop")}
-            className="absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5
-                       rounded-full border border-border bg-background/85 backdrop-blur-md
-                       px-3 py-1.5 text-xs text-muted-foreground shadow-lg
-                       transition hover:bg-accent hover:text-foreground"
-          >
-            <ChevronsUp className="w-3.5 h-3.5" />
-            {t("course.scroll.toTop")}
-          </button>
-        )}
-        {scrollState.canDown && (
-          <button
-            type="button"
-            onClick={() => scrollToEdge("bottom")}
-            title={t("course.scroll.toBottom")}
-            aria-label={t("course.scroll.toBottom")}
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5
-                       rounded-full border border-border bg-background/85 backdrop-blur-md
-                       px-4 py-2 text-sm font-medium text-foreground shadow-xl
-                       transition hover:bg-accent"
-          >
-            <ChevronsDown className="w-4 h-4" />
-            {t("course.scroll.toBottom")}
-          </button>
-        )}
-      </main>
-
-      {/* Submission status / feedback dialog (Task #39) */}
-      {submissionForId !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="submission-title"
-          onClick={closeSubmission}
-        >
-          <Card className="flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-2xl overflow-hidden bg-card sm:max-h-[calc(100dvh-3rem)]" onClick={(e) => e.stopPropagation()}>
-            <CardContent className="flex min-h-0 w-full flex-col p-0">
-              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border p-4 sm:px-6">
-                <h2 id="submission-title" className="text-lg font-bold flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-primary" />
-                  {t("assignments.submission.title")}
-                </h2>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0"
-                  onClick={closeSubmission}
-                  aria-label={t("assignments.submission.close")}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
+                </motion.div>
               </div>
+            </div>
 
-              <div className="min-h-0 overflow-y-auto overscroll-contain p-4 [overflow-wrap:anywhere] sm:p-6">
-              {submissionLoading && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t("assignments.submission.loading")}
+            {/* Jump to top / jump to bottom */}
+            {scrollState.canUp && (
+              <button
+                type="button"
+                onClick={() => scrollToEdge("top")}
+                title={t("course.scroll.toTop")}
+                aria-label={t("course.scroll.toTop")}
+                className="glass-surface absolute top-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-muted-foreground shadow-lg transition hover:text-foreground"
+              >
+                <ChevronsUp className="w-3.5 h-3.5" />
+                {t("course.scroll.toTop")}
+              </button>
+            )}
+            {scrollState.canDown && (
+              <button
+                type="button"
+                onClick={() => scrollToEdge("bottom")}
+                title={t("course.scroll.toBottom")}
+                aria-label={t("course.scroll.toBottom")}
+                className="glass-surface absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-foreground shadow-xl transition hover:scale-[1.02]"
+              >
+                <ChevronsDown className="w-4 h-4" />
+                {t("course.scroll.toBottom")}
+              </button>
+            )}
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+
+      {/* Submission status / feedback dialog */}
+      <Dialog
+        open={submissionForId !== null}
+        onClose={closeSubmission}
+        ariaLabel={t("assignments.submission.title")}
+        className="max-w-2xl"
+      >
+        <div className="flex max-h-[75vh] flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-4 pb-3 border-b border-border/60">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-primary" />
+              {t("assignments.submission.title")}
+            </h2>
+          </div>
+
+          <div className="min-h-0 overflow-y-auto overscroll-contain py-4 [overflow-wrap:anywhere]">
+            {submissionLoading && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {t("assignments.submission.loading")}
+              </div>
+            )}
+            {submissionError && <p className="text-sm text-destructive">{submissionError}</p>}
+            {submission && (
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center gap-2">
+                  {submissionState === "graded" ? (
+                    <Badge variant="success">
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                      {t("assignments.submission.graded")}
+                    </Badge>
+                  ) : submissionState === "submitted" ? (
+                    <Badge variant="success">
+                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                      {t("assignments.submission.submitted")}
+                    </Badge>
+                  ) : (
+                    <Badge variant="warning">{t("assignments.submission.notSubmitted")}</Badge>
+                  )}
                 </div>
-              )}
-              {submissionError && <p className="text-sm text-destructive">{submissionError}</p>}
-              {submission && (
-                <div className="space-y-3 text-sm">
-                  <div className="flex items-center gap-2">
-                    {submissionState === "graded" ? (
-                      <Badge variant="success">
-                        <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        {t("assignments.submission.graded")}
-                      </Badge>
-                    ) : submissionState === "submitted" ? (
-                      <Badge variant="success">
-                        <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        {t("assignments.submission.submitted")}
-                      </Badge>
-                    ) : (
-                      <Badge variant="warning">{t("assignments.submission.notSubmitted")}</Badge>
-                    )}
+                {submission.dueDate && (
+                  <p className="text-muted-foreground">
+                    {t("assignments.submission.dueDate", { date: submission.dueDate })}
+                  </p>
+                )}
+                {(submission.grade || submissionAssessment?.grade) && (
+                  <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                    {t("assignments.submission.grade", {
+                      grade: submission.grade || submissionAssessment?.grade || "",
+                    })}
+                  </p>
+                )}
+                {submission.feedback && (
+                  <div className="rounded-xl glass-surface p-3">
+                    <p className="text-sm text-muted-foreground whitespace-pre-line">
+                      {t("assignments.submission.feedback", { feedback: submission.feedback })}
+                    </p>
                   </div>
-                  {submission.dueDate && (
-                    <p className="text-muted-foreground">
-                      {t("assignments.submission.dueDate", { date: submission.dueDate })}
-                    </p>
-                  )}
-                  {(submission.grade ||
-                    submissionAssessment?.grade) && (
-                    <p className="font-medium text-green-600">
-                      {t("assignments.submission.grade", {
-                        grade:
-                          submission.grade ||
-                          submissionAssessment?.grade ||
-                          "",
-                      })}
-                    </p>
-                  )}
-                  {submission.feedback && (
-                    <div className="rounded-lg bg-muted/50 p-3">
-                      <p className="text-sm text-muted-foreground whitespace-pre-line">
-                        {t("assignments.submission.feedback", { feedback: submission.feedback })}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-
+                )}
               </div>
-              <div className="flex shrink-0 justify-end border-t border-border p-3 sm:px-6">
-                <Button onClick={closeSubmission}>{t("assignments.submission.close")}</Button>
-              </div>
-            </CardContent>
-          </Card>
+            )}
+          </div>
+          <div className="flex shrink-0 justify-end border-t border-border/60 pt-3">
+            <Button onClick={closeSubmission}>{t("assignments.submission.close")}</Button>
+          </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Assignment } from "../services/api";
-import { buildCourseGrade, parseScorePercent, fmtPoints } from "./gradeBreakdown";
+import {
+  buildCourseGrade,
+  evaluateCourseTarget,
+  fmtPoints,
+  gradeBandForMark,
+  parseScorePercent,
+  simulateCourseGrade,
+} from "./gradeBreakdown";
 
 let nextId = 1000;
 const cat = (id: number, name: string, category: string, weight?: number): Assignment => ({
@@ -232,5 +239,62 @@ describe("edge cases", () => {
     expect(buildCourseGrade([]).outcome).toBe("no-data");
     expect(fmtPoints(32.44)).toBe("32.4");
     expect(fmtPoints(50)).toBe("50");
+  });
+});
+
+describe("grade targets & What-If simulator", () => {
+  it("maps marks to Monash grade bands", () => {
+    expect(gradeBandForMark(49.9)).toBe("N");
+    expect(gradeBandForMark(50)).toBe("P");
+    expect(gradeBandForMark(65)).toBe("C");
+    expect(gradeBandForMark(75)).toBe("D");
+    expect(gradeBandForMark(80)).toBe("HD");
+  });
+
+  it("evaluates required average and unreachability against C/D/HD targets", () => {
+    const g = buildCourseGrade([
+      cat(1, "1. Assignment", "Assignment", 40),
+      item(1, 40, "graded", "75 / 100"),
+      cat(2, "2. Exam", "Exam", 60),
+    ]);
+    // 30 earned, 60 pending (max possible 90)
+    const dEval = evaluateCourseTarget(g, 70);
+    expect(dEval.needed).toBeCloseTo(40);
+    expect(dEval.requiredAverage).toBeCloseTo((40 / 60) * 100);
+    expect(dEval.outcome).toBe("on-track");
+
+    const hdEval = evaluateCourseTarget(g, 80);
+    expect(hdEval.needed).toBeCloseTo(50);
+    expect(hdEval.requiredAverage).toBeCloseTo((50 / 60) * 100);
+    expect(hdEval.outcome).toBe("at-risk");
+
+    const lostHeavy = buildCourseGrade([
+      cat(1, "1. Assignment", "Assignment", 40),
+      item(1, 40, "graded", "40 / 100"),
+      cat(2, "2. Exam", "Exam", 60),
+    ]);
+    // 16 earned + 60 pending = max 76 -> HD (80) unreachable, D (70) at-risk
+    expect(evaluateCourseTarget(lostHeavy, 80).outcome).toBe("unreachable");
+    expect(evaluateCourseTarget(lostHeavy, 70).outcome).toBe("at-risk");
+  });
+
+  it("simulates hypothetical scores on pending/hidden items without touching graded items", () => {
+    const g = buildCourseGrade([
+      cat(1, "1. Assignment", "Assignment", 40),
+      item(1, 40, "graded", "75 / 100"), // 30 earned
+      cat(2, "2. Exam", "Exam", 60),
+    ]);
+    const examItem = g.categories[1].items[0];
+    const sim = simulateCourseGrade(g, { [`${g.categories[1].key}:${examItem.id}`]: 85 }, 80);
+
+    expect(sim.isSimulated).toBe(true);
+    expect(sim.simulatedEarned).toBeCloseTo(51);
+    expect(sim.simulatedWeight).toBe(60);
+    expect(sim.earned).toBeCloseTo(81);
+    expect(sim.pendingWeight).toBe(0);
+    expect(sim.outcome).toBe("passed");
+    // Original graded category remains unchanged
+    expect(sim.categories[0].earned).toBeCloseTo(30);
+    expect(sim.categories[1].earned).toBeCloseTo(51);
   });
 });

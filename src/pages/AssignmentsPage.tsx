@@ -1,5 +1,17 @@
 import { motion } from "framer-motion";
 import {
+  Button as GlisseButton,
+  ScrollArea,
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarInset,
+  SidebarProvider,
+  Toolbar,
+  ToolbarTitle,
+} from "glisse";
+import {
   Calendar,
   CalendarDays,
   CheckCircle2,
@@ -13,7 +25,6 @@ import {
   ExternalLink,
   HelpCircle,
   Loader2,
-  X,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -21,6 +32,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
+import { Dialog } from "../components/ui/dialog";
 import { Progress } from "../components/ui/progress";
 import { Tabs } from "../components/ui/tabs";
 import { useAppStore } from "../stores/useAppStore";
@@ -145,7 +157,7 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
     if (currentTab === "pending")
       return (
         (assignment.status === "pending" || assignment.status === "upcoming") &&
-        !isCourseActive(assignment.courseId)
+        isCourseActive(assignment.courseId)
       );
     if (currentTab === "submitted") return assignment.status === "submitted";
     if (currentTab === "graded") return assignment.status === "graded";
@@ -177,7 +189,7 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
       if (
         !isHidden &&
         (eff === "pending" || eff === "upcoming" || eff === "overdue") &&
-        !isCourseActive(a.courseId)
+        isCourseActive(a.courseId)
       )
         entry.pending += 1;
       map.set(a.courseId, entry);
@@ -196,7 +208,7 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
     const eff = getEffectiveAssignmentStatus(a.status, a.dueDateIso || a.dueDate);
     return (
       (eff === "pending" || eff === "upcoming" || eff === "overdue") &&
-      !isCourseActive(a.courseId)
+      isCourseActive(a.courseId)
     );
   }).length;
 
@@ -398,7 +410,7 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
   const pendingCount = tracked.filter((a) => {
     const eff = getEffectiveAssignmentStatus(a.status, a.dueDateIso || a.dueDate);
     return (eff === "pending" || eff === "upcoming" || eff === "overdue") &&
-      !isCourseActive(a.courseId);
+      isCourseActive(a.courseId);
   }).length;
   const doneCount = tracked.filter((a) => a.status === "submitted" || a.status === "graded").length;
   const completionPct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
@@ -446,73 +458,68 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-background flex">
-      {/* Sidebar — same layout as Dashboard: h-full + shrink-0 with an inner flex-col;
-          the Due Soon card is pinned to the bottom via mt-auto + shrink-0 and does not scroll with the middle content */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-        className="w-72 shrink-0 h-full glass border-r flex flex-col"
-      >
-        <div className="p-4 border-b shrink-0">
-          <Button variant="ghost" onClick={onBack} className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.back")}
-          </Button>
-        </div>
-
-        <div className="p-6 shrink-0">
-          <h2 className="font-bold text-lg mb-2">{t("assignments.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("assignments.subtitle")}</p>
-        </div>
-
-        {/* Stats — scrollable middle area */}
-        <div className="px-6 space-y-4 min-h-0 overflow-y-auto flex-1">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-end justify-between mb-2">
-                <div>
-                  <span className="block text-sm text-muted-foreground">{t("assignments.completion")}</span>
-                  <span className="text-2xl font-bold leading-tight">
-                    {doneCount}
-                    <span className="text-sm font-medium text-muted-foreground"> / {totalCount}</span>
-                  </span>
-                </div>
-                <span className="text-2xl font-bold text-primary">{completionPct}%</span>
+    <div className="h-screen overflow-hidden flex" style={{ "--lg-sidebar-width": "276px" } as React.CSSProperties}>
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar aria-label={t("assignments.title")}>
+          <SidebarHeader>
+            <div className="px-1 py-1 space-y-3">
+              <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
+                {t("common.back")}
+              </GlisseButton>
+              <div className="px-1">
+                <h2 className="font-bold text-lg">{t("assignments.title")}</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">{t("assignments.subtitle")}</p>
               </div>
-              <Progress value={completionPct} size="sm" />
-              {untracked.length > 0 && (
-                <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
-                  {t("assignments.untracked", { count: untracked.length })}
-                </p>
-              )}
-            </CardContent>
-          </Card>
+            </div>
+          </SidebarHeader>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-yellow-500">{pendingCount}</div>
-                <div className="text-xs text-muted-foreground">{t("assignments.pending")}</div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-green-500">{doneCount}</div>
-                <div className="text-xs text-muted-foreground">{t("assignments.completed")}</div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+          <ScrollArea bar={112} foot={120}>
+            <SidebarContent>
+              <div className="px-3 space-y-3">
+                <Card>
+                  <CardContent className="p-4 pt-4">
+                    <div className="flex items-end justify-between mb-2.5">
+                      <div>
+                        <span className="block text-xs text-muted-foreground">{t("assignments.completion")}</span>
+                        <span className="text-2xl font-bold leading-tight tabular-nums">
+                          {doneCount}
+                          <span className="text-sm font-medium text-muted-foreground"> / {totalCount}</span>
+                        </span>
+                      </div>
+                      <span className="text-xl font-bold text-primary tabular-nums">{completionPct}%</span>
+                    </div>
+                    <Progress value={completionPct} size="md" />
+                    {untracked.length > 0 && (
+                      <p className="text-[11px] text-muted-foreground/80 mt-2 leading-relaxed">
+                        {t("assignments.untracked", { count: untracked.length })}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
 
-        {/* Due soon — mt-auto pushes it to the bottom, shrink-0 keeps it from being squeezed */}
-        <div className="p-6 mt-auto shrink-0">
-          <Card className="relative overflow-hidden bg-amber-500/10 dark:bg-amber-500/10 border border-amber-500/30 dark:border-amber-500/30 shadow-lg dark:shadow-[0_0_25px_rgba(245,158,11,0.08)] backdrop-blur-md">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" strokeWidth={2.5} />
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Card>
+                    <CardContent className="p-3.5 pt-3.5 text-center">
+                      <div className="text-2xl font-bold text-amber-500 tabular-nums">{pendingCount}</div>
+                      <div className="text-xs text-muted-foreground">{t("assignments.pending")}</div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-3.5 pt-3.5 text-center">
+                      <div className="text-2xl font-bold text-emerald-500 tabular-nums">{doneCount}</div>
+                      <div className="text-xs text-muted-foreground">{t("assignments.completed")}</div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </SidebarContent>
+          </ScrollArea>
+
+          <SidebarFooter>
+            <div className="rounded-2xl glass-surface p-3.5 border border-amber-500/30 bg-amber-500/10">
+              <div className="flex items-center gap-2 mb-1.5">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" strokeWidth={2.4} />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   {t("assignments.dueSoon")}
                 </span>
               </div>
@@ -521,68 +528,58 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
                   <p className="text-sm font-semibold text-foreground line-clamp-2">
                     {upcoming.name}
                   </p>
-                  <div>
-                    <Badge variant="danger" className="font-bold text-xs shadow-sm">
-                      {upcomingDays === 0
-                        ? t("dashboard.dueToday")
-                        : upcomingDays === 1
-                        ? t("dashboard.dueTomorrow")
-                        : t("assignments.dueIn", { days: upcomingDays ?? 0 })}
-                    </Badge>
-                  </div>
+                  <Badge variant="danger" className="font-bold text-xs shadow-sm">
+                    {upcomingDays === 0
+                      ? t("dashboard.dueToday")
+                      : upcomingDays === 1
+                      ? t("dashboard.dueTomorrow")
+                      : t("assignments.dueIn", { days: upcomingDays ?? 0 })}
+                  </Badge>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {totalCount === 0 ? t("assignments.noData") : t("assignments.dueSoon")}
                 </p>
               )}
-            </CardContent>
-          </Card>
-        </div>
-      </motion.aside>
+            </div>
+          </SidebarFooter>
+        </Sidebar>
 
-      {/* Main content area */}
-      <main className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 border-b glass flex items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <Calendar className="w-5 h-5 text-primary" />
-            <h1 className="font-semibold">{t("assignments.listTitle")}</h1>
-            <span className="text-sm text-muted-foreground">{t("assignments.count", { count: unitScoped.length })}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Help: explains what the "open in browser" button on a card does */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setHelpOpen(true)}
-              title={t("assignments.help.title")}
-              aria-label={t("assignments.help.title")}
+        {/* Main content area */}
+        <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
+          <main className="relative flex-1 flex flex-col overflow-hidden">
+            <div
+              className="pointer-events-none"
+              style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
             >
-              <HelpCircle className="w-4 h-4" />
-            </Button>
-            {/* Sort by due date: click toggles between ascending and descending */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
-              title={t("assignments.sortByDue")}
-            >
-              {sortDir === "asc" ? (
-                <ArrowUpNarrowWide className="w-4 h-4 mr-2" />
-              ) : (
-                <ArrowDownWideNarrow className="w-4 h-4 mr-2" />
-              )}
-              {sortDir === "asc" ? t("assignments.sortAsc") : t("assignments.sortDesc")}
-            </Button>
-          </div>
-        </header>
+              <Toolbar
+                aria-label={t("assignments.listTitle")}
+                className="pointer-events-auto w-full"
+                items={[
+                  <ToolbarTitle
+                    key="title"
+                    title={t("assignments.listTitle")}
+                    subtitle={t("assignments.count", { count: unitScoped.length })}
+                  />,
+                  "spacer",
+                  [
+                    {
+                      label: t("assignments.help.title"),
+                      icon: <HelpCircle />,
+                      onSelect: () => setHelpOpen(true),
+                    },
+                    {
+                      label: sortDir === "asc" ? t("assignments.sortAsc") : t("assignments.sortDesc"),
+                      icon: sortDir === "asc" ? <ArrowUpNarrowWide /> : <ArrowDownWideNarrow />,
+                      onSelect: () => setSortDir((d) => (d === "asc" ? "desc" : "asc")),
+                    },
+                  ],
+                ]}
+              />
+            </div>
 
-        <div className="flex-1 overflow-auto px-6 py-6">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className="px-6 pt-20 pb-10 max-w-5xl mx-auto w-full fade-in">
             {/* Top-level Unit selector: picking a course renders only that course's assignments, fixing the clutter of mixing all courses.
                 The badge shows the to-do count (pending/upcoming/overdue) so the most backed-up course is obvious at a glance. */}
             <div
@@ -659,163 +656,123 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
                 })
               )}
             </div>
-          </motion.div>
+          </div>
+            </div>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+
+      {/* Help dialog */}
+      <Dialog open={helpOpen} onClose={() => setHelpOpen(false)} ariaLabel={t("assignments.help.title")}>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-primary" />
+            <h2 className="text-lg font-bold">{t("assignments.help.title")}</h2>
+          </div>
+          <div className="space-y-4 text-sm leading-relaxed">
+            <div>
+              <p className="font-semibold mb-1 flex items-center gap-2">
+                <ExternalLink className="w-4 h-4 text-primary" />
+                {t("assignments.help.buttonHeading")}
+              </p>
+              <p className="text-muted-foreground">{t("assignments.help.buttonBody")}</p>
+            </div>
+            <div>
+              <p className="font-semibold mb-1">{t("assignments.help.loginHeading")}</p>
+              <p className="text-muted-foreground">{t("assignments.help.loginBody")}</p>
+            </div>
+            <div>
+              <p className="font-semibold mb-1">{t("assignments.help.missingHeading")}</p>
+              <p className="text-muted-foreground">{t("assignments.help.missingBody")}</p>
+            </div>
+          </div>
+          <div className="mt-4 flex justify-end">
+            <Button onClick={() => setHelpOpen(false)}>{t("common.close")}</Button>
+          </div>
         </div>
-      </main>
+      </Dialog>
 
-      {/* Help dialog: explains what the "open in browser" button does and why a re-login may be required */}
-      {helpOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="assignments-help-title"
-          onClick={() => setHelpOpen(false)}
-        >
-          <Card
-            className="w-full max-w-lg bg-card"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <h2 id="assignments-help-title" className="text-lg font-bold flex items-center gap-2">
-                  <HelpCircle className="w-5 h-5 text-primary" />
-                  {t("assignments.help.title")}
-                </h2>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0"
-                  onClick={() => setHelpOpen(false)}
-                  aria-label={t("common.close")}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="space-y-4 text-sm leading-relaxed">
-                <div>
-                  <p className="font-semibold mb-1 flex items-center gap-2">
-                    <ExternalLink className="w-4 h-4 text-primary" />
-                    {t("assignments.help.buttonHeading")}
-                  </p>
-                  <p className="text-muted-foreground">{t("assignments.help.buttonBody")}</p>
-                </div>
-                <div>
-                  <p className="font-semibold mb-1">{t("assignments.help.loginHeading")}</p>
-                  <p className="text-muted-foreground">{t("assignments.help.loginBody")}</p>
-                </div>
-                <div>
-                  <p className="font-semibold mb-1">{t("assignments.help.missingHeading")}</p>
-                  <p className="text-muted-foreground">{t("assignments.help.missingBody")}</p>
-                </div>
-              </div>
-              <div className="mt-6 flex justify-end">
-                <Button onClick={() => setHelpOpen(false)}>{t("common.close")}</Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      {/* Submission status / feedback dialog */}
+      <Dialog
+        open={submissionForId !== null}
+        onClose={closeSubmission}
+        ariaLabel={t("assignments.submission.title")}
+        className="max-w-2xl"
+      >
+        <div className="flex max-h-[75vh] flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-4 pb-3 border-b border-border/60">
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-primary" />
+              {t("assignments.submission.title")}
+            </h2>
+          </div>
 
-      {/* Submission status / feedback dialog (Task #39) */}
-      {submissionForId !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="submission-title"
-          onClick={closeSubmission}
-        >
-          <Card className="flex max-h-[calc(100dvh-1.5rem)] w-full min-w-0 max-w-2xl overflow-hidden bg-card sm:max-h-[calc(100dvh-3rem)]" onClick={(e) => e.stopPropagation()}>
-            <CardContent className="flex min-h-0 w-full flex-col p-0">
-              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border p-4 sm:px-6">
-                <h2 id="submission-title" className="text-lg font-bold flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-primary" />
-                  {t("assignments.submission.title")}
-                </h2>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 shrink-0"
-                  onClick={closeSubmission}
-                  aria-label={t("assignments.submission.close")}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
+          <div className="min-h-0 overflow-y-auto overscroll-contain py-4 [overflow-wrap:anywhere]">
+            {submissionLoading && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                {t("assignments.submission.loading")}
               </div>
-
-              <div className="min-h-0 overflow-y-auto overscroll-contain p-4 [overflow-wrap:anywhere] sm:p-6">
-              {submissionLoading && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t("assignments.submission.loading")}
-                </div>
-              )}
-              {submissionError && <p className="text-sm text-destructive">{submissionError}</p>}
-              {submission && (
-                <div className="space-y-3 text-sm">
-                  {(() => {
-                    // Gradebook matching runs once so the badge and the grade/range/feedback block share one result.
-                    const current = annotated.find((x) => x.id === submissionForId);
-                    const norm = (s?: string) =>
-                      (s || "").toLowerCase().replace(/\(\d+(?:\.\d+)?%\)/g, "").replace(/\s+/g, " ").trim();
-                    const gb = gradebook.find((g) => norm(g.item) === norm(current?.name));
-                    const gradeText = submission.grade || gb?.grade || undefined;
-                    const rangeText = gb?.range || undefined;
-                    const feedbackText = submission.feedback || gb?.feedback || undefined;
-                    // Status badge priority: a real grade (from detail page or gradebook) wins,
-                    // then submitted flag, finally not-submitted.
-                    const hasGrade = !!gradeText && gradeText.trim() !== "" && gradeText.trim() !== "-";
-                    return (
-                      <>
-                        <div className="flex items-center gap-2">
-                          {hasGrade ? (
-                            <Badge variant="success">
-                              <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                              {t("assignments.submission.graded")}
-                            </Badge>
-                          ) : submission.submitted ? (
-                            <Badge variant="info">
-                              <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                              {t("assignments.submission.submitted")}
-                            </Badge>
-                          ) : (
-                            <Badge variant="warning">{t("assignments.submission.notSubmitted")}</Badge>
-                          )}
+            )}
+            {submissionError && <p className="text-sm text-destructive">{submissionError}</p>}
+            {submission && (
+              <div className="space-y-3 text-sm">
+                {(() => {
+                  const current = annotated.find((x) => x.id === submissionForId);
+                  const norm = (s?: string) =>
+                    (s || "").toLowerCase().replace(/\(\d+(?:\.\d+)?%\)/g, "").replace(/\s+/g, " ").trim();
+                  const gb = gradebook.find((g) => norm(g.item) === norm(current?.name));
+                  const gradeText = submission.grade || gb?.grade || undefined;
+                  const rangeText = gb?.range || undefined;
+                  const feedbackText = submission.feedback || gb?.feedback || undefined;
+                  const hasGrade = !!gradeText && gradeText.trim() !== "" && gradeText.trim() !== "-";
+                  return (
+                    <>
+                      <div className="flex items-center gap-2">
+                        {hasGrade ? (
+                          <Badge variant="success">
+                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                            {t("assignments.submission.graded")}
+                          </Badge>
+                        ) : submission.submitted ? (
+                          <Badge variant="info">
+                            <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                            {t("assignments.submission.submitted")}
+                          </Badge>
+                        ) : (
+                          <Badge variant="warning">{t("assignments.submission.notSubmitted")}</Badge>
+                        )}
+                      </div>
+                      {submission.dueDate && (
+                        <p className="text-muted-foreground">
+                          {t("assignments.submission.dueDate", { date: submission.dueDate })}
+                        </p>
+                      )}
+                      {gradeText && (
+                        <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                          {t("assignments.submission.grade", {
+                            grade: rangeText ? `${gradeText} (${rangeText})` : gradeText,
+                          })}
+                        </p>
+                      )}
+                      {feedbackText && (
+                        <div className="rounded-xl glass-surface p-3">
+                          <p className="text-sm text-muted-foreground whitespace-pre-line">
+                            {t("assignments.submission.feedback", { feedback: feedbackText })}
+                          </p>
                         </div>
-                        {submission.dueDate && (
-                          <p className="text-muted-foreground">
-                            {t("assignments.submission.dueDate", { date: submission.dueDate })}
-                          </p>
-                        )}
-                        {gradeText && (
-                          <p className="font-medium text-green-600">
-                            {t("assignments.submission.grade", {
-                              grade: rangeText ? `${gradeText} (${rangeText})` : gradeText,
-                            })}
-                          </p>
-                        )}
-                        {feedbackText && (
-                          <div className="rounded-lg bg-muted/50 p-3">
-                            <p className="text-sm text-muted-foreground whitespace-pre-line">
-                              {t("assignments.submission.feedback", { feedback: feedbackText })}
-                            </p>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-
+                      )}
+                    </>
+                  );
+                })()}
               </div>
-              <div className="flex shrink-0 justify-end border-t border-border p-3 sm:px-6">
-                <Button onClick={closeSubmission}>{t("assignments.submission.close")}</Button>
-              </div>
-            </CardContent>
-          </Card>
+            )}
+          </div>
+          <div className="flex shrink-0 justify-end border-t border-border/60 pt-3">
+            <Button onClick={closeSubmission}>{t("assignments.submission.close")}</Button>
+          </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 }

@@ -202,6 +202,135 @@ export function buildCourseGrade(assessments: Assignment[]): CourseGrade {
   };
 }
 
+export type GradeBand = "P" | "C" | "D" | "HD";
+
+export const GRADE_BAND_MARKS: Record<GradeBand, number> = {
+  P: 50,
+  C: 60,
+  D: 70,
+  HD: 80,
+};
+
+export function gradeBandForMark(mark: number): "N" | GradeBand {
+  if (mark >= 80) return "HD";
+  if (mark >= 70) return "D";
+  if (mark >= 60) return "C";
+  if (mark >= 50) return "P";
+  return "N";
+}
+
+export function evaluateCourseTarget(
+  grade: Pick<CourseGrade, "totalWeight" | "earned" | "gradedWeight" | "pendingWeight" | "hiddenWeight">,
+  targetMark: number = PASS_MARK,
+): { targetMark: number; needed: number; requiredAverage: number | null; outcome: Outcome } {
+  const needed = Math.max(0, targetMark - grade.earned);
+  const requiredAverage = needed > 0 && grade.pendingWeight > 0 ? (needed / grade.pendingWeight) * 100 : null;
+
+  let outcome: Outcome;
+  if (grade.totalWeight <= 0) outcome = "no-data";
+  else if (grade.earned >= targetMark) outcome = "passed";
+  else if (grade.earned + grade.pendingWeight + grade.hiddenWeight < targetMark - 1e-6) outcome = "unreachable";
+  else if (grade.gradedWeight <= 0) outcome = "not-started";
+  else if (requiredAverage != null && requiredAverage > targetMark) outcome = "at-risk";
+  else outcome = "on-track";
+
+  return { targetMark, needed, requiredAverage, outcome };
+}
+
+export interface SimulatedCourseGrade extends CourseGrade {
+  simulatedEarned: number;
+  simulatedWeight: number;
+  isSimulated: boolean;
+  targetMark: number;
+}
+
+/**
+ * Apply hypothetical scores (`0–100`) to pending or hidden items without mutating graded items.
+ * Override keys use `${category.key}:${item.id}`.
+ */
+export function simulateCourseGrade(
+  grade: CourseGrade,
+  overrides: Record<string, number>,
+  targetMark: number = PASS_MARK,
+): SimulatedCourseGrade {
+  let actualEarned = 0;
+  let actualGradedWeight = 0;
+  let simulatedEarned = 0;
+  let simulatedWeight = 0;
+  let pendingWeight = 0;
+  let hiddenWeight = 0;
+
+  const categories: CategoryScore[] = grade.categories.map((cat) => {
+    let catEarned = 0;
+    let catGradedWeight = 0;
+    let catPendingWeight = 0;
+    let catHiddenWeight = 0;
+
+    const items = cat.items.map((item) => {
+      if (item.state === "graded" && item.percent != null) {
+        const pts = (item.share * item.percent) / 100;
+        actualEarned += pts;
+        actualGradedWeight += item.share;
+        catEarned += pts;
+        catGradedWeight += item.share;
+        return item;
+      }
+
+      const rawOverride = overrides[`${cat.key}:${item.id}`];
+      if (rawOverride !== undefined && Number.isFinite(rawOverride)) {
+        const pct = Math.max(0, Math.min(100, rawOverride));
+        const pts = (item.share * pct) / 100;
+        simulatedEarned += pts;
+        simulatedWeight += item.share;
+        catEarned += pts;
+        catGradedWeight += item.share;
+        return { ...item, percent: pct };
+      }
+
+      if (item.state === "hidden") {
+        hiddenWeight += item.share;
+        catHiddenWeight += item.share;
+      } else {
+        pendingWeight += item.share;
+        catPendingWeight += item.share;
+      }
+      return item;
+    });
+
+    return {
+      ...cat,
+      items,
+      earned: catEarned,
+      gradedWeight: catGradedWeight,
+      pendingWeight: catPendingWeight,
+      hiddenWeight: catHiddenWeight,
+    };
+  });
+
+  const earned = actualEarned + simulatedEarned;
+  const gradedWeight = actualGradedWeight + simulatedWeight;
+  const targetEval = evaluateCourseTarget(
+    { totalWeight: grade.totalWeight, earned, gradedWeight, pendingWeight, hiddenWeight },
+    targetMark,
+  );
+
+  return {
+    ...grade,
+    categories,
+    earned,
+    gradedWeight,
+    pendingWeight,
+    hiddenWeight,
+    needed: targetEval.needed,
+    requiredAverage: targetEval.requiredAverage,
+    outcome: targetEval.outcome,
+    simulatedEarned,
+    simulatedWeight,
+    isSimulated: simulatedWeight > 0,
+    targetMark,
+  };
+}
+
 /** Round for display without adding trailing zeroes. */
 export const fmtPoints = (n: number, digits = 1) => {
   const scale = 10 ** digits;

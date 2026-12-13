@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import "glisse/styles.css";
 import "./index.css";
 
 // Boot trace log: the moment main.tsx is transpiled by Vite and delivered to the WebView.

@@ -1,20 +1,37 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import {
+  Button as GlisseButton,
+  ScrollArea,
+  SearchField,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  Toolbar,
+  ToolbarTitle,
+} from "glisse";
 import {
   ArrowLeft,
   ExternalLink,
   Info,
   Search,
-  X,
   Globe,
   CalendarCheck,
   GraduationCap,
   Building2,
   Users,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { allocateStudentUrl, openLink } from "../lib/monashLinks";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { Dialog } from "../components/ui/dialog";
 import { useTranslation } from "../i18n/useTranslation";
 import type { Language } from "../i18n/translations";
 
@@ -761,31 +778,10 @@ function SiteInfoModal({
   const styles = ACCENT_STYLES[cat.accent];
 
   return (
-    <AnimatePresence>
-      {/* Backdrop — clicking anywhere outside closes the dialog */}
-      <motion.div
-        key="backdrop"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      {/* Panel — centered, same motion language as ui/dialog */}
-      <motion.div
-        key="panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label={pick(lang, site.name)}
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-        className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-background shadow-2xl flex flex-col max-h-[85vh]"
-      >
+    <Dialog open={true} onClose={onClose} ariaLabel={pick(lang, site.name)} className="max-w-md">
+      <div className="flex flex-col max-h-[80vh]">
         {/* Header */}
-        <div className="p-5 border-b shrink-0">
+        <div className="pb-4 border-b border-border/60 shrink-0">
           <div className="flex items-start gap-3">
             <span className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${styles.tile}`}>
               <SiteIcon site={site} className="w-7 h-7 object-contain" />
@@ -794,9 +790,6 @@ function SiteInfoModal({
               <p className="font-semibold leading-snug">{pick(lang, site.name)}</p>
               <p className="text-xs text-muted-foreground truncate mt-0.5">{site.host}</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
-              <X className="w-4 h-4" />
-            </Button>
           </div>
           <div className="flex items-center gap-2 mt-3">
             <span className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full ${styles.chip}`}>
@@ -812,7 +805,7 @@ function SiteInfoModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-5">
+        <div className="flex-1 min-h-0 overflow-y-auto py-4">
           <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
             {pick(lang, UI.detailHeading)}
           </h4>
@@ -820,17 +813,20 @@ function SiteInfoModal({
         </div>
 
         {/* Footer */}
-        <div className="p-5 border-t shrink-0">
+        <div className="pt-4 border-t border-border/60 shrink-0 flex gap-2 justify-end">
+          <Button variant="ghost" onClick={onClose}>
+            ✕
+          </Button>
           <Button
-            className="w-full gap-2"
+            className="flex-1 gap-2"
             onClick={() => onOpenSite(site.url)}
           >
             <ExternalLink className="w-4 h-4" />
             {pick(lang, UI.openWebsite)}
           </Button>
         </div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </Dialog>
   );
 }
 
@@ -839,16 +835,6 @@ export function LinksPage({ onBack }: LinksPageProps) {
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryId | "all">("all");
   const [drawerSite, setDrawerSite] = useState<SiteLink | null>(null);
-
-  // ESC closes the info dialog
-  useEffect(() => {
-    if (!drawerSite) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerSite(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawerSite]);
 
   const visibleCategories = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -874,188 +860,184 @@ export function LinksPage({ onBack }: LinksPageProps) {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-background flex">
-      {/* Sidebar — same shell pattern as AssignmentsPage / SettingsPage */}
-      <motion.aside
-        initial={{ x: -280 }}
-        animate={{ x: 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-        className="w-72 shrink-0 h-full glass border-r flex flex-col"
-      >
-        <div className="p-4 border-b shrink-0">
-          <Button variant="ghost" onClick={onBack} className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.back")}
-          </Button>
-        </div>
-
-        <div className="p-4 shrink-0">
-          <h2 className="font-bold text-lg">{t("nav.links")}</h2>
-          <p className="text-xs text-muted-foreground mt-1">{pick(lang, UI.sidebarSubtitle)}</p>
-        </div>
-
-        {/* Category filter */}
-        <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1" aria-label={t("nav.links")}>
-          <button
-            onClick={() => setActiveCategory("all")}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
-              activeCategory === "all"
-                ? "nav-active font-medium"
-                : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-            }`}
-          >
-            <Globe className="w-4 h-4 shrink-0" />
-            <span>{pick(lang, UI.allCategories)}</span>
-            <span className="ml-auto text-xs text-muted-foreground">{SITES.length}</span>
-          </button>
-          {CATEGORIES.map((cat) => {
-            const count = SITES.filter((s) => s.category === cat.id).length;
-            const styles = ACCENT_STYLES[cat.accent];
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${
-                  activeCategory === cat.id
-                    ? "nav-active font-medium"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                }`}
-              >
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${styles.tile}`}>
-                  <cat.icon className={`w-4 h-4 ${styles.chip.split(" ")[1]}`} />
-                </span>
-                <span className="text-left truncate">{pick(lang, cat.name)}</span>
-                <span className="ml-auto text-xs text-muted-foreground">{count}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </motion.aside>
-
-      {/* Main content */}
-      <main id="main-content" className="flex-1 min-w-0 flex flex-col overflow-hidden">
-        {/* Search header */}
-        <div className="p-6 pb-4 shrink-0">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div>
-              <h3 className="font-bold text-lg">{t("nav.links")}</h3>
-              <p className="text-sm text-muted-foreground">{pick(lang, UI.headerSubtitle)}</p>
+    <div className="h-screen overflow-hidden flex" style={{ "--lg-sidebar-width": "276px" } as React.CSSProperties}>
+      <SidebarProvider defaultOpen={true}>
+        <Sidebar
+          aria-label={t("nav.links")}
+          value={activeCategory}
+          onValueChange={(next) => {
+            if (next) setActiveCategory(next as CategoryId | "all");
+          }}
+        >
+          <SidebarHeader>
+            <div className="px-1 py-1 space-y-3">
+              <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
+                {t("common.back")}
+              </GlisseButton>
+              <div className="px-1">
+                <h2 className="font-bold text-lg">{t("nav.links")}</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">{pick(lang, UI.sidebarSubtitle)}</p>
+              </div>
             </div>
-            <div className="relative w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={pick(lang, UI.searchPlaceholder)}
-                className="pl-9 pr-8"
-                aria-label={pick(lang, UI.searchAria)}
+          </SidebarHeader>
+
+          <ScrollArea bar={112}>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    <SidebarMenuItem>
+                      <SidebarMenuButton value="all">
+                        <Globe className="w-4 h-4 shrink-0" />
+                        <span>{pick(lang, UI.allCategories)}</span>
+                      </SidebarMenuButton>
+                      <SidebarMenuBadge>{SITES.length}</SidebarMenuBadge>
+                    </SidebarMenuItem>
+                    {CATEGORIES.map((cat) => {
+                      const count = SITES.filter((s) => s.category === cat.id).length;
+                      const styles = ACCENT_STYLES[cat.accent];
+                      return (
+                        <SidebarMenuItem key={cat.id}>
+                          <SidebarMenuButton value={cat.id}>
+                            <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${styles.tile}`}>
+                              <cat.icon className={`w-3.5 h-3.5 ${styles.chip.split(" ")[1]}`} />
+                            </span>
+                            <span className="truncate">{pick(lang, cat.name)}</span>
+                          </SidebarMenuButton>
+                          <SidebarMenuBadge>{count}</SidebarMenuBadge>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            </SidebarContent>
+          </ScrollArea>
+        </Sidebar>
+
+        {/* Main content */}
+        <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
+          <main id="main-content" className="relative flex-1 min-w-0 flex flex-col overflow-hidden">
+            <div
+              className="pointer-events-none"
+              style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
+            >
+              <Toolbar
+                aria-label={t("nav.links")}
+                className="pointer-events-auto w-full"
+                items={[
+                  <ToolbarTitle
+                    key="title"
+                    title={t("nav.links")}
+                    subtitle={pick(lang, UI.headerSubtitle)}
+                  />,
+                  "spacer",
+                  <SearchField
+                    key="search"
+                    aria-label={pick(lang, UI.searchAria)}
+                    placeholder={pick(lang, UI.searchPlaceholder)}
+                    value={query}
+                    onValueChange={setQuery}
+                    clearable
+                    style={{ width: 260 }}
+                  />,
+                ]}
               />
-              {query && (
-                <button
-                  onClick={() => setQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                  aria-label={t("common.cancel")}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
             </div>
-          </div>
-        </div>
 
-        {/* Card grid — scrollable */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-6 space-y-8">
-          {visibleCategories.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Search className="w-10 h-10 text-muted-foreground/40 mb-4" />
-              <p className="text-sm text-muted-foreground">{pick(lang, UI.noMatch)}</p>
-            </div>
-          )}
-
-          {visibleCategories.map(({ cat, sites }, groupIdx) => {
-            const styles = ACCENT_STYLES[cat.accent];
-            return (
-              <section key={cat.id} aria-labelledby={`links-cat-${cat.id}`}>
-                <div className="flex items-center gap-2.5 mb-3">
-                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${styles.tile}`}>
-                    <cat.icon className={`w-4 h-4 ${styles.chip.split(" ")[1]}`} />
-                  </span>
-                  <h4 id={`links-cat-${cat.id}`} className="font-semibold text-sm">
-                    {pick(lang, cat.name)}
-                  </h4>
-                  <span className="text-xs text-muted-foreground">{sites.length}</span>
-                  <div className="flex-1 h-px bg-border/60" />
-                </div>
-
-                {cat.note && (
-                  <p className="text-xs text-muted-foreground/90 mb-3 leading-relaxed">
-                    {pick(lang, cat.note)}
-                  </p>
+            {/* Card grid — scrollable under floating toolbar */}
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className="px-6 pt-20 pb-10 space-y-8 max-w-6xl mx-auto w-full">
+                {visibleCategories.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <Search className="w-10 h-10 text-muted-foreground/40 mb-4" />
+                    <p className="text-sm text-muted-foreground">{pick(lang, UI.noMatch)}</p>
+                  </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {sites.map((site, i) => (
-                    <motion.div
-                      key={site.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.25, delay: Math.min(groupIdx * 0.05 + i * 0.03, 0.4) }}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleOpen(site.url)}
-                      onKeyDown={(e) => {
-                        // Enter/Space on the focused card = open the site.
-                        // The info button stops propagation on keydown too, so a
-                        // focused info button never double-triggers the card.
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleOpen(site.url);
-                        }
-                      }}
-                      className="group rounded-2xl border bg-card text-card-foreground shadow-lg hover:shadow-xl hover:border-primary/40 transition-[box-shadow,border-color] duration-200 cursor-pointer p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                      aria-label={`${pick(lang, site.name)} (${site.host})`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${styles.tile}`}>
-                          <SiteIcon site={site} className="w-6 h-6 object-contain" />
+                {visibleCategories.map(({ cat, sites }, groupIdx) => {
+                  const styles = ACCENT_STYLES[cat.accent];
+                  return (
+                    <section key={cat.id} aria-labelledby={`links-cat-${cat.id}`}>
+                      <div className="flex items-center gap-2.5 mb-3">
+                        <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${styles.tile}`}>
+                          <cat.icon className={`w-4 h-4 ${styles.chip.split(" ")[1]}`} />
                         </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm leading-snug truncate">
-                            {pick(lang, site.name)}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate mt-0.5">{site.host}</p>
-                        </div>
-                        {/* Info button — opens the explainer dialog (does NOT open the site) */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setDrawerSite(site);
-                          }}
-                          onKeyDown={(e) => e.stopPropagation()}
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground/60 hover:text-primary hover:bg-primary/10 shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                          aria-label={`${pick(lang, UI.infoAria)} — ${pick(lang, site.name)}`}
-                        >
-                          <Info className="w-4 h-4" />
-                        </button>
+                        <h4 id={`links-cat-${cat.id}`} className="font-semibold text-sm">
+                          {pick(lang, cat.name)}
+                        </h4>
+                        <span className="text-xs text-muted-foreground">{sites.length}</span>
+                        <div className="flex-1 h-px bg-border/60" />
                       </div>
 
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
-                        {pick(lang, site.desc)}
-                      </p>
-
-                      {site.badge && (
-                        <span className="self-start text-[11px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">
-                          {pick(lang, site.badge)}
-                        </span>
+                      {cat.note && (
+                        <p className="text-xs text-muted-foreground/90 mb-3 leading-relaxed">
+                          {pick(lang, cat.note)}
+                        </p>
                       )}
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </main>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        {sites.map((site, i) => (
+                          <motion.div
+                            key={site.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.22, delay: Math.min(groupIdx * 0.04 + i * 0.025, 0.35) }}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => handleOpen(site.url)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleOpen(site.url);
+                              }
+                            }}
+                            className="group rounded-[22px] glass-surface text-card-foreground hover:shadow-xl hover:border-primary/40 transition-all duration-200 cursor-pointer p-4 flex flex-col gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                            aria-label={`${pick(lang, site.name)} (${site.host})`}
+                          >
+                            <div className="flex items-start gap-3">
+                              <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${styles.tile}`}>
+                                <SiteIcon site={site} className="w-6 h-6 object-contain" />
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-semibold text-sm leading-snug truncate">
+                                  {pick(lang, site.name)}
+                                </p>
+                                <p className="text-xs text-muted-foreground truncate mt-0.5">{site.host}</p>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDrawerSite(site);
+                                }}
+                                onKeyDown={(e) => e.stopPropagation()}
+                                className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground/60 hover:text-primary hover:bg-primary/10 shrink-0 transition-colors duration-200 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                                aria-label={`${pick(lang, UI.infoAria)} — ${pick(lang, site.name)}`}
+                              >
+                                <Info className="w-4 h-4" />
+                              </button>
+                            </div>
+
+                            <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                              {pick(lang, site.desc)}
+                            </p>
+
+                            {site.badge && (
+                              <span className="self-start text-[11px] px-2.5 py-0.5 rounded-full bg-secondary text-secondary-foreground">
+                                {pick(lang, site.badge)}
+                              </span>
+                            )}
+                          </motion.div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
 
       {/* Site info dialog (centered) */}
       {drawerSite && (

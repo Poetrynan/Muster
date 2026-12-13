@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button as GlisseButton, Toolbar, ToolbarTitle } from 'glisse';
 import { ArrowLeft, Settings, Sparkles } from 'lucide-react';
 import { useAppStore } from '../stores/useAppStore';
 import { inferActiveSemesterKey, isCourseInSemester, parseSemester } from '../lib/courseHelpers';
@@ -7,7 +8,6 @@ import { guideCopy } from '../lib/studyGuide/copy';
 import { quickCopy } from '../lib/studyGuide/quickCopy';
 import { StudyGuidePanel } from '../components/StudyGuidePanel';
 import { AllUnitsPanel } from '../components/AllUnitsPanel';
-import { Button } from '../components/ui/button';
 
 /** Relative "2 hours ago" in the interface language. */
 function ago(iso: string | undefined, language: string): string | null {
@@ -33,15 +33,80 @@ export function AIHubPage({ initialCourseId, onBack }: {
     const course = selected === 'all' ? undefined : eligible.find(s => s.id === selected) ?? eligible[0];
     const pick = (id: number | 'all') => { setSelected(id); try { localStorage.setItem('muster.guideCourse', String(id)); } catch { /* per-viewer convenience only */ } };
     const synced = ago(lastSync, settings.language);
-    return <div className="mx-auto w-full min-w-0 max-w-6xl p-4 pb-12 sm:p-6 lg:p-8">
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><Button variant="ghost" onClick={onBack} className="gap-2"><ArrowLeft className="h-4 w-4"/>{q.back}</Button><Button variant="ghost" className="gap-2" onClick={() => window.dispatchEvent(new CustomEvent('muster:open-settings', { detail: 'ai' }))}><Settings className="h-4 w-4"/>{q.settings}</Button></div>
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Sparkles className="h-5 w-5"/></div><div className="min-w-0"><h1 className="text-xl font-semibold tracking-tight">{c.title}</h1><p className="text-sm text-muted-foreground">{q.subtitle}</p></div></div>
-      <span className={`rounded-full px-3 py-1 text-xs ${synced ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground'}`}>{synced ? `${q.synced} · ${synced}` : q.notSynced}</span>
-    </header>
-    {eligible.length ? <>
-      <nav aria-label={c.course} className="-mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1">{[{ id: 'all' as const, label: q.allUnits, title: q.allUnits }, ...eligible.map(s => ({ id: s.id, label: s.shortName || s.fullName, title: s.fullName }))].map(tab => { const on = selected === 'all' ? tab.id === 'all' : tab.id === course?.id; return <button key={tab.id} type="button" aria-pressed={on} title={tab.title} onClick={() => pick(tab.id)} className={`shrink-0 rounded-lg border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted'}`}>{tab.label}</button>; })}</nav>
-      {course ? <StudyGuidePanel key={`${owner}:${course.id}`} course={course}/> : <AllUnitsPanel courses={eligible} onOpenUnit={pick}/>}
-    </> : <p className="rounded-2xl border border-border p-6 text-muted-foreground">{c.noCourses}</p>}
-  </div>;
+
+    return (
+      <div className="relative h-screen overflow-hidden flex flex-col">
+        <div
+          className="pointer-events-none"
+          style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
+        >
+          <Toolbar
+            aria-label={c.title}
+            className="pointer-events-auto mx-auto max-w-6xl w-full"
+            items={[
+              <GlisseButton key="back" icon={<ArrowLeft />} onClick={onBack}>
+                {q.back}
+              </GlisseButton>,
+              <div key="title" className="flex items-center gap-2 min-w-0">
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <ToolbarTitle title={c.title} subtitle={q.subtitle} />
+              </div>,
+              "spacer",
+              <span
+                key="sync"
+                className={`hidden sm:inline-flex rounded-full px-3 py-1 text-xs ${
+                  synced
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-secondary text-muted-foreground'
+                }`}
+              >
+                {synced ? `${q.synced} · ${synced}` : q.notSynced}
+              </span>,
+              <GlisseButton
+                key="settings"
+                icon={<Settings />}
+                onClick={() => window.dispatchEvent(new CustomEvent('muster:open-settings', { detail: 'ai' }))}
+              >
+                {q.settings}
+              </GlisseButton>,
+            ]}
+          />
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="mx-auto w-full min-w-0 max-w-6xl px-4 pt-20 pb-12 sm:px-6 lg:px-8">
+            {eligible.length ? (
+              <>
+                <nav aria-label={c.course} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1">
+                  {[{ id: 'all' as const, label: q.allUnits, title: q.allUnits }, ...eligible.map(s => ({ id: s.id, label: s.shortName || s.fullName, title: s.fullName }))].map(tab => {
+                    const on = selected === 'all' ? tab.id === 'all' : tab.id === course?.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        aria-pressed={on}
+                        title={tab.title}
+                        onClick={() => pick(tab.id)}
+                        className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm transition-all focus-visible:ring-2 focus-visible:ring-primary ${
+                          on
+                            ? 'bg-primary text-primary-foreground font-medium shadow-sm'
+                            : 'glass-surface text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </nav>
+                {course ? <StudyGuidePanel key={`${owner}:${course.id}`} course={course}/> : <AllUnitsPanel courses={eligible} onOpenUnit={pick}/>}
+              </>
+            ) : (
+              <div style={{ borderRadius: 22 }} className="glass-surface p-6">
+                <p className="text-muted-foreground">{c.noCourses}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
 }

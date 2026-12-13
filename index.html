@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-glisse-refraction="off">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/app-icon.png?v=4" />
@@ -27,7 +27,7 @@
             window.matchMedia &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         // The boot screen is fixed pure white (decoupled from the theme); the dark class is for the main UI theme.
-        var bg = "#FFFFFF";
+        var bg = dark ? "#080d18" : "#FFFFFF";
         document.documentElement.style.backgroundColor = bg;
         if (dark) document.documentElement.classList.add("dark");
       })();
@@ -100,6 +100,10 @@
           } catch (_) {}
         }
         window.addEventListener("error", function (e) {
+          // Chromium emits this benign notice when a ResizeObserver callback changes
+          // layout mid-frame; it is not an application error and must not be painted
+          // as a giant red crash banner over the UI.
+          if ((e.message || "").indexOf("ResizeObserver loop") !== -1) return;
           show("error", (e.message || "unknown") + " @ " + (e.filename || "") + ":" + (e.lineno || 0),
                e.error && e.error.stack);
         });
@@ -143,10 +147,11 @@
     </script>
     <style>
       html, body { margin: 0; height: 100%; background-color: #FFFFFF; overflow: hidden; }
+      html.dark, html.dark body { background-color: #080d18; }
 
       /* ==========================================================
          Boot Screen — minimal version
-         Pure white background + centered LOGO, no animation, fades out after a 2s minimum display.
+         Centered LOGO on the theme background; fades out once the session check resolves.
          The logo is inline base64: zero external requests, zero JS dependencies.
          ========================================================== */
       #__boot__ {
@@ -156,6 +161,9 @@
         font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
         overflow: hidden;
       }
+      /* Dark theme boot: never flash white while the JS theme takes over. */
+      html.dark #__boot__ { background: #080d18; }
+      html.dark .boot-title { color: #f8fafc; }
 
       .boot-stack {
         position: relative; z-index: 2;
@@ -164,14 +172,14 @@
       }
 
       .boot-logo {
-        width: 84px; height: 84px; object-fit: contain;
-        border-radius: 14px;
+        width: 72px; height: 72px; object-fit: contain;
+        border-radius: 16px;
       }
 
       .boot-title {
-        margin-top: 16px;
-        font-size: 18px; font-weight: 600;
-        letter-spacing: -0.01em;
+        margin-top: 12px;
+        font-size: 22px; font-weight: 650;
+        letter-spacing: -0.02em;
         color: #02182B;
         animation: bootFadeIn 0.4s ease-out both;
       }
@@ -180,7 +188,7 @@
         to   { opacity: 1; transform: translateY(0); }
       }
 
-      /* Wrap-up: React mounts → whole screen fades out after 2s → removed */
+      /* Wrap-up: React mounts → session restored → whole screen fades out → removed */
       #__boot__.boot-done {
         opacity: 0;
         transition: opacity 320ms ease-out;
@@ -193,7 +201,7 @@
     </style>
   </head>
 
-  <body style="background-color: #FFFFFF;">
+  <body>
     <!-- The React mount point stays empty. The boot screen is deliberately placed outside #root:
          otherwise React would replace the whole #root content as soon as it mounts, making the progress bar vanish halfway.
          Placed outside, App.tsx's first-frame callback adds .boot-done, so it finishes "run to 100% → fade out" before removal. -->
@@ -206,11 +214,11 @@
     </div>
     <script>
       // Minimal boot screen wrap-up.
-      // window.__bootDone() is called by App.tsx on the first frame: after 2s the whole screen fades out and the node is removed.
+      // window.__bootDone() is called by App.tsx after the saved session has been checked: the screen fades out and the node is removed.
       (function () {
         var finished = false;
         var bootStart = Date.now();
-        var MIN_SHOW = 2000; // minimum boot screen display time: 2s
+        var MIN_SHOW = 350; // short floor; the app fades the logo only after session restore
         window.__bootDone = function () {
           if (finished) return;
           finished = true;

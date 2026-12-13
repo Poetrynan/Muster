@@ -1,19 +1,40 @@
 import * as React from "react";
+import { Glass } from "glisse";
 import { cn } from "../../lib/utils";
 
-const Card = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "rounded-2xl border bg-card text-card-foreground shadow-lg transition-shadow duration-200 hover:shadow-xl",
-      className
-    )}
-    {...props}
-  />
-));
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Use true to opt a featured surface into full Glisse live refraction. */
+  glisse?: boolean;
+  interactive?: boolean;
+}
+
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, glisse = false, interactive = false, style, ...props }, ref) => {
+    if (glisse) {
+      return (
+        <Glass
+          ref={ref}
+          variant="regular"
+          interactive={interactive}
+          className={cn("text-card-foreground", className)}
+          style={{ borderRadius: 22, ...style }}
+          {...props}
+        />
+      );
+    }
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          "rounded-[22px] glass-surface text-card-foreground transition-shadow duration-200 hover:shadow-lg",
+          className
+        )}
+        style={style}
+        {...props}
+      />
+    );
+  }
+);
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<

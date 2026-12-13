@@ -66,17 +66,17 @@ export function ExamCard({ exam, compact = false }: ExamCardProps) {
 
   return (
     <Card className="card-hover hover-lift">
-      <CardContent className="p-4">
+      <CardContent className="p-4 pt-4">
         <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-red-500/15 text-red-600 dark:text-red-400">
               <CalendarDays className="w-5 h-5" aria-hidden="true" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">
                 {exam.courseCode}
               </p>
-              <p className="text-xs text-muted-foreground truncate max-w-[200px]">
+              <p className="text-xs text-muted-foreground truncate max-w-[220px]">
                 {exam.courseName}
               </p>
             </div>

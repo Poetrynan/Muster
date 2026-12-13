@@ -568,15 +568,24 @@ impl MoodleAuth {
             Err(_) => return Ok(SessionInfo { logged_in: false, user: None }),
         };
 
+        // Reuse this response body for user info: the previous code fetched the
+        // exact same dashboard URL a second time in series, adding a full round
+        // trip to startup. Email is NOT in the dashboard (verified on live dumps),
+        // so the profile request remains — only the duplicate GET is removed.
+        let mut dashboard_html: Option<String> = None;
         let is_valid = match client
             .get(MY_COURSES_URL)
-            .timeout(std::time::Duration::from_secs(5))
+            .timeout(std::time::Duration::from_secs(3))
             .send()
             .await
         {
             Ok(resp) => {
                 let final_url = resp.url().as_str().to_string();
-                !is_logged_out_url(&final_url)
+                let valid = !is_logged_out_url(&final_url);
+                if valid {
+                    dashboard_html = resp.text().await.ok();
+                }
+                valid
             }
             Err(_) => {
                 // Network error — offline mode fallback, consider session valid
@@ -610,8 +619,13 @@ impl MoodleAuth {
             *scraper_guard = Some(MoodleScraper::new(Arc::new(self.clone())));
         }
 
-        // Repopulate the user object from the restored session
-        let user = self.fetch_user_info_with_client(&client).await.ok();
+        // Repopulate the user object from the restored session. If validation
+        // already gave us the dashboard HTML, parse it directly and skip the
+        // duplicate dashboard GET (email still comes from the profile page).
+        let user = match dashboard_html {
+            Some(ref html) => self.user_from_dashboard_html(&client, html).await.ok(),
+            None => self.fetch_user_info_with_client(&client).await.ok(),
+        };
 
         Ok(SessionInfo { logged_in: true, user })
     }
@@ -723,11 +737,17 @@ impl MoodleAuth {
             .await
             .map_err(|e| format!("Failed to read dashboard: {}", e))?;
 
+        self.user_from_dashboard_html(client, &html).await
+    }
+
+    /// Build the user from dashboard HTML that a caller has already fetched.
+    /// The email is not present in this page and still requires the profile request.
+    async fn user_from_dashboard_html(&self, client: &Client, html: &str) -> Result<User, String> {
         // The /my/ dashboard only reliably exposes the numeric user id and the
         // display name. The email + authcate login id are NOT in this page
         // (verified on the live dump: 0 matches for @monash.edu / data-useremail
         // / data-username), so we fetch the user's own profile page next.
-        let (user_id, full_name) = parse_user_from_dashboard(&html);
+        let (user_id, full_name) = parse_user_from_dashboard(html);
 
         let (profile_email, profile_username) = match user_id {
             Some(uid) => self.fetch_profile_contact(client, uid).await.unwrap_or((None, None)),
@@ -756,7 +776,7 @@ impl MoodleAuth {
                 // Total failure: dump the dashboard HTML to the project samples/
                 // directory so it can be inspected without manual file transfers.
                 let uid = user_id.map(|id| id.to_string()).unwrap_or_else(|| "unknown".to_string());
-                let p = dump_auth_debug_html(&format!("debug_userinfo_fail_{}.html", uid), &html);
+                let p = dump_auth_debug_html(&format!("debug_userinfo_fail_{}.html", uid), html);
                 eprintln!(
                     "[user-info] Could not parse an email from the dashboard or profile page; HTML saved to {}",
                     p.display()

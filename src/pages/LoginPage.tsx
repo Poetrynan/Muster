@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { Button as GlisseButton, Glass } from "glisse";
 import { motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
-import { Button } from "../components/ui/button";
 import { useAppStore } from "../stores/useAppStore";
 import { useTranslation } from "../i18n/useTranslation";
 import { LanguageSelect } from "../components/LanguageSelect";
@@ -184,84 +184,106 @@ export function LoginPage() {
   return (
     <div
       style={LIGHT_TOKENS}
+      data-theme="light"
       className="h-screen w-full flex bg-background text-foreground overflow-hidden"
     >
-      {/* ============ Left: what the app is, shown with the product itself ============ */}
+      {/* ============ Left: Monash ambient mesh canvas + floating Liquid Glass preview ============ */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.35 }}
+        data-glisse-backdrop=""
         className="relative w-[52%] p-10 flex flex-col justify-between overflow-hidden"
-        style={{ background: MONASH.blueberry }}
+        style={{
+          background:
+            "radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.35) 0%, transparent 45%), radial-gradient(circle at 85% 82%, rgba(99, 102, 241, 0.35) 0%, transparent 48%), linear-gradient(145deg, #0b1046 0%, #121256 45%, #005086 100%)",
+        }}
       >
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <img src={appIcon} alt="" className="w-9 h-9 object-contain" />
+          <img src={appIcon} alt="" className="w-10 h-10 rounded-xl shadow-md object-contain" />
           <div>
             <div className="font-bold text-lg text-white tracking-tight leading-tight">Muster</div>
-            <p className="text-[13px] text-white/60">{copy.tagline}</p>
+            <p className="text-[13px] text-white/70">{copy.tagline}</p>
           </div>
         </div>
 
-        {/* Statement + a real piece of the interface (sample data) */}
+        {/* Statement + Liquid Glass preview card */}
         <div className="max-w-md">
           <h1 className="text-[32px] font-bold text-white tracking-tight leading-[1.2]">
             {copy.heroTitle}
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-white/70">{copy.heroBody}</p>
+          <p className="mt-3 text-[15px] leading-relaxed text-white/75">{copy.heroBody}</p>
 
-          <figure className="mt-9 rounded-2xl bg-white p-4 text-[#111] shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] -rotate-1">
-            <figcaption className="mb-3 flex items-baseline justify-between px-1">
-              <span className="text-sm font-semibold">{copy.previewTitle}</span>
-              <span className="text-[11px] text-[#8a8a8a]">{copy.previewNote}</span>
-            </figcaption>
-            <ul className="space-y-2">
-              {copy.previewItems.map((item, i) => (
-                <li
-                  key={item.unit}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#ececec] px-3.5 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-[13px] font-medium">{item.title}</p>
-                    <p className="text-[11px] text-[#8a8a8a]">{item.unit}</p>
-                  </div>
-                  <span
-                    className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium"
-                    style={
-                      i === 0
-                        ? { background: "#FDECEC", color: "#B42318" }
-                        : { background: "#F2F2F2", color: "#555" }
-                    }
+          <figure className="mt-8" data-theme="dark">
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 24, padding: 18 }}
+              className="text-white shadow-[0_28px_56px_-18px_rgba(0,0,0,0.55)]"
+            >
+              <figcaption className="mb-3 flex items-baseline justify-between px-1">
+                <span className="text-sm font-semibold">{copy.previewTitle}</span>
+                <span className="text-[11px] text-white/60">{copy.previewNote}</span>
+              </figcaption>
+              <ul className="space-y-2">
+                {copy.previewItems.map((item, i) => (
+                  <li
+                    key={item.unit}
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-white/10 border border-white/15 px-3.5 py-2.5"
                   >
-                    {item.due}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-medium text-white">{item.title}</p>
+                      <p className="text-[11px] text-white/65">{item.unit}</p>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                      style={
+                        i === 0
+                          ? { background: "rgba(248, 113, 113, 0.25)", color: "#FECACA" }
+                          : { background: "rgba(255, 255, 255, 0.14)", color: "#E2E8F0" }
+                      }
+                    >
+                      {item.due}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Glass>
           </figure>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between text-[12px] text-white/50 shrink-0">
+        <div className="flex items-center justify-between text-[12px] text-white/60 shrink-0">
           <span>© 2026 Muster</span>
           <span>{copy.footerLocal}</span>
         </div>
       </motion.div>
 
-      {/* ============ Right: the sign-in form (always light) ============ */}
-      <div className="relative w-[48%] p-10 flex flex-col justify-between items-center bg-background overflow-hidden">
+      {/* ============ Right: translucent light glass sign-in panel ============ */}
+      <div
+        data-glisse-backdrop=""
+        className="relative w-[48%] p-10 flex flex-col justify-between items-center overflow-hidden"
+        style={{
+          background:
+            "radial-gradient(circle at 80% 15%, rgba(0, 109, 174, 0.14) 0%, transparent 45%), radial-gradient(circle at 20% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 45%), #f3f6fb",
+        }}
+      >
         <div className="w-full flex items-center justify-end shrink-0">
           <LanguageSelect />
         </div>
 
-        <div className="w-full max-w-sm my-auto space-y-6">
+        <Glass
+          variant="regular"
+          style={{ borderRadius: 28, padding: 28 }}
+          className="w-full max-w-sm my-auto space-y-6"
+        >
           <div>
             <h2 className="text-2xl font-bold text-foreground tracking-tight">{copy.welcome}</h2>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{copy.welcomeBody}</p>
           </div>
 
           {reauthReason && (
-            <p role="status" className="rounded-lg border border-border bg-muted p-3 text-sm">
+            <p role="status" className="rounded-xl glass-surface p-3 text-sm">
               {t(reauthReason === "signedOut" ? "login.signedOut" : "login.reauthRequired")}
             </p>
           )}
@@ -269,7 +291,7 @@ export function LoginPage() {
             <div
               role="alert"
               aria-live="assertive"
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-destructive/10 text-sm text-destructive"
+              className="flex items-start gap-2.5 p-3 rounded-xl bg-destructive/10 text-sm text-destructive"
             >
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
               <div>
@@ -280,25 +302,20 @@ export function LoginPage() {
           )}
 
           <div className="space-y-3">
-            <Button
+            <GlisseButton
               type="submit"
-              className="w-full h-11 text-sm font-semibold rounded-lg gap-2 text-white transition-colors duration-150 hover:brightness-95 active:brightness-90"
-              style={{ background: MONASH.blue }}
+              variant="filled"
+              size="lg"
+              tint={MONASH.blue}
+              loading={isLoading}
+              style={{ width: "100%" }}
               onClick={handleSSOLogin}
-              disabled={isLoading}
             >
-              {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>{t("login.signingIn") || copy.signingIn}</span>
-                </>
-              ) : (
-                <span className="text-white">{copy.signIn}</span>
-              )}
-            </Button>
+              {isLoading ? (t("login.signingIn") || copy.signingIn) : copy.signIn}
+            </GlisseButton>
             <p className="text-xs leading-relaxed text-muted-foreground">{copy.securityNote}</p>
           </div>
-        </div>
+        </Glass>
 
         <p className="text-xs text-center text-muted-foreground shrink-0">
           {`v${appVersion} · ${copy.footNote}`}

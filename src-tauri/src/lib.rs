@@ -5,6 +5,7 @@
 
 pub mod moodle;
 mod academic_calendar;
+mod local_docs;
 mod student_portal;
 mod student_portal_session;
 #[cfg(test)]
@@ -114,24 +115,18 @@ async fn login_with_cookies(
 async fn load_saved_session(
     app_handle: tauri::AppHandle,
     state: State<'_, AppState>,
+    // Kept for API compatibility: the frontend passes hasExamCache, which Tauri
+    // maps here by name. Startup no longer blocks on the exam portal; the
+    // Dashboard calls refreshExamSchedule() asynchronously after mount.
     has_exam_cache: Option<bool>,
 ) -> Result<SessionInfo, String> {
+    let _ = has_exam_cache;
     let session = state.auth.load_saved_session(app_handle, state.scraper.clone()).await?;
     *state.portal_account.lock().await = session.user.as_ref().map(|u| u.email.clone());
-    if session.logged_in {
-        if let Some(account) = session.user.as_ref().map(|u| u.email.clone()).filter(|s| !s.is_empty()) {
-            let _check = state.exam_check_lock.lock().await;
-            if state.pending_exam_result.lock().await.as_ref().is_some_and(|(owner, _)| owner.eq_ignore_ascii_case(&account)) {
-                return Ok(session);
-            }
-            let check = tokio::time::timeout(std::time::Duration::from_secs(10), student_portal::fetch_exams(&account, has_exam_cache.unwrap_or(false))).await
-                .unwrap_or_else(|_| Err("PORTAL_NETWORK_ERROR".into()));
-            if check.as_ref().err().is_some_and(|error| error == "PORTAL_LOGIN_REQUIRED" || error == "PORTAL_ACCOUNT_MISMATCH") {
-                return Ok(SessionInfo { logged_in: false, user: session.user });
-            }
-            *state.pending_exam_result.lock().await = Some((account, check));
-        }
-    }
+    // Exam refresh is intentionally NOT awaited here: it used to block the boot
+    // sequence for up to 10s while the UI showed a blank screen. The SSO login
+    // path already stored any captured exams in `pending_exam_result`, and the
+    // `fetch_exams` command consumes it on the Dashboard's first background refresh.
     Ok(session)
 }
 
@@ -761,14 +756,17 @@ async fn start_sso_login_webview_inner(
     .inner_size(1000.0, 720.0)
     .min_inner_size(640.0, 480.0)
     .center()
-    .visible(false)
+    .visible(true)
     .on_navigation(on_nav)
     .initialization_script(include_str!("student_portal_capture.js"))
     // Keep the Okta session across restarts so Campus Links open signed in.
     .initialization_script(include_str!("okta_keep_signed_in.js"))
     .build()
     .map_err(|e| format!("Failed to open login window: {}", e))?;
-    // Silent SSO (existing school session) completes without ever showing a window.
+    // Show focus immediately so a click on "Sign in" produces <200ms feedback.
+    // If a silent SSO session exists, the navigation handler still captures and
+    // closes this window automatically once sign-in completes.
+    let _ = webview_window.set_focus();
     student_portal::reveal_when_interactive(webview_window.clone());
 
     let success_tx_close = success_tx.clone();
@@ -1335,6 +1333,11 @@ pub fn run() {
             fetch_course_gradebook,
             fetch_course_unit_dashboard,
             academic_calendar::fetch_academic_calendar,
+            local_docs::list_local_course_files,
+            local_docs::search_local_docs,
+            local_docs::extract_local_file_text,
+            local_docs::write_ics_file,
+            local_docs::detect_ollama_models,
             fetch_grade_overview,
             fetch_exams,
             read_portal_diagnostics,

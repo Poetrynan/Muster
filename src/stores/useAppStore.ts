@@ -8,6 +8,22 @@ import { idbStorage } from "../services/idbStorage";
 import type { AppSettings, SyncStatus, Summary, AiPriorities, AiPlan, ExamSchedule } from "../types";
 import type { Course, Resource, Assignment, Announcement, User, DownloadItem, CalendarEvent, GradeOverviewRow, UnitDashboard, UnitInfo, Schedule, Recording, CourseContact, CourseTabData, SyncOptions } from "../services/api";
 import { inferActiveSemesterKey, isCourseInSemester, parseSemester } from "../lib/courseHelpers";
+import type { WamConfig } from "../lib/wamCalculator";
+import { currentUsageMonth } from "../lib/aiPresets";
+import { estimateTokens } from "../services/localAiTools";
+
+export interface AiUsageBucket {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface AiUsageStats {
+  totalCalls: number;
+  totalInputTokens: number;
+  totalOutputTokens: number;
+  monthly: Record<string, AiUsageBucket>;
+}
 
 /** First element of a quickKey is the account scope. */
 const quickOwner = (key: string): string | undefined => { try { const v = JSON.parse(key); return Array.isArray(v) ? v[0] : undefined; } catch { return undefined; } };
@@ -102,6 +118,12 @@ interface AppState {
     plans: Record<number, AiPlan>;
     prioritiesRunning: boolean;
   };
+  wamConfig: WamConfig;
+  setWamConfig: (patch: Partial<WamConfig>) => void;
+  resetWamConfig: () => void;
+  aiUsage: AiUsageStats;
+  recordAiUsage: (inputText: string, outputText: string) => void;
+  resetAiUsage: () => void;
   setPriorities: (p: AiPriorities | null) => void;
   setPrioritiesRunning: (running: boolean) => void;
   setCoursePlan: (courseId: number, plan: AiPlan | null) => void;
@@ -173,6 +195,19 @@ const defaultAiInsights: AiInsightsDefault = {
   priorities: null,
   plans: {},
   prioritiesRunning: false,
+};
+
+const defaultWamConfig: WamConfig = {
+  degreeLevel: undefined,
+  overrides: {},
+  customUnits: [],
+};
+
+const defaultAiUsage: AiUsageStats = {
+  totalCalls: 0,
+  totalInputTokens: 0,
+  totalOutputTokens: 0,
+  monthly: {},
 };
 
 const defaultSettings: AppSettings = {
@@ -595,6 +630,41 @@ export const useAppStore = create<AppState>()(
       else delete plans[courseId];
       return { aiInsights: { ...state.aiInsights, plans } };
     }),
+  wamConfig: defaultWamConfig,
+  setWamConfig: (patch) =>
+    set((state) => ({
+      wamConfig: {
+        ...defaultWamConfig,
+        ...state.wamConfig,
+        ...patch,
+      },
+    })),
+  resetWamConfig: () => set({ wamConfig: defaultWamConfig }),
+  aiUsage: defaultAiUsage,
+  recordAiUsage: (inputText, outputText) =>
+    set((state) => {
+      const inTok = estimateTokens(inputText);
+      const outTok = estimateTokens(outputText);
+      const month = currentUsageMonth();
+      const prev = state.aiUsage ?? defaultAiUsage;
+      const curBucket = prev.monthly[month] ?? { calls: 0, inputTokens: 0, outputTokens: 0 };
+      return {
+        aiUsage: {
+          totalCalls: prev.totalCalls + 1,
+          totalInputTokens: prev.totalInputTokens + inTok,
+          totalOutputTokens: prev.totalOutputTokens + outTok,
+          monthly: {
+            ...prev.monthly,
+            [month]: {
+              calls: curBucket.calls + 1,
+              inputTokens: curBucket.inputTokens + inTok,
+              outputTokens: curBucket.outputTokens + outTok,
+            },
+          },
+        },
+      };
+    }),
+  resetAiUsage: () => set({ aiUsage: defaultAiUsage }),
   reset: () =>
     set((s) => ({
       sessionEpoch: s.sessionEpoch + 1,
@@ -639,6 +709,8 @@ export const useAppStore = create<AppState>()(
       examError: null,
       downloads: [],
       aiInsights: { priorities: null, plans: {}, prioritiesRunning: false },
+      wamConfig: defaultWamConfig,
+      aiUsage: defaultAiUsage,
     })),
     }),
     {
@@ -695,6 +767,8 @@ export const useAppStore = create<AppState>()(
         guideFallbacks: state.guideFallbacks,
         guideProgress: state.guideProgress,
         aiInsights: { ...state.aiInsights, prioritiesRunning: false },
+        wamConfig: state.wamConfig,
+        aiUsage: state.aiUsage,
         settings: state.settings,
       }),
       // Users on older versions don't have the newly added settings fields (e.g. accentColor) in localStorage,
@@ -733,6 +807,17 @@ export const useAppStore = create<AppState>()(
             ...defaultAiInsights,
             ...(p.aiInsights ?? {}),
             prioritiesRunning: false,
+          },
+          wamConfig: {
+            ...defaultWamConfig,
+            ...(p.wamConfig ?? {}),
+            overrides: p.wamConfig?.overrides ?? {},
+            customUnits: Array.isArray(p.wamConfig?.customUnits) ? p.wamConfig.customUnits : [],
+          },
+          aiUsage: {
+            ...defaultAiUsage,
+            ...(p.aiUsage ?? {}),
+            monthly: p.aiUsage?.monthly ?? {},
           },
         };
       },

@@ -2,10 +2,19 @@ import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Dashboard } from "./pages/Dashboard";
 import { LoginPage } from "./pages/LoginPage";
+import { LiquidBackdrop } from "./components/LiquidBackdrop";
 import { useAppStore } from "./stores/useAppStore";
 import { ToastHost } from "./components/ui/toast";
-import { loadSavedSession, onSessionExpired } from "./services/api";
+import { loadSavedSession, onSessionExpired, registerAiUsageReporter } from "./services/api";
 import { ACCENT_COLORS } from "./types";
+
+function resolveTheme(mode: "light" | "dark" | "system"): "light" | "dark" {
+  if (mode === "dark" || mode === "light") return mode;
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return "light";
+}
 
 function App() {
   const { isLoggedIn, settings, setLoggedIn, setUser, reset } = useAppStore();
@@ -13,54 +22,66 @@ function App() {
   // Rendering LoginPage before loadSavedSession() resolves made an already-signed-in
   // user see a flash of the landing page on every launch.
   const [sessionChecked, setSessionChecked] = useState(false);
+  const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">(() =>
+    resolveTheme(settings.darkMode)
+  );
 
-  // Apply theme to document
   useEffect(() => {
-    const root = document.documentElement;
-    
-    if (settings.darkMode === "dark") {
-      root.classList.add("dark");
-    } else if (settings.darkMode === "light") {
-      root.classList.remove("dark");
-    } else {
-      // System preference
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (prefersDark) {
-        root.classList.add("dark");
-      } else {
-        root.classList.remove("dark");
-      }
+    registerAiUsageReporter((inputText, outputText) => {
+      useAppStore.getState().recordAiUsage(inputText, outputText);
+    });
+    return () => registerAiUsageReporter(null);
+  }, []);
+
+  // Keep effectiveTheme synchronized with user preference and OS system theme changes.
+  useEffect(() => {
+    const sync = () => setEffectiveTheme(resolveTheme(settings.darkMode));
+    sync();
+    if (settings.darkMode !== "system" || typeof window === "undefined" || !window.matchMedia) {
+      return;
     }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, [settings.darkMode]);
 
-  // Apply the accent color: overrides the --color-primary family defined in @theme in index.css.
-  // In dark mode use the light variant as the primary color (better contrast on dark backgrounds), in light mode use base.
-  //
-  // --color-accent must be overridden too: the Button ghost / outline variants use
-  // `hover:bg-accent hover:text-accent-foreground` on hover, and --color-accent defaults to
-  // amber orange. Without changing it, a user who picks a purple accent still gets an orange hover on the "Back" button.
+  // Apply both `.dark` (Muster CSS / Tailwind) and `data-theme` (Glisse) + accent `--lg-*` tokens.
   useEffect(() => {
     const root = document.documentElement;
+    const isDark = effectiveTheme === "dark";
+    root.classList.toggle("dark", isDark);
+    root.setAttribute("data-theme", effectiveTheme);
+    // Refraction is the dominant glass cost in Chromium/WebView2. Keep glass
+    // frosted, tinted and rim-lit, but never bend the pixels behind it.
+    root.setAttribute("data-glisse-refraction", "off");
+
     const accent = ACCENT_COLORS[settings.accentColor] ?? ACCENT_COLORS.blue;
-    const isDark = root.classList.contains("dark");
 
     root.style.setProperty("--color-primary", isDark ? accent.light : accent.base);
     root.style.setProperty("--color-primary-hover", isDark ? accent.base : accent.hover);
     root.style.setProperty("--color-primary-light", accent.light);
-    root.style.setProperty("--color-primary-foreground", isDark ? "#000000" : "#FFFFFF");
+    root.style.setProperty("--color-primary-foreground", isDark ? "#0b1120" : "#FFFFFF");
     root.style.setProperty("--color-ring", isDark ? accent.light : accent.base);
 
-    // The "highlight surface" used on hover: light mode uses a light tint + dark text, dark mode the reverse
-    root.style.setProperty("--color-accent", isDark ? accent.hover : accent.light);
-    root.style.setProperty("--color-accent-foreground", isDark ? "#FFFFFF" : accent.hover);
-  }, [settings.accentColor, settings.darkMode]);
+    // Keep accent surface crisp and high-contrast for badges, indicators, and buttons.
+    root.style.setProperty("--color-accent", isDark ? accent.light : accent.base);
+    root.style.setProperty("--color-accent-foreground", isDark ? "#0b1120" : "#FFFFFF");
 
-  // P0-2: window + boot screen wrap-up — after React paints its first frame:
-  //   1) show() the native window (tauri.conf.json already sets visible:true, this is a safety net)
-  //   2) setFocus() to bring the window to the front — otherwise, if another window (e.g. File Explorer)
-  //      is already in the foreground at startup, our window shows up behind it and gets partly covered
-  //   3) notify the backend that the first frame is ready, cancelling the fallback timer in lib.rs
-  //   4) call window.__bootDone() (defined in index.html) so the boot progress bar runs to 100% before fading out
+    // Glisse Liquid Glass custom properties
+    root.style.setProperty("--lg-fill", isDark ? accent.light : accent.base);
+    root.style.setProperty("--lg-on", isDark ? accent.light : accent.base);
+    root.style.setProperty(
+      "--lg-sidebar-selection",
+      `color-mix(in srgb, ${accent.base} ${isDark ? "28%" : "18%"}, transparent)`
+    );
+    root.style.setProperty("--lg-corner-shape", "squircle");
+    root.style.setProperty("--lg-sidebar-width", "256px");
+  }, [settings.accentColor, effectiveTheme]);
+
+  // P0-2: native window is shown on the very first frame — the user must see an
+  // immediate response. Boot-screen removal is deliberately NOT done here: doing
+  // it on first paint uncovered an empty placeholder div after MIN_SHOW while
+  // loadSavedSession() was still running, producing a long white screen.
   useEffect(() => {
     let cancelled = false;
     const mark = (window as unknown as { __bootMark?: (s: string, d?: string) => void }).__bootMark;
@@ -72,10 +93,21 @@ function App() {
       win.show().catch(() => {});
       win.setFocus().catch(() => {});
       win.emit("app-ready").catch(() => {});
-      (window as unknown as { __bootDone?: () => void }).__bootDone?.();
     });
     return () => { cancelled = true; };
   }, []);
+
+  // Fade the boot screen only once the saved session has resolved, so the real
+  // Dashboard (or LoginPage) is already committed underneath it.
+  useEffect(() => {
+    if (!sessionChecked) return;
+    const mark = (window as unknown as { __bootMark?: (s: string, d?: string) => void }).__bootMark;
+    const raf = requestAnimationFrame(() => {
+      mark?.("boot-done", "session checked, real app mounted, hiding boot screen");
+      (window as unknown as { __bootDone?: () => void }).__bootDone?.();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [sessionChecked]);
 
   // Check for saved session silently in background without blocking UI
   useEffect(() => {
@@ -118,10 +150,15 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {isLoggedIn ? <Dashboard /> : <LoginPage />}
-      {/* Global toast host: showToast() from anywhere */}
-      <ToastHost />
+    <div className="relative min-h-screen text-foreground">
+      {isLoggedIn && (
+        <LiquidBackdrop theme={effectiveTheme} accentColor={settings.accentColor} />
+      )}
+      <div className="relative z-10 min-h-screen">
+        {isLoggedIn ? <Dashboard /> : <LoginPage />}
+        {/* Global toast host: showToast() from anywhere */}
+        <ToastHost />
+      </div>
     </div>
   );
 }

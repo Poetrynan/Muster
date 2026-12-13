@@ -21,6 +21,19 @@ export function allocateStudentUrl(now: Date): string {
   return `https://my-timetable.monash.edu/${now.getFullYear() % 2 === 0 ? "even" : "odd"}/student`;
 }
 
+/**
+ * Build the year-aware Monash Handbook URL for a standard unit code (e.g. "FIT5201").
+ * Returns null if no 3-letter + 4-digit Monash unit code can be found.
+ */
+export function monashHandbookUnitUrl(courseCodeOrName?: string | null, year?: number | null): string | null {
+  if (!courseCodeOrName) return null;
+  const match = courseCodeOrName.match(/\b([A-Z]{3}\d{4})\b/i);
+  if (!match) return null;
+  const code = match[1].toUpperCase();
+  const resolvedYear = year && Number.isFinite(year) ? Math.trunc(year) : new Date().getFullYear();
+  return `https://handbook.monash.edu/${resolvedYear}/units/${code}?year=${resolvedYear}`;
+}
+
 /** https link on a Monash host: these open in the in-app window that shares the login. */
 export function opensInApp(url: string): boolean {
   try {
