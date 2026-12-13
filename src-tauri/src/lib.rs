@@ -713,6 +713,17 @@ async fn start_sso_login_webview_inner(
     const LOGIN_URL: &str = "https://learning.monash.edu/login/index.php";
     const WINDOW_LABEL: &str = "sso-login";
 
+    // Report each real backend stage to the login page so the progress bar
+    // reflects what is actually happening (the SSO window itself is hidden
+    // after opening, so without this the user only sees a frozen spinner).
+    let progress_handle = app_handle.clone();
+    let auth_progress = move |stage: &str, done: usize| {
+        let _ = progress_handle.emit("auth-progress", serde_json::json!({
+            "stage": stage, "done": done, "total": 5usize
+        }));
+    };
+    auth_progress("opening", 1);
+
     // If a stale login window is still around (e.g. previous attempt was
     // abandoned), close it before opening a fresh one.
     if let Some(existing) = app_handle.get_webview_window(WINDOW_LABEL) {
@@ -789,6 +800,7 @@ async fn start_sso_login_webview_inner(
             return Err(error);
         }
     };
+    auth_progress("portalReady", 2);
     if webview_window.navigate(LOGIN_URL.parse().unwrap()).is_err() {
         let _ = webview_window.close();
         return Err("PORTAL_WEBVIEW_ERROR".into());
@@ -815,6 +827,7 @@ async fn start_sso_login_webview_inner(
         }
     };
 
+    auth_progress("signedIn", 3);
     // Give the WebView a beat to commit the final redirect's cookies before we
     // read them from the cookie manager.
     tokio::time::sleep(std::time::Duration::from_millis(800)).await;
@@ -855,6 +868,7 @@ async fn start_sso_login_webview_inner(
     }
 
     println!("SSO WebView login: extracted {} cookies", cookies.len());
+    auth_progress("session", 4);
 
     // Hand the WebView cookies (incl. HttpOnly MoodleSession) to reqwest.
     let response = state.auth.login_with_cookies(cookies).await?;
@@ -878,6 +892,7 @@ async fn start_sso_login_webview_inner(
         *state.pending_exam_result.lock().await = Some((account.into(), portal_capture.exams.map(Some)));
     }
     let _ = webview_window.close();
+    auth_progress("done", 5);
 
     Ok(response)
 }

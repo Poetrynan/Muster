@@ -5,7 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { useAppStore } from "../stores/useAppStore";
 import { useTranslation } from "../i18n/useTranslation";
 import { LanguageSelect } from "../components/LanguageSelect";
-import { startSSOLoginWebView } from "../services/api";
+import { startSSOLoginWebView, onAuthProgress, type AuthProgress } from "../services/api";
 import appIcon from "../assets/app-icon.png";
 
 /**
@@ -37,6 +37,7 @@ export function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [appVersion, setAppVersion] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [authProgress, setAuthProgress] = useState<AuthProgress | null>(null);
   const { completeLogin, reauthReason } = useAppStore();
   const { t, lang } = useTranslation();
 
@@ -53,6 +54,14 @@ export function LoginPage() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Real backend stage progress during SSO sign-in. The popup closes quickly,
+  // so this is the only visible feedback that work is still happening.
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    onAuthProgress((p) => setAuthProgress(p)).then((fn) => { unlisten = fn; }).catch(() => {});
+    return () => { unlisten?.(); };
   }, []);
 
   const handleLoginResponse = (response: {
@@ -78,6 +87,7 @@ export function LoginPage() {
   const handleSSOLogin = async () => {
     setIsLoading(true);
     setError(null);
+    setAuthProgress({ stage: "opening", done: 1, total: 5 });
     try {
       const response = await startSSOLoginWebView();
       handleLoginResponse(response);
@@ -116,6 +126,7 @@ export function LoginPage() {
       footNote: "非 Monash 官方出品，与 Monash University 无关联",
       errorTitle: "登录错误",
       signingIn: "正在打开登录页面…",
+      authStages: ["打开登录窗口", "连接学生门户", "等待学校验证", "读取账户信息", "准备课程数据"],
     },
     en: {
       tagline: "A course companion for Monash students",
@@ -136,6 +147,7 @@ export function LoginPage() {
       footNote: "Not a Monash product, not affiliated with Monash University",
       errorTitle: "Sign-in error",
       signingIn: "Opening sign-in page…",
+      authStages: ["Opening sign-in window", "Connecting to student portal", "Waiting for university sign-in", "Reading your account", "Preparing course data"],
     },
     ja: {
       tagline: "Monash 学生のためのコースアシスタント",
@@ -156,6 +168,7 @@ export function LoginPage() {
       footNote: "Monash 公式製品ではなく、Monash University とは無関係です",
       errorTitle: "ログインエラー",
       signingIn: "ログインページを開いています…",
+      authStages: ["サインイン画面を開く", "学生ポータルに接続", "大学の認証を待機", "アカウント情報を読み込み", "コースデータを準備"],
     },
     ko: {
       tagline: "Monash 학생을 위한 코스 도우미",
@@ -176,6 +189,7 @@ export function LoginPage() {
       footNote: "Monash 공식 제품이 아니며 Monash University와 무관합니다",
       errorTitle: "로그인 오류",
       signingIn: "로그인 페이지를 여는 중…",
+      authStages: ["로그인 창 열기", "학생 포털 연결", "학교 인증 대기", "계정 정보 읽기", "강좌 데이터 준비"],
     },
   } as const;
 
@@ -313,6 +327,22 @@ export function LoginPage() {
             >
               {isLoading ? (t("login.signingIn") || copy.signingIn) : copy.signIn}
             </GlisseButton>
+            {isLoading && (
+              <div role="status" aria-live="polite" className="rounded-xl glass-surface p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-foreground">
+                    {copy.authStages[Math.min(Math.max((authProgress?.done ?? 1) - 1, 0), 4)]}
+                  </span>
+                  <span className="tabular-nums text-muted-foreground">{authProgress?.done ?? 1}/5</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+                    style={{ width: `${Math.round(((authProgress?.done ?? 1) / 5) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
             <p className="text-xs leading-relaxed text-muted-foreground">{copy.securityNote}</p>
           </div>
         </Glass>

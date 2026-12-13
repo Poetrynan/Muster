@@ -466,9 +466,9 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
               <GlisseButton icon={<ArrowLeft />} onClick={onBack}>
                 {t("common.back")}
               </GlisseButton>
-              <div className="px-1">
+              <div className="px-1 pb-5">
                 <h2 className="font-bold text-lg">{t("assignments.title")}</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">{t("assignments.subtitle")}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t("assignments.subtitle")}</p>
               </div>
             </div>
           </SidebarHeader>

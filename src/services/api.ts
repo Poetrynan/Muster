@@ -892,6 +892,18 @@ export async function testAiConnection(apiKey: string, apiUrl: string, model: st
 }
 
 /// Listen for real-time sync progress events emitted by the backend during fetch_all_data
+export interface AuthProgress {
+  stage: "opening" | "portalReady" | "signedIn" | "session" | "done";
+  done: number;
+  total: number;
+}
+
+/** Real backend stage progress during SSO sign-in (emitted by start_sso_login_webview). */
+export async function onAuthProgress(cb: (p: AuthProgress) => void): Promise<UnlistenFn> {
+  if (!isTauri) return () => {};
+  return tauriListen<AuthProgress>("auth-progress", (e) => cb(e.payload));
+}
+
 export async function onSyncProgress(cb: (p: SyncProgress) => void): Promise<UnlistenFn> {
   if (isTauri) {
     return tauriListen<SyncProgress>("sync-progress", (e) => cb(e.payload));

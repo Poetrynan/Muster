@@ -2447,7 +2447,9 @@ export function Dashboard() {
 
               {loadError && (
                 <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-                  {loadError}{" "}
+                  {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
+                    ? t("dashboard.courseNetworkError")
+                    : loadError}{" "}
                   <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
                     {t("feedback.reportThis")}
                   </button>
@@ -2671,7 +2673,9 @@ export function Dashboard() {
 
               {loadError && (
                 <div className="mb-4 p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive">
-                  {loadError}{" "}
+                  {/decoding response body|Failed to read courses page|PORTAL_NETWORK/i.test(loadError)
+                    ? t("dashboard.courseNetworkError")
+                    : loadError}{" "}
                   <button type="button" className="underline underline-offset-2 font-medium hover:opacity-80" onClick={() => reportProblem(`Course loading: ${loadError}`)}>
                     {t("feedback.reportThis")}
                   </button>
