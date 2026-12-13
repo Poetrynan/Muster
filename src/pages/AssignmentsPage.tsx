@@ -467,13 +467,16 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
                 {t("common.back")}
               </GlisseButton>
               <div className="px-1 pb-5">
-                <h2 className="font-bold text-lg">{t("assignments.title")}</h2>
-                <p className="text-xs text-muted-foreground mt-1">{t("assignments.subtitle")}</p>
+                <h2 className="text-lg font-bold leading-tight">{t("assignments.title")}</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{t("assignments.subtitle")}</p>
               </div>
             </div>
           </SidebarHeader>
 
-          <ScrollArea bar={112} foot={120}>
+          {/* No bar={...}: with a bar Glisse pins the header absolutely over the
+              list, so the first row slides under a 112px frosted strip and the
+              title looks boxed-in. In normal flow the header sits above the list. */}
+          <ScrollArea foot={120}>
             <SidebarContent>
               <div className="px-3 space-y-3">
                 <Card>
@@ -548,6 +551,13 @@ export function AssignmentsPage({ onBack }: AssignmentsPageProps) {
         {/* Main content area */}
         <SidebarInset className="relative flex flex-col h-screen overflow-hidden bg-transparent">
           <main className="relative flex-1 flex flex-col overflow-hidden">
+            {/* Content fades out as it scrolls up behind the floating toolbar,
+                so rows never collide visually with the title. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 z-[15] h-[68px]"
+              style={{ background: "linear-gradient(to bottom, color-mix(in srgb, var(--color-background) 92%, transparent) 40%, transparent)" }}
+            />
             <div
               className="pointer-events-none"
               style={{ position: "absolute", inset: "12px 16px auto", zIndex: 20 }}
