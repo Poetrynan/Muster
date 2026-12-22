@@ -83,6 +83,12 @@ Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monas
 精选 **18 个 Monash 高频校园网站**——学生门户、WES、Allocate+、Ed、eAssessments、Special Consideration（特批延期）、缴费页面、马来西亚校区服务台、图书馆与社团等，分五大类展示并附带中文/四语简明说明，搜索即达、一键打开。
 > 举个例子：点击「Special Consideration」卡片右上角说明图标，立即看懂病假延期与期末缓考的申请条件和流程。
 
+### 🤖 本地 MCP 桥接：让 AI Agent 直接操纵 Muster
+内置本地 **MCP（Model Context Protocol）** 服务器（`Muster --mcp`），Claude Desktop、Claude Code、Codex CLI、Cursor、Gemini CLI、VS Code/Copilot、Windsurf、Cline、Zed、Goose、Continue、OpenCode、Amp、Antigravity、Cherry Studio、**Pi Agent**、Qwen Code 等 AI Agent 均可读取你已同步的 Moodle 数据，并在你确认后让 Muster 下载课程资料；**设置 → AI Agent** 可为每个客户端生成对应配置。工具覆盖总览、截止日期、考核与 rubric、公告、成绩、考试、课表、单元信息、已下载课件检索/读取，以及**受控下载**：`download_materials` 默认只做 dry-run 列出文件，必须显式 `confirm=true` 才会下载；文件进入常规 `<课程代码>/Week N/` 目录，已存在的自动跳过。
+> 举个例子：「把 FIT1045 第 3 周所有 PDF 下载下来，再找出哪一页讲了 IAM roles」——Agent 先列清单，你确认后 Muster 下载，Agent 再读取命中页回答。
+
+配置见 [AGENT-MCP.md](AGENT-MCP.md)。
+
 ### 🔄 应用内静默更新与 🔒 隐私优先
 启动时自动检查 GitHub Releases 新版本，后台安全下载并一键无缝更新。所有数据仅保存在本机：登录认证直连 Monash Okta SSO（默认后台静默执行并展示实时进度，仅在需要输入密码或 MFA 时弹出官方页面），绝不保存明文密码，会话凭据由操作系统凭据库加密保护。
 > 举个例子：卸载应用后，没有任何你的数据残留在任何服务器上。

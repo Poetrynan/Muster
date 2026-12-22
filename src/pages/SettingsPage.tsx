@@ -27,6 +27,7 @@ import {
   Wifi,
   Cpu,
   RotateCcw,
+  Bot,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -52,6 +53,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../co
 import { Input } from "../components/ui/input";
 import { Dialog } from "../components/ui/dialog";
 import { FeedbackPanel } from "../components/FeedbackPanel";
+import { AgentConnectPanel } from "../components/AgentConnectPanel";
 import { useAppStore } from "../stores/useAppStore";
 import { startBackgroundSync, isSyncCancelled } from "../services/backgroundSync";
 import { useTranslation } from "../i18n/useTranslation";
@@ -73,7 +75,7 @@ interface SettingsPageProps {
   initialSection?: string;
 }
 
-type SettingsSection = "account" | "appearance" | "notifications" | "ai" | "sync" | "feedback" | "about";
+type SettingsSection = "account" | "appearance" | "notifications" | "ai" | "agent" | "sync" | "feedback" | "about";
 
 // label uses an i18n key and is resolved with t() at render time, so language switches take effect immediately
 const sidebarItems: { icon: typeof User; labelKey: TranslationKey; key: SettingsSection }[] = [
@@ -81,6 +83,7 @@ const sidebarItems: { icon: typeof User; labelKey: TranslationKey; key: Settings
   { icon: Palette, labelKey: "settings.nav.appearance", key: "appearance" },
   { icon: Bell, labelKey: "settings.nav.notifications", key: "notifications" },
   { icon: Key, labelKey: "settings.nav.ai", key: "ai" },
+  { icon: Bot, labelKey: "settings.nav.agent", key: "agent" },
   { icon: Wifi, labelKey: "settings.nav.sync", key: "sync" },
   { icon: MessageSquarePlus, labelKey: "settings.nav.feedback", key: "feedback" },
   { icon: BookOpen, labelKey: "settings.nav.about", key: "about" },
@@ -1107,6 +1110,9 @@ export function SettingsPage({ onBack, initialSection }: SettingsPageProps) {
           </div>
         );
       }
+
+      case "agent":
+        return <AgentConnectPanel />;
 
       case "sync":
         return (

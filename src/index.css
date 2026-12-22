@@ -357,6 +357,13 @@ input:-webkit-autofill:active {
   --lg-tab-width: 104px;
 }
 
+/* Brand marks that are dark artwork (black-on-transparent) invert on Muster's dark theme.
+   Keyed off the app's own `.dark` class rather than the OS media query, like the rest of
+   the theme. */
+.dark .agent-logo-invert {
+  filter: invert(1);
+}
+
 /* WAM table header: follow the app's own .dark class, not the OS
    prefers-color-scheme, so a light-themed app never gets a dark slab. */
 .wam-table-head { background-color: #f4f7fc; }

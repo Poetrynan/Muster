@@ -83,6 +83,12 @@ Announcements are auto-classified (assignment / quiz / exam / material / grade),
 A curated directory of **18 essential Monash websites** — the Student Portal, WES, Allocate+, Ed, eAssessments, Special Consideration, fees and payment pages, Malaysia campus helpdesks, libraries and student societies — grouped into five categories with real site icons. Search across all of them, read a plain-language explainer for each site, and open any of them with one click. Fully localised in English, 简体中文, 日本語 and 한국어.
 > For example: the info icon on the "Special Consideration" card explains exactly when and how to apply for an extension or a deferred exam — in your language.
 
+### 🤖 Local MCP Bridge for AI Agents
+Muster ships a built-in **MCP (Model Context Protocol)** server (`Muster --mcp`) so AI agents such as Claude Desktop, Claude Code, Codex CLI, Cursor, Gemini CLI, VS Code/Copilot, Windsurf, Cline, Zed, Goose, Continue, OpenCode, Amp, Antigravity, Cherry Studio, **Pi Agent** and Qwen Code can read your synced Moodle data and download course materials on your behalf. Settings → **AI Agents** generates the right config for each client. Tools cover overview, deadlines, assessments with rubrics, announcements, grades, exams, timetable, unit info, downloaded-material search/read, plus **controlled downloads**: `download_materials` dry-runs by default and only fetches files after an explicit `confirm=true`; files land in the normal `<CourseCode>/Week N/` folders with existing files skipped.
+> For example: "Download every PDF for FIT1045 week 3, then find which slide mentions IAM roles" — the agent lists the matches, you confirm, Muster downloads them, and the agent reads the page that answers the question.
+
+See [AGENT-MCP.md](AGENT-MCP.md) for setup.
+
 ### 🔄 In-App Auto Updater & 🔒 Privacy-First
 Muster automatically checks for new GitHub Releases on startup and installs updates seamlessly in one click. All data stays strictly on your machine: authentication goes directly through Monash Okta SSO (silently in the background with a real-time progress bar, prompting only when Monash asks for your password or MFA) — no plain-text password is ever stored, and session cookies live in your OS credential store.
 > For example: uninstall the app and nothing of yours is left on any server.
