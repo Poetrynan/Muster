@@ -6,6 +6,8 @@
 pub mod moodle;
 mod academic_calendar;
 mod local_docs;
+pub mod agent_bridge;
+pub mod mcp;
 mod panopto;
 mod student_portal;
 mod student_portal_session;
@@ -1289,6 +1291,12 @@ pub fn run() {
     // Boot timing origin: anchored the moment the process enters run(), the shared zero point for all boot logs.
     let _ = BOOT_INSTANT.set(std::time::Instant::now());
     boot_log("rust", "run() entered, building tauri app");
+    if agent_bridge::args_request_sync(std::env::args()) {
+        agent_bridge::mark_sync_requested();
+    }
+    if let Some(plan) = agent_bridge::args_download_plan(std::env::args()) {
+        agent_bridge::mark_download_requested(plan);
+    }
 
     tauri::Builder::default()
         // MUST be the first plugin (per tauri-plugin-single-instance docs):
@@ -1297,8 +1305,22 @@ pub fn run() {
         // double-click (and every NSIS-installer relaunch during an update)
         // spawned a fully parallel instance. Incident report: 20+ cascading
         // windows froze a user's PC (see v0.2.9 release notes).
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             use tauri::Manager;
+            // `Muster --sync-now` / `--download-plan` (sent by the MCP bridge): let the
+            // running instance handle the request without stealing focus.
+            if agent_bridge::args_request_sync(&args) {
+                boot_log("rust", "single-instance callback: sync requested by agent bridge");
+                agent_bridge::mark_sync_requested();
+                let _ = app.emit(agent_bridge::SYNC_REQUEST_EVENT, ());
+                return;
+            }
+            if let Some(plan) = agent_bridge::args_download_plan(&args) {
+                boot_log("rust", "single-instance callback: download requested by agent bridge");
+                agent_bridge::mark_download_requested(plan);
+                let _ = app.emit(agent_bridge::DOWNLOAD_REQUEST_EVENT, ());
+                return;
+            }
             boot_log("rust", "single-instance callback: focusing existing window");
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.show();
@@ -1471,6 +1493,12 @@ pub fn run() {
             fetch_course_gradebook,
             fetch_course_unit_dashboard,
             academic_calendar::fetch_academic_calendar,
+            agent_bridge::write_agent_snapshot,
+            agent_bridge::take_agent_sync_request,
+            agent_bridge::take_agent_download_request,
+            agent_bridge::write_agent_download_status,
+            agent_bridge::get_agent_executable_path,
+            agent_bridge::read_agent_download_plan,
             local_docs::list_local_course_files,
             local_docs::search_local_docs,
             local_docs::extract_local_file_text,

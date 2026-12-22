@@ -82,6 +82,7 @@ import { GradeEmptyIllustration } from "../components/ui/grade-empty-illustratio
 import { Skeleton } from "../components/ui/skeleton";
 import { useAppStore } from "../stores/useAppStore";
 import { startBackgroundSync, isSyncCancelled } from "../services/backgroundSync";
+import { onAgentSyncRequest } from "../services/agentBridge";
 import { StudyGuideOverview } from '../components/StudyGuideOverview';
 import { checkForAppUpdates, getCurrentAppVersion, installUpdateInAppWithRetry, relaunchApp, type ReleaseInfo } from "../services/updater";
 import { DownloadCenter } from "../components/DownloadCenter";
@@ -1192,6 +1193,9 @@ export function Dashboard() {
   useEffect(() => {
     syncAllDataRef.current = syncAllData;
   });
+  // An MCP client asked for fresh data (`Muster --sync-now`): run the normal background
+  // sync. syncAllData already ignores the request while a sync is running.
+  useEffect(() => onAgentSyncRequest(() => void syncAllDataRef.current()), []);
   useEffect(() => {
     if (!isLoggedIn) return;
     // A sync may already be in flight (launch auto-sync via the mount effect, or a manual sync):

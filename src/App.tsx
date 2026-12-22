@@ -8,6 +8,7 @@ import { ToastHost } from "./components/ui/toast";
 import { loadSavedSession, onSessionExpired, onSessionUserUpdated, registerAiUsageReporter } from "./services/api";
 import { refreshExamSchedule } from "./services/examSchedule";
 import { ACCENT_COLORS } from "./types";
+import { startAgentBridge, onAgentDownloadRequest } from "./services/agentBridge";
 
 function resolveTheme(mode: "light" | "dark" | "system"): "light" | "dark" {
   if (mode === "dark" || mode === "light") return mode;
@@ -26,6 +27,11 @@ function App() {
   const [effectiveTheme, setEffectiveTheme] = useState<"light" | "dark">(() =>
     resolveTheme(settings.darkMode)
   );
+
+  // Mirror synced data into the snapshot read by `Muster --mcp` (external agents), and
+  // run download plans requested by the MCP server.
+  useEffect(() => startAgentBridge(), []);
+  useEffect(() => onAgentDownloadRequest(), []);
 
   useEffect(() => {
     registerAiUsageReporter((inputText, outputText) => {

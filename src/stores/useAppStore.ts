@@ -40,7 +40,7 @@ export interface AiUsageStats {
 /** First element of a quickKey is the account scope. */
 const quickOwner = (key: string): string | undefined => { try { const v = JSON.parse(key); return Array.isArray(v) ? v[0] : undefined; } catch { return undefined; } };
 
-interface AppState {
+export interface AppState {
   // User state
   user: User | null;
   isLoggedIn: boolean;
