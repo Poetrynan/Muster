@@ -54,7 +54,7 @@ Your official exam schedule comes straight from the Monash Student Portal — da
 <p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster grade breakdown with P/C/D/HD target switcher, interactive What-If slider, projected band and Handbook link" width="840"></p>
 
 ### 🎬 Panopto 5-Minute Lecture Catch-Up & AI Study Cockpit
-Missed a 2-hour lecture? Muster fetches Panopto captions silently in the background (with manual `.srt` / `.vtt` upload fallback), automatically pairs them with your downloaded slides for that week, and streams a structured **5-minute catch-up brief** complete with clickable **`[MM:SS]` Panopto timestamp jump chips**. The AI Study Cockpit also includes **Weekly Action Cards**, **Rubric Pre-Check**, **Exam Cram** cheat-sheets, cited slide Q&A, one-click provider presets + **local Ollama** auto-detection, and local token/cost tracking.
+Missed a 2-hour lecture? Muster fetches Panopto captions silently in the background (with manual `.srt` / `.vtt` upload fallback), automatically pairs them with your downloaded slides for that week, and streams a structured **5-minute catch-up brief** complete with clickable **`[MM:SS]` Panopto timestamp jump chips**. The AI Study Cockpit also includes **Weekly Action Cards**, **Rubric Pre-Check**, **Exam Cram** cheat-sheets, a quick-action panel (weekly plan, notice digest, assessment breakdown, marker-feedback follow-up), one-click provider presets + **local Ollama** auto-detection, and local token/cost tracking.
 > For example: click `[38:05] Secrets Trap` in the catch-up summary to jump straight to that exact moment in Panopto.
 
 <p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5-Minute Lecture Catch-Up dialog with clickable timestamp jumps and linked local slides" width="840"></p>
@@ -62,7 +62,7 @@ Missed a 2-hour lecture? Muster fetches Panopto captions silently in the backgro
 <p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI Assistant with weekly to-dos, rubric self-check and 6 quick study actions" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K Local Slide Search & Download Manager
-Batch-download or single-download course materials (PDFs, slides, folders) neatly sorted into `<CourseCode>/Week N/<file>` subfolders with live progress rings, speed indicators, deduplicated fast skips (`skipExisting`), and one-click folder reveal. Once saved, press **`Cmd/Ctrl+K`** anywhere to run instant, offline **full-text search across downloaded PDF, PPTX, DOCX and TXT slides**.
+Batch-download or single-download course materials (PDFs, slides, folders) neatly sorted into `<CourseCode>/Week N/<file>` subfolders with live progress rings, speed indicators, deduplicated fast skips (`skipExisting`), and one-click folder reveal. Once saved, press **`Cmd/Ctrl+K`** in the dashboard toolbar to run instant, offline **full-text search across downloaded PDF, PPTX, DOCX, TXT, Markdown, CSV and IPYNB files**.
 > For example: hit `Ctrl+K`, type `IAM role`, and jump straight to the exact local lecture slide matching that term — even without Wi-Fi.
 
 <p align="center"><img src="assets/preview/downloads.svg" alt="Muster download manager and Ctrl+K local slide search with Week N folders and live progress" width="680"></p>
@@ -80,7 +80,7 @@ Announcements are auto-classified (assignment / quiz / exam / material / grade),
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster notification centre with auto-classified announcements" width="840"></p>
 
 ### 🧭 Campus Links Directory
-A curated directory of **19 essential Monash websites** — the Student Portal, WES, Allocate+, Ed, eAssessments, Special Consideration, fees and payment pages, Malaysia campus helpdesks, libraries and student societies — grouped into five categories with real site icons. Search across all of them, read a plain-language explainer for each site, and open any of them with one click. Fully localised in English, 简体中文, 日本語 and 한국어.
+A curated directory of **18 essential Monash websites** — the Student Portal, WES, Allocate+, Ed, eAssessments, Special Consideration, fees and payment pages, Malaysia campus helpdesks, libraries and student societies — grouped into five categories with real site icons. Search across all of them, read a plain-language explainer for each site, and open any of them with one click. Fully localised in English, 简体中文, 日本語 and 한국어.
 > For example: the info icon on the "Special Consideration" card explains exactly when and how to apply for an extension or a deferred exam — in your language.
 
 ### 🔄 In-App Auto Updater & 🔒 Privacy-First

@@ -54,7 +54,7 @@ Monash 学生ポータルから自動同期する専用の **時間割** ビュ�
 <p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成績内訳：P/C/D/HD 目標切替・What-If スライダー・Handbook リンク" width="840"></p>
 
 ### 🎬 Panopto 5 分録画キャッチアップ＆AI 学習コックピット
-2 時間の講義録画をすべて見返す時間がないときも、Muster がバックグラウンドで Panopto 字幕を自動取得（`.srt` / `.vtt` 手動読み込みフォールバック対応）し、該当週のローカルスライドと組み合わせて **`[MM:SS]` クリックジャンプ付き 5 分要約**を生成します。さらに **週間アクションカード**、**ルーブリック事前チェック**、**試験直前まとめ（Exam Cram）**、出典付き Q&A、主要 AI プリセット＋**ローカル Ollama 自動検出**、ローカル使用量トラッカーを備えています。
+2 時間の講義録画をすべて見返す時間がないときも、Muster がバックグラウンドで Panopto 字幕を自動取得（`.srt` / `.vtt` 手動読み込みフォールバック対応）し、該当週のローカルスライドと組み合わせて **`[MM:SS]` クリックジャンプ付き 5 分要約**を生成します。さらに **週間アクションカード**、**ルーブリック事前チェック**、**試験直前まとめ（Exam Cram）**、クイックアクションパネル（週間プラン・お知らせ要点・課題分解・フィードバック振り返り）、主要 AI プリセット＋**ローカル Ollama 自動検出**、ローカル使用量トラッカーを備えています。
 > 例：要約内の `[38:05] Secrets Trap` をクリックすると、Panopto の該当箇所から直接再生できます。
 
 <p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5 分録画キャッチアップ：タイムスタンプジャンプとローカルスライド連携" width="840"></p>
@@ -62,7 +62,7 @@ Monash 学生ポータルから自動同期する専用の **時間割** ビュ�
 <p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI アシスタント：今週の To-Do・ルーブリック自己チェック・6 つのクイックアクション" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K ローカルスライド全文検索＆ダウンロードマネージャー
-講義資料（PDF / スライド / フォルダ）を `<コースコード>/Week N/<ファイル>` へ自動整理してダウンロード（進捗リング・速度表示・重複スキップ `skipExisting` 対応）。保存後は **`Cmd/Ctrl+K`** でローカルの **PDF / PPTX / DOCX / TXT** 本文をオフライン高速検索できます。
+講義資料（PDF / スライド / フォルダ）を `<コースコード>/Week N/<ファイル>` へ自動整理してダウンロード（進捗リング・速度表示・重複スキップ `skipExisting` 対応）。保存後はダッシュボードのツールバーで **`Cmd/Ctrl+K`** を押すと、ローカルの **PDF / PPTX / DOCX / TXT / Markdown / CSV / IPYNB** 本文をオフライン高速検索できます。
 > 例：`Ctrl+K` で `IAM role` と入力するだけで、Wi-Fi なしでも該当スライドを即座に見つけられます。
 
 <p align="center"><img src="assets/preview/downloads.svg" alt="Muster ダウンロードマネージャー＆Ctrl+K ローカルスライド検索" width="680"></p>
@@ -80,7 +80,7 @@ Monash 学生ポータルから自動同期する専用の **時間割** ビュ�
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster 通知センター：お知らせを自動分類しコース別に整理" width="840"></p>
 
 ### 🧭 キャンパスリンク集
-学生ポータル、WES、Allocate+、Ed、eAssessments、Special Consideration、マレーシアキャンパス窓口、図書館、学生団体など **19 の Monash 主要サイト**を 5 カテゴリで整理。日・英・中・韓のわかりやすい解説付きで検索・ワンクリック起動できます。
+学生ポータル、WES、Allocate+、Ed、eAssessments、Special Consideration、マレーシアキャンパス窓口、図書館、学生団体など **18 の Monash 主要サイト**を 5 カテゴリで整理。日・英・中・韓のわかりやすい解説付きで検索・ワンクリック起動できます。
 > 例：「Special Consideration」カードの説明アイコンから、提出延長や追試申請の条件をすぐ確認できます。
 
 ### 🔄 アプリ内自動アップデート＆🔒 プライバシー最優先

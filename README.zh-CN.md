@@ -54,7 +54,7 @@ Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monas
 <p align="center"><img src="assets/preview/grade-breakdown.svg" alt="Muster 成绩拆分：P/C/D/HD 目标切换、What-If 交互模拟、预计等级与 Handbook 直达" width="840"></p>
 
 ### 🎬 Panopto 5 分钟录播补课与 AI 学习驾驶舱
-没时间看 2 小时录播？Muster 可在后台静默拉取 Panopto 字幕（同时支持手动上传/粘贴 `.srt` / `.vtt` 兜底），自动关联同周已下载的本地课件，流式生成结构化 **5 分钟补课摘要**，并提供可点击直跳 Panopto 对应时间点的 **`[MM:SS]` 跳转标签**。AI 学习驾驶舱还内置 **每周行动卡片**、**Rubric 作业预审**、**考前速成（Exam Cram）**、精确到页码的课件问答、主流 AI 服务商一键预设 + **本地 Ollama 自动检测**，以及本地 Token/费用统计。
+没时间看 2 小时录播？Muster 可在后台静默拉取 Panopto 字幕（同时支持手动上传/粘贴 `.srt` / `.vtt` 兜底），自动关联同周已下载的本地课件，流式生成结构化 **5 分钟补课摘要**，并提供可点击直跳 Panopto 对应时间点的 **`[MM:SS]` 跳转标签**。AI 学习驾驶舱还内置 **本周待办行动卡片**、**Rubric 作业预审**、**考前速成（Exam Cram）**、快捷提问面板（本周计划、公告要点、作业拆解、批改反馈改进）、主流 AI 服务商一键预设 + **本地 Ollama 自动检测**，以及本地 Token/费用统计。
 > 举个例子：点击摘要中的 `[38:05] Secrets Trap` 标签，浏览器直接跳转到 Panopto 录播第 38 分 05 秒开始播放。
 
 <p align="center"><img src="assets/preview/panopto-catchup.svg" alt="Muster Panopto 5 分钟录播补课弹窗：自动字幕、本地课件关联与可点击时间戳跳转" width="840"></p>
@@ -62,7 +62,7 @@ Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monas
 <p align="center"><img src="assets/preview/ai-summary.svg" alt="Muster AI 助手：本周待办、Rubric 自查与 6 项快捷学习工具" width="840"></p>
 
 ### 🔍 Cmd/Ctrl+K 本地课件全文检索与下载管理器
-课件（PDF / PPTX / 文件夹）单文件或批量下载均自动按 `<课程代码>/Week N/<文件>` 精确分目录存放，具备实时进度圆环、速度显示、增量去重跳过（`skipExisting`）与一键打开文件夹。下载完成后，在任意页面按下 **`Cmd/Ctrl+K`** 即可离线对本地 **PDF、PPTX、DOCX、TXT** 课件正文进行毫秒级全文搜索。
+课件（PDF / PPTX / 文件夹）单文件或批量下载均自动按 `<课程代码>/Week N/<文件>` 精确分目录存放，具备实时进度圆环、速度显示、增量去重跳过（`skipExisting`）与一键打开文件夹。下载完成后，在仪表盘顶部工具栏按下 **`Cmd/Ctrl+K`** 即可离线对本地 **PDF、PPTX、DOCX、TXT、Markdown、CSV、IPYNB** 文件正文进行毫秒级全文搜索。
 > 举个例子：按 `Ctrl+K` 输入 `IAM role`，断网状态也能瞬间定位到对应课件和所在周次。
 
 <p align="center"><img src="assets/preview/downloads.svg" alt="Muster 下载管理器与 Ctrl+K 本地课件检索：按周分目录与实时进度" width="680"></p>
@@ -80,11 +80,11 @@ Muster 是一款采用 **Glisse 液态玻璃（Liquid Glass）** 设计的 Monas
 <p align="center"><img src="assets/preview/announcements.svg" alt="Muster 通知中心：公告自动分类并按课程分组" width="840"></p>
 
 ### 🧭 校园导航目录
-精选 **19 个 Monash 高频校园网站**——学生门户、WES、Allocate+、Ed、eAssessments、Special Consideration（特批延期）、缴费页面、马来西亚校区服务台、图书馆与社团等，分五大类展示并附带中文/四语简明说明，搜索即达、一键打开。
+精选 **18 个 Monash 高频校园网站**——学生门户、WES、Allocate+、Ed、eAssessments、Special Consideration（特批延期）、缴费页面、马来西亚校区服务台、图书馆与社团等，分五大类展示并附带中文/四语简明说明，搜索即达、一键打开。
 > 举个例子：点击「Special Consideration」卡片右上角说明图标，立即看懂病假延期与期末缓考的申请条件和流程。
 
 ### 🔄 应用内静默更新与 🔒 隐私优先
-启动时自动检查 GitHub Releases 新版本，后台安全下载并一键无缝更新。所有数据仅保存在本机：登录认证直连 Monash Okta SSO（默认后台静默执行并展示实时进度，仅在需要输入密码或 Duo MFA 时弹出官方页面），绝不保存明文密码，会话凭据由操作系统凭据库加密保护。
+启动时自动检查 GitHub Releases 新版本，后台安全下载并一键无缝更新。所有数据仅保存在本机：登录认证直连 Monash Okta SSO（默认后台静默执行并展示实时进度，仅在需要输入密码或 MFA 时弹出官方页面），绝不保存明文密码，会话凭据由操作系统凭据库加密保护。
 > 举个例子：卸载应用后，没有任何你的数据残留在任何服务器上。
 
 
